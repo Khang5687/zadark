@@ -1,5 +1,12 @@
 # Changelog
 
+## ZaDark 26.5.1
+
+- Sửa lỗi Dịch AI trên máy không hoạt động sau khi cài ZaDark 26.5.
+- Cải thiện Dịch AI: dịch đúng tin nhắn được chọn, không còn dịch nhầm các tin nhắn trước đó trong cuộc trò chuyện.
+- Sửa lỗi lần dịch đầu tiên sau khi tải model báo lỗi bộ chạy trên macOS.
+- Đã thử trên macOS, chưa thử trên Windows.
+
 ## ZaDark 26.5
 
 - Sửa lỗi Zalo PC không mở được sau khi cài ZaDark trên Zalo PC mới (từ `26.11.20`, gồm `26.12.10`) do cơ chế bảo vệ **ASAR integrity**.

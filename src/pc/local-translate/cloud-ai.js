@@ -95,7 +95,9 @@ function classify (raw, context = {}) {
   if (/insufficient[_ ]quota|\b402\b|insufficient (?:credits|balance|funds)|out of credits|payment required/i.test(message)) return 'quota'
   if (/RESOURCE_EXHAUSTED|\b429\b|PerMinute|rate.?limit|too many requests/i.test(message)) return 'rate_limit'
   if (/exceeded your current quota|billing/i.test(message)) return 'quota'
-  if (/\b401\b|unauthori[sz]ed|invalid[_ ]api[_ ]key|incorrect api key|api key not valid|invalid x-api-key|authentication|oauth|reconnect/i.test(message)) return signIn ? 'signin_expired' : 'invalid_key'
+  // Wrong or revoked key, in every wording providers use. This comes before the "not found" check:
+  // some say "API key not found" or "User not found" for a bad key.
+  if (/\b401\b|unauthori[sz]ed|unauthenticated|authentication|oauth|reconnect|login fail|bad credentials|invalid[_ ]token|api[_ ]key[_ ]invalid|\b(?:invalid|incorrect|bad|wrong|missing|no|revoked|expired|disabled)[_ -]?(?:api[_ -]?)?key|api[_ -]?key (?:(?:is|was|has been) )?(?:not (?:valid|found)|invalid|incorrect|missing|required|revoked|expired|disabled)|invalid x-api-key|\bno auth|missing auth/i.test(message)) return signIn ? 'signin_expired' : 'invalid_key'
   if (/\b403\b|forbidden|permission/i.test(message)) return 'forbidden'
   if (/\b404\b|not[ _]found|no such model|does not exist|unknown model|no endpoints found/i.test(message)) return 'model_not_found'
   if (/timed? ?out|timeout|aborted due to timeout/i.test(message)) return 'timeout'

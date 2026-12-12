@@ -1647,7 +1647,9 @@
     showAll: {},
     testResult: null,
     comparison: null,
-    compareOpen: false
+    compareOpen: false,
+    // null: the untested fold opens by itself only when the AI in use is untested; true/false once the user toggles it
+    compareUntestedOpen: null
   }
   const signinTimers = {}
 
@@ -1717,8 +1719,12 @@
   })
   // Speed keys: <provider>:<model> for cloud, chatgpt:<model> for ChatGPT sign-in (docs/translate-cloud.md).
   const cloudSpeedLine = (method, provider, modelId) => {
-    const measured = measuredSpeed(`${method === 'chatgpt' ? 'chatgpt' : provider}:${modelId}`)
-    return measured ? measuredLine(measured) : { kind: 'estimate', text: 'Tốc độ: chưa đo. ZaDark đo trên máy bạn sau lần dịch đầu tiên.' }
+    const key = `${method === 'chatgpt' ? 'chatgpt' : provider}:${modelId}`
+    const measured = measuredSpeed(key)
+    if (measured) return measuredLine(measured)
+    const estimate = aiState.speed && aiState.speed.estimates && aiState.speed.estimates[key]
+    if (estimate && estimate.label) return { kind: 'estimate', text: `${estimate.label}. ZaDark đo lại trên máy bạn sau lần dịch đầu tiên.` }
+    return { kind: 'estimate', text: 'Tốc độ: chưa đo. ZaDark đo trên máy bạn sau lần dịch đầu tiên.' }
   }
   const localSpeedLine = (modelId) => {
     const local = aiState.speed && aiState.speed.local && aiState.speed.local[modelId]
@@ -1976,10 +1982,11 @@
       $compare.on('click', () => {
         closeDropdowns()
         aiState.compareOpen = true
+        aiState.compareUntestedOpen = null
         renderComparison()
         $('#js-ai-compare-close').trigger('focus')
         // refresh so the highlighted "in use" row follows a choice made since settings opened
-        loadAiComparison().then(renderComparison)
+        loadAiComparison().then(() => renderComparison())
       })
       $picker.append($compare)
     }
@@ -2045,12 +2052,13 @@
   }
 
   // Comparison window inside settings (decision Q46): one row per model, the AI in use highlighted.
-  const renderComparison = () => {
+  // keepScroll: redraw in place (the untested fold was toggled) instead of centering the AI in use
+  const renderComparison = (keepScroll) => {
     const $overlay = $('#js-ai-compare')
     const comparison = aiState.comparison
     if (!aiState.compareOpen || !comparison || !(comparison.models || []).length) return $overlay.prop('hidden', true)
     const $rows = $overlay.find('tbody').empty()
-    comparison.models.forEach((row) => {
+    const $row = (row) => {
       const $name = $('<td>').addClass('zadark-ai-compare__model')
       $name.append($('<b>').text(`${row.label || row.model}${row.standIn ? ' *' : ''}`))
       // the same model can be reached several ways (ChatGPT plan, OpenAI key, OpenRouter): say which
@@ -2059,7 +2067,6 @@
       else if (row.provider === 'chatgpt' || (row.provider === 'openai' && row.plan)) via = 'Gói ChatGPT'
       else if (row.provider === 'openrouter') via = 'OpenRouter (đăng nhập hoặc API key)'
       $name.append($('<span>').addClass('zadark-ai-compare__via').text(via))
-      if (!row.tested) $name.append($('<span>').addClass('zadark-ai-compare__untested').text('Chưa kiểm chứng'))
       const score = row.score === null || row.score === undefined ? '–' : Number(row.score).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
       const seconds = row.secondsMedian === null || row.secondsMedian === undefined ? '–' : formatNumberVi(row.secondsMedian)
       let cost = '–'
@@ -2070,7 +2077,7 @@
       }
       const $score = $('<td>').text(score)
       if (row.bad) $score.attr('title', `${row.bad} bản dịch sai nặng`)
-      $rows.append($('<tr>')
+      return $('<tr>')
         .toggleClass('zadark-ai-compare__active', !!row.active)
         .append(
           $name,
@@ -2078,8 +2085,30 @@
           $('<td>').text(seconds),
           $('<td>').text(cost),
           $('<td>').append($dot(row.privacy).attr('title', (aiState.catalog && aiState.catalog.privacy.levels[row.privacy]) || ''))
-        ))
-    })
+        )
+    }
+    // tested cloud models by score (high to low), then the models on this computer, then the untested ones in a fold
+    const byScore = (a, b) => (typeof b.score === 'number' ? b.score : -1) - (typeof a.score === 'number' ? a.score : -1)
+    const local = comparison.models.filter((row) => row.provider === 'local').sort(byScore)
+    const tested = comparison.models.filter((row) => row.provider !== 'local' && row.tested).sort(byScore)
+    const untested = comparison.models.filter((row) => row.provider !== 'local' && !row.tested)
+    tested.concat(local).forEach((row) => $rows.append($row(row)))
+    if (untested.length) {
+      const open = aiState.compareUntestedOpen === null ? untested.some((row) => row.active) : aiState.compareUntestedOpen
+      const $toggle = $('<button>')
+        .attr({ type: 'button', 'aria-expanded': open ? 'true' : 'false' })
+        .addClass('zadark-ai-compare__fold')
+        .text(`${open ? '▾' : '▸'} Model chưa kiểm chứng (${untested.length})`)
+        .on('click', () => {
+          aiState.compareUntestedOpen = !open
+          renderComparison(true)
+          const $fold = $overlay.find('.zadark-ai-compare__fold').trigger('focus')
+          // opened: bring the fold and the first untested rows into view
+          if (!open) $fold[0].scrollIntoView({ block: 'center' })
+        })
+      $rows.append($('<tr>').addClass('zadark-ai-compare__fold-row').append($('<td>').attr('colspan', 5).append($toggle)))
+      if (open) untested.forEach((row) => $rows.append($row(row)))
+    }
     $overlay.find('.zadark-ai-compare__method').text(comparison.method || '')
     $overlay.find('.zadark-ai-compare__tested').text(comparison.testedAt ? `Thử ngày ${String(comparison.testedAt).slice(0, 10).split('-').reverse().join('/')}.` : '')
     $overlay.find('.zadark-ai-compare__standin').first().prop('hidden', !comparison.models.some((row) => row.standIn))
@@ -2088,7 +2117,7 @@
     $overlay.prop('hidden', false)
     const activeRow = $rows.find('.zadark-ai-compare__active')[0]
     const scroller = $overlay.find('.zadark-ai-compare__scroll')[0]
-    if (activeRow && scroller) {
+    if (activeRow && scroller && !keepScroll) {
       scroller.scrollTop += activeRow.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 2
     }
   }
@@ -2393,7 +2422,9 @@
         const $signed = $('<div>').addClass('zadark-ai-signed-row')
         const $out = $('<button>').attr('type', 'button').addClass('zadark-ai-button').text('Đăng xuất')
         $out.on('click', () => signOut(focus.id))
-        $signed.append($('<span>').addClass('zadark-ai-signed-row__check').text('✓'), $('<div>').append($('<b>').text('Đã đăng nhập'), $('<span>').text(focus.name)), $out)
+        // the account (email or id) when the backend knows it, else the provider name
+        const account = status.signIn[focus.id].account
+        $signed.append($('<span>').addClass('zadark-ai-signed-row__check').text('✓'), $('<div>').append($('<b>').text('Đã đăng nhập'), $('<span>').text(account || focus.name).attr('title', account || null)), $out)
         $left.append($signed)
         $left.append($modelPicker({
           method: focus.id,
@@ -3077,7 +3108,7 @@
               </table>
             </div>
             <p class="zadark-ai-compare__method"></p>
-            <p class="zadark-ai-compare__standin">* Điểm đo trên một model gần giống, chưa đo chính model này.</p>
+            <p class="zadark-ai-compare__standin">* Cùng model, nhưng điểm đo qua nhà cung cấp khác.</p>
             <p class="zadark-ai-compare__standin zadark-ai-compare__estimated">~ Chi phí ước tính từ bảng giá, chưa đo thật.</p>
             <p class="zadark-ai-compare__foot">
               <span class="zadark-ai-compare__tested"></span>

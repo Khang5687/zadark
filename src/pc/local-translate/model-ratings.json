@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "note": "Quality rating per model from our own Zalo chat test (docs/translate-quality.md): mean score 1-5 over 30 messages, both directions, judged blind. rating is null for every model we could not test on its own route (owner Q33, Q34: label stays \"Chưa kiểm chứng tiếng Việt\"), including all Mistral models. Keys: <provider>:<modelId> for cloud models (ChatGPT sign-in uses the openai: keys; route says which login the test used), local:<modelId> for models on this computer. A gap under about 0.3 is noise.",
+  "note": "Quality rating per model from our own Zalo chat test (docs/translate-quality.md): mean score 1-5 over 30 messages, both directions, judged blind. The same model on another route counts as the same model (owner: same-model-any-route): `sameAs` copies the measurement of that key and `testedVia` names where it was measured. DeepSeek V4.1 Flash was measured on the Mistral platform and Grok 4.7 through Kiro (`testedVia`). rating is null for every model we could not test (label stays \"Chưa kiểm chứng tiếng Việt\"), including all Mistral models (owner Q33). Keys: <provider>:<modelId> for cloud models (ChatGPT sign-in uses the openai: keys; route says which login the test used), local:<modelId> for models on this computer. A gap under about 0.3 is noise.",
   "ratings": {
     "anthropic:claude-sonnet-5-5": {
       "rating": 4.56,
@@ -75,19 +75,31 @@
       "rating": null
     },
     "deepseek:deepseek-flash": {
-      "rating": null
+      "rating": 4.62,
+      "scale": 5,
+      "route": "mistral-platform",
+      "testedVia": "Mistral",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
     },
     "deepseek:deepseek-v4-pro": {
       "rating": null
     },
     "openrouter:openai/gpt-6-luna": {
-      "rating": null
+      "sameAs": "openai:gpt-6-luna",
+      "testedVia": "ChatGPT"
+    },
+    "openrouter:openai/gpt-6.3-astra": {
+      "sameAs": "openai:gpt-6.3-astra",
+      "testedVia": "ChatGPT"
     },
     "openrouter:google/gemini-3.8-flash": {
       "rating": null
     },
     "openrouter:anthropic/claude-sonnet-5.5": {
-      "rating": null
+      "sameAs": "anthropic:claude-sonnet-5-5",
+      "testedVia": "Anthropic"
     },
     "openrouter:deepseek/deepseek-v4-flash": {
       "rating": null
@@ -102,7 +114,13 @@
       "rating": null
     },
     "xai:grok-4.7": {
-      "rating": null
+      "rating": 4.62,
+      "scale": 5,
+      "route": "kiro",
+      "testedVia": "Kiro",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
     },
     "xai:grok-4.5": {
       "rating": null

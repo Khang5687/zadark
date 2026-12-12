@@ -151,11 +151,32 @@ function deleteOAuth (providerId) {
   update((data) => { delete data.oauth[providerId] })
 }
 
+// A readable name for the signed-in account, from the (unverified, local) claims in the stored
+// access token when it is a JWT: ChatGPT puts the e-mail there. null when it carries none
+// (OpenRouter's token is an API key). Tokens and account ids are never returned.
+function accountNameOf (providerId) {
+  try {
+    const credential = readOAuth(providerId)
+    const parts = credential && typeof credential.access === 'string' ? credential.access.split('.') : []
+    if (parts.length !== 3) return null
+    const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'))
+    const profile = claims['https://api.openai.com/profile'] || {}
+    const name = [profile.email, claims.email, claims.preferred_username, claims.name].find((value) => typeof value === 'string' && value.trim())
+    return name ? name.trim().slice(0, 120) : null
+  } catch (error) {
+    return null
+  }
+}
+
 // Sign-in state without secrets, for status screens.
 function oauthInfo (providerId) {
   const stored = readFile().oauth[providerId]
   if (!stored) return null
-  return { signedIn: true, expires: Number.isFinite(stored.expires) && stored.expires < Number.MAX_SAFE_INTEGER ? stored.expires : null }
+  return {
+    signedIn: true,
+    expires: Number.isFinite(stored.expires) && stored.expires < Number.MAX_SAFE_INTEGER ? stored.expires : null,
+    account: accountNameOf(providerId)
+  }
 }
 
 // pi-ai CredentialStore for the sign-in providers. `modify` serialises the read-refresh-write

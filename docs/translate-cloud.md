@@ -45,7 +45,7 @@ Cloud failures use one shape, for HTTP bodies and stream `error` events:
 | `code` | HTTP | `retryable` | Meaning |
 | --- | --- | --- | --- |
 | `not_configured` | 400 | no | No active choice (or its credential is gone) |
-| `invalid_key` | 400 on key save, 502 on translate | no | Key wrong or revoked |
+| `invalid_key` | 400 on key save, 502 on translate | no | Key wrong or revoked. Decided from the provider's wording before any "not found" check: "API key not found", `API_KEY_INVALID`, "User not found" (OpenRouter), "Incorrect API key", "login fail" are all `invalid_key`, never `model_not_found`. A sign-in method gives `signin_expired` instead |
 | `signin_expired` | 502 | no | Sign-in expired or missing, sign in again |
 | `forbidden` | 502 | no | Account may not use that model |
 | `chatgpt_limit` | 502 | no | ChatGPT plan has no quota left of this kind |
@@ -95,7 +95,7 @@ Static catalog for the whole settings screen. No network call.
 }
 ```
 
-`apiKeyProviders[].models` is the curated short list; the default model has `default:true` (cheap, fine for chat translation). `keyUrl` is the page where the user makes a key.
+`apiKeyProviders[].models` is the curated short list. `default:true` ("Khuyên dùng") and `recommended: "best"` ("Tốt nhất") sit only on models we tested (owner decision tested-defaults-only): Anthropic, OpenAI, DeepSeek, OpenRouter and xAI have a tagged default; Google, Groq, Mistral, MiniMax and `custom` have none, so `defaultModel` is their first model and no model shows a tag. Every model also has `speed` (same shape as `status.active.speed`, see "Speed estimate"). `keyUrl` is the page where the user makes a key.
 
 ### `GET /v1/cloud-translate/status`
 
@@ -112,8 +112,8 @@ Query: `storagePath` (optional, for `localModelInstalled`).
   },
   "ready": true,
   "signIn": {
-    "chatgpt": { "signedIn": true, "expires": 1797000000000 },
-    "openrouter-signin": { "signedIn": false, "expires": null }
+    "chatgpt": { "signedIn": true, "expires": 1797000000000, "account": "someone@example.com" },
+    "openrouter-signin": { "signedIn": false, "expires": null, "account": null }
   },
   "apiKeys": { "groq": true },
   "custom": { "baseUrl": "", "hasKey": false },
@@ -126,6 +126,7 @@ Query: `storagePath` (optional, for `localModelInstalled`).
 - `active.model` may be `""` for `chatgpt` until the first request picks a default model.
 - `apiKeys` lists providers that have a saved key (`true`). Keys themselves are never returned. `apiKeys.custom` is `true` once a custom server address is saved (its key is optional); `custom.hasKey` says whether a key is saved for it.
 - `signIn.*.expires` is the access token expiry in ms; it refreshes itself, so `signedIn:true` is what matters.
+- `signIn.*.account` is the name to show next to "Đã đăng nhập": the e-mail (else username, else name) read locally from the stored ChatGPT access token. It is `null` when signed out, when the token carries no such claim (pi-ai stores no id token, so this is possible for any ChatGPT sign-in), and always for OpenRouter (its sign-in returns an API key, not a token with a name). Tokens are never returned.
 - `localModelInstalled`: a local TranslateGemma model that fits this computer is downloaded.
 
 ### `GET /v1/cloud-translate/models`
@@ -295,7 +296,11 @@ Speed to show next to each model (decision `speed-label`).
 
 - `local.*.estimate`: before-download estimate for this computer class (`mac-m1`, `mac-m2-m3-base`, `mac-pro-max`, `nvidia-12gb`, `nvidia-8gb`, `nvidia-6gb`, `cpu-fast`, `cpu-old`, `unknown`), from facts Part 3 §5. Estimates, not measurements. `note` is optional (for example the RAM block for 12B).
 - `measured`: real time per message on this computer: median of the last 20 requests (cached answers and footnotes are not counted). Keys: `<provider>:<modelId>` for cloud (`chatgpt:<modelId>` for ChatGPT sign-in), `local:<modelId>` for local; `local.*.measured` is the same for local models. Use `measured` when `count >= 1`, else the estimate. Stored in `speed-stats.json`.
-- Speed also comes inside `status.active.speed` and `providers.localModels[].speed`.
+- Speed also comes inside `status.active.speed`, `providers.apiKeyProviders[].models[].speed`, `models[].speed` (`/models`, not for local servers) and `providers.localModels[].speed`.
+
+### Speed estimate
+
+When a cloud model has no timing on this computer (`speed.count === 0`) and `model-comparison.json` has a `secondsMedian` for it, `speed` also has `estimate`: `{ "seconds": 2.2, "label": "Ước tính ~2,2 giây (đo khi thử)", "source": "test" }`. Show `estimate.label` (it is "an estimate from our test", not a measurement). Once `count >= 1` the estimate is dropped and the measured median is used. `GET /v1/translate/speed` also returns `estimates`: the same objects for every tested cloud model, by the same keys as `measured`. Matching is the comparison rule: ChatGPT sign-in uses the ChatGPT row, any other method the row with the same provider and model id. A model the test has no time for (all untested ones) has no `estimate`.
 
 ## Privacy card data
 
@@ -329,6 +334,8 @@ Speed to show next to each model (decision `speed-label`).
 
 `quality: { "rating": number | null, ... }` on every model comes from `src/pc/local-translate/model-ratings.json` (key `<provider>:<modelId>`, `local:<modelId>` for local; ChatGPT sign-in uses the `openai:` keys). A measured model has `rating` (mean 1-5 over 30 messages, both directions), `scale`, `route` (`chatgpt-signin` or `direct`: which login the test used), `testedOn`, `cases`, `source`; numbers come from `docs/translate-quality.md`. `rating` is `null` for every model we could not test on its own route, and for all Mistral models (owner Q33, Q34): show "chưa đo", and the model's `note` says "Chưa kiểm chứng tiếng Việt." The `note` of a measured model is the one-line Vietnamese label from that doc. The file is edited by the quality test run, the backend only reads it (re-read on every request).
 
+A model we tested on another route counts as tested (owner decision same-model-any-route): `model-ratings.json` has an entry `{ "sameAs": "<provider>:<modelId>", "testedVia": "ChatGPT" }` and `quality` returns the numbers of the original plus `testedVia` (the route the test ran on) and `sameAs`. Covered: OpenRouter `openai/gpt-6-luna`, `openai/gpt-6.3-astra`, `anthropic/claude-sonnet-5.5`; DeepSeek `deepseek-flash` (tested on Mistral) and xAI `grok-4.7` (tested through Kiro) carry their own numbers plus `testedVia`. Show a small "đã thử qua <testedVia>" note, not "Chưa kiểm chứng". A different version (OpenRouter `deepseek/deepseek-v4-flash` is V4, not V4.1) is not mapped. Mistral stays untested until the owner decides.
+
 ## Things the UI must know
 
 - The old `/v1/cloud-translate/config` routes are gone; use `api-key`, `select`, `signin/*`. The `custom` provider is back as the custom server above.
@@ -351,7 +358,7 @@ Token required like the other routes. Returns `src/pc/local-translate/model-comp
 }
 ```
 
-- The file is passed through as is (top-level fields and row fields); each row also gets `privacy` and `active`. Rows that are not objects with a string `provider` are dropped.
+- The file is passed through as is (top-level fields and row fields); each row also gets `privacy` and `active`. Rows that are not objects with a string `provider` are dropped. Every row has a display `label` (the tested name for tested rows; the pi-ai catalog name, else a cleaned id, for untested rows). A row measured on another route has `tested: true`, `standIn: true` and `testedVia` ("ChatGPT", "Anthropic", "Mistral", "Kiro"): show it as a small route note. Rebuild with `node tests/translate-quality/comparison.mjs`; `--check` fails when the saved file is out of date.
 - `privacy`: `green | orange | red | grey` from `cloud-privacy.json` for the row's provider. A row goes through the ChatGPT card (`chatgpt`) when `provider` is `chatgpt` or is `openai` with a `plan`. `provider: "local"` is `green`. A provider with no card is `grey`.
 - `active: true` on the row that matches the current choice: same `model`, and either `active.method === "chatgpt"` with a ChatGPT row, or any other method with the same `provider` and a non-ChatGPT row. The local model of the app is not a cloud choice, so a `local` row is never active. Model ids must match exactly.
 - Test hook: `ZADARK_MODEL_COMPARISON_PATH` points the route at another file.
@@ -361,5 +368,5 @@ Token required like the other routes. Returns `src/pc/local-translate/model-comp
 1. `yarn build`, then `ZADARK_LOCAL_TRANSLATE_DIR=/tmp/zd-data ZADARK_LOCAL_TRANSLATE_PORT=5566 node build/pc/local-translate/backend.js`. It prints this launch's token; export it as `T`.
 2. `curl -s localhost:5566/health` works without the token. For the rest add `-H "x-zadark-token: $T"`: `/v1/cloud-translate/providers`, `/status`, `/local-servers`, `/models?method=apikey&provider=groq`, `/v1/translate/speed`. Without the header you get `401 unauthorized`.
 3. `curl -s -XPOST localhost:5566/v1/cloud-translate/signin/start -H 'content-type: application/json' -d '{"method":"openrouter-signin"}'` returns an `authUrl` on `https://openrouter.ai/auth` (ChatGPT: `https://auth.openai.com/...`, needs port 1455 free).
-4. `npx vitest --run tests/cloud-translate.test.js tests/cloud-custom-server.test.js tests/local-translate-probes.test.js` (fake OpenAI-compatible servers, incl. one that redirects; no real key needed). Test hooks: `ZADARK_CLOUD_TRANSLATE_BASE_URLS` (JSON `{provider: baseUrl}`), `ZADARK_OLLAMA_URL`, `ZADARK_LMSTUDIO_URL`, `ZADARK_CLOUD_TRANSLATE_CONFIG`, `ZADARK_CLOUD_TRANSLATE_CREDENTIALS`, `ZADARK_MODEL_COMPARISON_PATH`. Custom server by hand: `curl -XPOST .../api-key -d '{"provider":"custom","baseUrl":"http://localhost:1234/v1"}'` against LM Studio.
+4. `npx vitest --run tests/cloud-translate.test.js tests/cloud-custom-server.test.js tests/cloud-signin-speed-notes.test.js tests/local-translate-probes.test.js` (fake OpenAI-compatible servers, incl. one that redirects; no real key needed; the new file covers key wording, sign-in account, speed estimates and the shipped comparison rows). Test hooks: `ZADARK_CLOUD_TRANSLATE_BASE_URLS` (JSON `{provider: baseUrl}`), `ZADARK_OLLAMA_URL`, `ZADARK_LMSTUDIO_URL`, `ZADARK_CLOUD_TRANSLATE_CONFIG`, `ZADARK_CLOUD_TRANSLATE_CREDENTIALS`, `ZADARK_MODEL_COMPARISON_PATH`. Custom server by hand: `curl -XPOST .../api-key -d '{"provider":"custom","baseUrl":"http://localhost:1234/v1"}'` against LM Studio.
 5. A real key: use a throwaway key, `POST /api-key`, then `POST /v1/translate {"engine":"cloud",...}`.

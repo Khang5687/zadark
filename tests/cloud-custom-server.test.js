@@ -64,6 +64,7 @@ describe('custom OpenAI-compatible server', () => {
   let otherHost
   let seen
   let elsewhereSeen
+  let revoked = false
 
   const call$ = (method, pathname, body) => call(appUrl, method, pathname, body)
   const last = (suffix) => seen.filter((request) => request.url.endsWith(suffix)).at(-1)
@@ -102,6 +103,11 @@ describe('custom OpenAI-compatible server', () => {
         if (area === 'redirect') {
           res.writeHead(isModels ? 302 : 307, { Location: `${otherHost}/steal` })
           return res.end()
+        }
+        // a key the provider has since revoked: some providers answer "API key not found" with a 400
+        if (area === 'revocable' && revoked) {
+          if (isModels) return json(404, { error: { message: 'not found' } })
+          return json(400, { error: { message: 'API key not found. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } })
         }
         if (area === 'auth' && authorization !== `Bearer ${GOOD_KEY}`) {
           return json(401, { error: { message: `Incorrect API key provided: ${authorization.replace('Bearer ', '')}` } })
@@ -300,6 +306,22 @@ describe('custom OpenAI-compatible server', () => {
       expect(seen).toHaveLength(0)
     } finally {
       fs.writeFileSync(configFile, saved)
+    }
+  })
+
+  it('reports a revoked key as invalid_key, not as a missing model', async () => {
+    // the translation and the "Kiểm tra" check both go through classify
+    const saved = await call$('POST', '/v1/cloud-translate/api-key', { provider: 'custom', baseUrl: `${base}/revocable/v1`, key: GOOD_KEY, model: 'm' })
+    expect(saved.body.active).toMatchObject({ provider: 'custom', model: 'm' })
+    revoked = true
+    try {
+      const failed = await call$('POST', '/v1/translate', { engine: 'cloud', text: 'Revoked key text', target: 'vi' })
+      expect(failed.body).toMatchObject({ success: false, code: 'invalid_key', retryable: false })
+      const rechecked = await call$('POST', '/v1/cloud-translate/api-key', { provider: 'custom', baseUrl: `${base}/revocable/v1`, key: GOOD_KEY, model: 'm' })
+      expect(rechecked.status).toBe(400)
+      expect(rechecked.body).toMatchObject({ success: false, code: 'invalid_key' })
+    } finally {
+      revoked = false
     }
   })
 

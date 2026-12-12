@@ -1436,10 +1436,15 @@ body:not(.zadark--use-hotkeys) {
     > div {
       display: grid;
       flex: 1;
+      min-width: 0;
 
+      // a long account email stays on one line (full text in the tooltip)
       span {
+        overflow: hidden;
         color: var(--zadark-neutral-500);
         font-size: 0.8rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
   }
@@ -1805,10 +1810,15 @@ body:not(.zadark--use-hotkeys) {
     font-size: 0.75rem;
   }
 
-  .zadark-ai-compare__untested {
-    display: block;
-    color: var(--zadark-ai-warn);
-    font-size: 0.75rem;
+  // "Model chưa kiểm chứng (N)": closed by default, the untested rows sit below it
+  .zadark-ai-compare__fold {
+    padding: 0;
+    border: 0;
+    color: var(--zadark-primary-base);
+    background: transparent;
+    font: inherit;
+    font-weight: var(--zadark-font-semibold);
+    cursor: pointer;
   }
 
   .zadark-ai-compare__active td {

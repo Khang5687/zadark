@@ -109,8 +109,8 @@ Open the settings window from the page console:
 | Company "Tự nhập địa chỉ", address `http://example.com/v1` | red "Địa chỉ http:// chỉ dùng được cho máy này hoặc mạng nội bộ…" |
 | Address `http://127.0.0.1:5590/nolist/v1`, no model name | warning "Hãy nhập tên model", picker says to type the model name |
 | Same, Tên model `my-model`, Kiểm tra | "✓ Máy chủ trả lời", Đang dùng, picker shows my-model without a badge |
-| "Xem so sánh" under any picker | comparison window over the settings, no sideways scroll, the model in use highlighted, GitHub link at the bottom |
-| `signin` with the credentials file | OpenRouter "✓ Đã đăng nhập", Dùng, model picker, green privacy card |
+| "Xem so sánh" under any picker | comparison window over the settings: tested models by score (high to low), then Trên máy, then a closed fold "Model chưa kiểm chứng (N)" (open by itself when the AI in use is untested); no sideways scroll, the model in use highlighted, GitHub link at the bottom |
+| `signin` with the credentials file | OpenRouter "✓ Đã đăng nhập", Dùng, model picker, green privacy card; under "Đã đăng nhập" the account (`signIn[...].account`) or, when null, the provider name |
 | Make a cloud model fail (custom address `/open/v1` + model `broken-model`, or `select` Groq `revoked-model`), hover the message, click the translate button | red box under the message "✕ <AI> không dịch được tin này", reason, Thử lại, "Dịch bằng AI trên máy" when a local model is downloaded, "Mở cài đặt" for key or model problems. The box stays until ×. The chosen AI never changes by itself |
 | `localStorage.removeItem('@ZaDark:TRANSLATE_ENGINE')`, no local model, no cloud choice, click translate | "Chọn AI dịch" picker with 3 options |
 

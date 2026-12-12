@@ -17,10 +17,11 @@ const METHODS = {
   localserver: { provider: null, name: 'AI chạy trên máy bạn (Ollama, LM Studio)' }
 }
 
-// API-key providers. `id` is the pi-ai provider id. Default model = the newest one that scored best in our own
-// chat test where we could reach the provider (docs/translate-quality.md, "Recommended default per provider").
-// `note` is the honest one-line label from that doc. Only models measured on a direct route carry a quality
-// number (model-ratings.json); every other model says "Chưa kiểm chứng tiếng Việt" (owner Q33, Q34).
+// API-key providers. `id` is the pi-ai provider id. `default` ("Khuyên dùng") and `best` ("Tốt nhất") sit only on
+// models we tested (owner: tested-defaults-only); a provider with none has no tag and defaultModel() falls back to
+// its first model. The same model on another route counts as tested (owner: same-model-any-route, see `sameAs` in
+// model-ratings.json). `note` is the honest one-line label from docs/translate-quality.md; a model with no test
+// says "Chưa kiểm chứng tiếng Việt" (owner Q33, Q34).
 const UNVERIFIED = 'Chưa kiểm chứng tiếng Việt.'
 const API_KEY_PROVIDERS = {
   anthropic: {
@@ -42,7 +43,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://aistudio.google.com/apikey',
     keyHint: 'AIza...',
     models: [
-      { id: 'gemini-3.8-flash', default: true, note: UNVERIFIED },
+      { id: 'gemini-3.8-flash', note: UNVERIFIED },
       { id: 'gemini-3.5-flash', note: UNVERIFIED },
       { id: 'gemini-3.5-flash-lite', note: UNVERIFIED },
       { id: 'gemini-3.1-flash-lite', note: UNVERIFIED }
@@ -67,7 +68,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://platform.deepseek.com/api_keys',
     keyHint: 'sk-...',
     models: [
-      { id: 'deepseek-flash', default: true, note: `${UNVERIFIED} Dữ liệu có thể bị dùng để huấn luyện.` },
+      { id: 'deepseek-flash', default: true, note: 'Rất tốt, nhanh (khoảng 1,5 giây), rẻ. Dữ liệu có thể bị dùng để huấn luyện.' },
       { id: 'deepseek-v4-pro', note: `${UNVERIFIED} Dữ liệu có thể bị dùng để huấn luyện.` }
     ]
   },
@@ -77,10 +78,10 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://openrouter.ai/settings/keys',
     keyHint: 'sk-or-...',
     models: [
-      { id: 'openai/gpt-6-luna', default: true, note: UNVERIFIED },
-      { id: 'openai/gpt-6.3-astra', best: true, note: `${UNVERIFIED} Đắt gấp khoảng 80 lần GPT-6 Luna.` },
+      { id: 'openai/gpt-6-luna', default: true, note: 'Rất tốt, nhanh (khoảng 2 giây), rất rẻ. Đôi lúc dịch quá trang trọng (tôi/bạn).' },
+      { id: 'openai/gpt-6.3-astra', best: true, note: 'Tốt nhất trong bài thử: hiểu xưng hô và giọng điệu cả hai chiều, khoảng 3 giây. Đắt gấp khoảng 80 lần GPT-6 Luna.' },
       { id: 'google/gemini-3.8-flash', note: UNVERIFIED },
-      { id: 'anthropic/claude-sonnet-5.5', note: UNVERIFIED },
+      { id: 'anthropic/claude-sonnet-5.5', note: 'Rất tốt, khoảng 2 giây, đắt hơn Haiku. Đôi lúc nhầm xưng hô khi sếp nhắn nhân viên.' },
       { id: 'deepseek/deepseek-v4-flash', note: UNVERIFIED },
       { id: 'google/gemma-4-31b-it:free', free: true, note: `${UNVERIFIED} Miễn phí (có giới hạn lượt dùng); có thể không dùng được khi ZaDark chặn nhà cung cấp huấn luyện bằng dữ liệu.` }
     ]
@@ -91,7 +92,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://console.groq.com/keys',
     keyHint: 'gsk_...',
     models: [
-      { id: 'openai/gpt-oss-120b', default: true, note: UNVERIFIED },
+      { id: 'openai/gpt-oss-120b', note: UNVERIFIED },
       { id: 'openai/gpt-oss-20b', note: UNVERIFIED }
     ]
   },
@@ -101,7 +102,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://console.x.ai/team/default/api-keys',
     keyHint: 'xai-...',
     models: [
-      { id: 'grok-4.7', default: true, note: UNVERIFIED },
+      { id: 'grok-4.7', default: true, note: 'Rất tốt, khoảng 3 giây.' },
       { id: 'grok-4.5', note: UNVERIFIED },
       { id: 'grok-4.3', note: UNVERIFIED }
     ]
@@ -112,7 +113,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://console.mistral.ai/api-keys',
     keyHint: '',
     models: [
-      { id: 'mistral-large-4', default: true, note: UNVERIFIED },
+      { id: 'mistral-large-4', note: UNVERIFIED },
       { id: 'mistral-small-latest', note: UNVERIFIED },
       { id: 'mistral-medium-latest', note: UNVERIFIED }
     ]
@@ -123,7 +124,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://platform.minimax.io/console/keys',
     keyHint: '',
     models: [
-      { id: 'MiniMax-M3.1-Flash', default: true, note: UNVERIFIED },
+      { id: 'MiniMax-M3.1-Flash', note: UNVERIFIED },
       { id: 'MiniMax-M3', note: UNVERIFIED }
     ]
   },
@@ -389,8 +390,15 @@ function loadRatings () {
   return readJson(RATINGS_PATH, { ratings: {} }).ratings || {}
 }
 
+// Quality of a model. A row with `sameAs` is the same model as a tested row on another provider: it takes
+// that measurement and keeps its own `testedVia` (where the test ran).
 function qualityFor (provider, model) {
-  const entry = loadRatings()[`${provider}:${model}`]
+  const ratings = loadRatings()
+  let entry = ratings[`${provider}:${model}`]
+  if (entry && entry.sameAs) {
+    const source = ratings[entry.sameAs]
+    entry = source ? { ...source, sameAs: entry.sameAs, testedVia: entry.testedVia || source.testedVia } : { rating: null }
+  }
   return entry ? { rating: entry.rating === undefined ? null : entry.rating, ...entry } : { rating: null }
 }
 
@@ -406,32 +414,66 @@ function comparisonViaChatgpt (row) {
   return row.provider === 'chatgpt' || (row.provider === 'openai' && !!row.plan)
 }
 
+// The saved model-comparison.json (rows that are not objects with a string `provider` dropped), or null.
+function loadComparison () {
+  const file = readJson(process.env.ZADARK_MODEL_COMPARISON_PATH || COMPARISON_PATH, null)
+  if (!file || typeof file !== 'object' || !Array.isArray(file.models)) return null
+  return { ...file, models: file.models.filter((row) => row && typeof row === 'object' && typeof row.provider === 'string') }
+}
+
+// Does this comparison row describe the model of the choice `{ method, provider, model }`?
+function comparisonRowMatches (row, choice) {
+  if (!choice || choice.model !== row.model) return false
+  return choice.method === 'chatgpt'
+    ? comparisonViaChatgpt(row)
+    : !comparisonViaChatgpt(row) && choice.provider === row.provider
+}
+
 // The in-app model comparison (model-comparison.json), each row given the privacy level of its
 // provider and `active: true` when it is the model the user has selected. A missing or broken file
 // gives an empty list.
 function comparison (active) {
-  const file = readJson(process.env.ZADARK_MODEL_COMPARISON_PATH || COMPARISON_PATH, null)
-  if (!file || typeof file !== 'object' || !Array.isArray(file.models)) return { models: [] }
+  const file = loadComparison()
+  if (!file) return { models: [] }
   const privacy = loadPrivacy().providers || {}
-  const models = file.models.filter((row) => row && typeof row === 'object' && typeof row.provider === 'string').map((row) => {
+  const models = file.models.map((row) => {
     const key = comparisonViaChatgpt(row) ? 'chatgpt' : row.provider
     const level = privacy[key] && privacy[key].level
     const privacyLevel = level || (row.provider === 'local' ? 'green' : 'grey')
-    let isActive = false
-    if (active && active.model === row.model) {
-      isActive = active.method === 'chatgpt'
-        ? comparisonViaChatgpt(row)
-        : !comparisonViaChatgpt(row) && active.provider === row.provider
-    }
-    return { ...row, privacy: privacyLevel, active: isActive }
+    return { ...row, privacy: privacyLevel, active: comparisonRowMatches(row, active) }
   })
   return { ...file, models }
+}
+
+function speedEstimateOf (seconds) {
+  return { seconds, label: `Ước tính ~${String(seconds).replace('.', ',')} giây (đo khi thử)`, source: 'test' }
+}
+
+// Speed to show for a model nobody has timed on this computer yet: the median seconds from our own test
+// (model-comparison.json), as an estimate. null when the test has no time for it.
+function speedEstimate (choice, file = loadComparison()) {
+  const row = file && file.models.find((candidate) => comparisonRowMatches(candidate, choice))
+  return row && Number.isFinite(row.secondsMedian) ? speedEstimateOf(row.secondsMedian) : null
+}
+
+// Every estimate, by the speed key the backend records timings under (`<provider>:<model>`, `chatgpt:<model>`).
+function speedEstimates () {
+  const file = loadComparison()
+  const estimates = {}
+  for (const row of file ? file.models : []) {
+    if (row.provider === 'local' || !Number.isFinite(row.secondsMedian)) continue
+    estimates[`${comparisonViaChatgpt(row) ? 'chatgpt' : row.provider}:${row.model}`] = speedEstimateOf(row.secondsMedian)
+  }
+  return estimates
 }
 
 module.exports = {
   API_KEY_PROVIDERS,
   checkCustomUrl,
   comparison,
+  speedEstimate,
+  speedEstimates,
+  loadComparison,
   clearCustomSettings,
   customBaseUrl,
   saveCustomBaseUrl,

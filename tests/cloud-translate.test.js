@@ -58,6 +58,9 @@ function listen (server) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)))
 }
 
+// Providers that have a tested model, so a "Khuyên dùng" tag (owner tested-defaults-only).
+const TESTED_DEFAULTS = { anthropic: true, openai: true, deepseek: true, openrouter: true, xai: true }
+
 describe('cloud translate backend', () => {
   let apiServer
   let appServer
@@ -135,7 +138,7 @@ describe('cloud translate backend', () => {
     fs.rmSync(tempDir, { recursive: true, force: true })
   })
 
-  it('lists the providers with privacy cards, default models and empty quality ratings', async () => {
+  it('lists the providers with privacy cards, tag only on tested models and the right quality numbers', async () => {
     const providers = await call$('GET', '/v1/cloud-translate/providers')
     expect(providers.status).toBe(200)
     expect(providers.body.methods.map((method) => method.id)).toEqual(['chatgpt', 'openrouter-signin', 'apikey', 'localserver'])
@@ -147,8 +150,12 @@ describe('cloud translate backend', () => {
         expect(provider).toMatchObject({ custom: true, models: [], defaultModel: '', baseUrl: '', hasKey: false })
         expect(provider.baseUrlHint).toBe('http://localhost:8080/v1')
       } else {
-        expect(provider.models.filter((model) => model.default)).toHaveLength(1)
-        expect(provider.defaultModel).toBe(provider.models.find((model) => model.default).id)
+        // owner tested-defaults-only: "Khuyên dùng" sits only on a tested model; a provider with none has no tag
+        // and its default model falls back to the first one
+        const tagged = provider.models.filter((model) => model.default)
+        expect(tagged).toHaveLength(TESTED_DEFAULTS[provider.id] ? 1 : 0)
+        expect(provider.defaultModel).toBe(tagged.length ? tagged[0].id : provider.models[0].id)
+        provider.models.filter((model) => model.recommended).forEach((model) => expect(model.quality.rating).toEqual(expect.any(Number)))
       }
       expect(providers.body.privacy.providers[provider.privacyKey].level).toMatch(/^(green|orange|red|grey)$/)
       provider.models.forEach((model) => expect(model.quality.rating === null || typeof model.quality.rating === 'number').toBe(true))
@@ -177,10 +184,24 @@ describe('cloud translate backend', () => {
     expect(model('openai', 'gpt-6-luna').recommended).toBe('default')
     expect(model('openai', 'gpt-6.3-astra').recommended).toBe('best')
     expect(model('openai', 'gpt-5.6-luna').recommended).toBe('')
-    // models we could not test on their own route say so, never a made-up number (owner Q33, Q34)
-    for (const [provider, id] of [['mistral', 'mistral-large-4'], ['xai', 'grok-4.7'], ['deepseek', 'deepseek-flash'], ['google', 'gemini-3.8-flash']]) {
+    // the same model on another route is the same tested model (owner same-model-any-route): OpenRouter's copies
+    // of GPT-6 Luna / Astra / Sonnet 5.5, DeepSeek V4.1 Flash (run on Mistral), Grok 4.7 (run through Kiro)
+    expect(model('openrouter', 'openai/gpt-6-luna').quality).toMatchObject({ rating: 4.5, testedVia: 'ChatGPT', sameAs: 'openai:gpt-6-luna' })
+    expect(model('openrouter', 'openai/gpt-6.3-astra').quality).toMatchObject({ rating: 4.86, testedVia: 'ChatGPT' })
+    expect(model('openrouter', 'anthropic/claude-sonnet-5.5').quality).toMatchObject({ rating: 4.56, testedVia: 'Anthropic' })
+    expect(model('deepseek', 'deepseek-flash').quality).toMatchObject({ rating: 4.62, testedVia: 'Mistral' })
+    expect(model('xai', 'grok-4.7').quality).toMatchObject({ rating: 4.62, testedVia: 'Kiro' })
+    for (const [provider, id] of [['openrouter', 'openai/gpt-6-luna'], ['openrouter', 'openai/gpt-6.3-astra'], ['openrouter', 'anthropic/claude-sonnet-5.5'], ['deepseek', 'deepseek-flash'], ['xai', 'grok-4.7']]) {
+      expect(model(provider, id).note).not.toContain('Chưa kiểm chứng')
+    }
+    expect(model('openrouter', 'openai/gpt-6-luna').recommended).toBe('default')
+    expect(model('openrouter', 'openai/gpt-6.3-astra').recommended).toBe('best')
+    expect(model('openrouter', 'google/gemma-4-31b-it:free').recommended).toBe('')
+    // models with no test, and Mistral (owner question open), say so and carry no tag
+    for (const [provider, id] of [['mistral', 'mistral-large-4'], ['google', 'gemini-3.8-flash'], ['groq', 'openai/gpt-oss-120b'], ['minimax', 'MiniMax-M3.1-Flash'], ['openrouter', 'deepseek/deepseek-v4-flash'], ['openrouter', 'google/gemma-4-31b-it:free']]) {
       expect(model(provider, id).quality.rating).toBeNull()
       expect(model(provider, id).note).toContain('Chưa kiểm chứng tiếng Việt')
+      expect(model(provider, id).recommended).toBe('')
     }
     expect(providers.body.apiKeyProviders.find((entry) => entry.id === 'xai').keyUrl).toBe('https://console.x.ai/team/default/api-keys')
     expect(providers.body.apiKeyProviders.find((entry) => entry.id === 'minimax').keyUrl).toBe('https://platform.minimax.io/console/keys')

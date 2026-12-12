@@ -2264,6 +2264,15 @@ function cloudMethodList () {
   return Object.entries(cloudProvider.METHODS).map(([id, method]) => ({ id, name: method.name, provider: method.provider }))
 }
 
+// Speed of one model on this computer. With no timing yet it also carries `estimate` (our own test's
+// median, labelled "Ước tính ~N giây (đo khi thử)") when the test has a time for that model.
+function cloudModelSpeed (choice, model, comparisonFile) {
+  const measured = speedStats.speedFor(cloudSpeedKey(choice, model))
+  if (measured.count > 0) return measured
+  const estimate = cloudProvider.speedEstimate({ method: choice.method, provider: choice.provider, model }, comparisonFile)
+  return estimate ? { ...measured, estimate } : measured
+}
+
 function describeActiveChoice (active) {
   if (!active) return null
   const provider = cloudProvider.API_KEY_PROVIDERS[active.provider]
@@ -2274,7 +2283,7 @@ function describeActiveChoice (active) {
     providerName: active.method === 'chatgpt' ? 'ChatGPT' : (provider ? provider.name : (server ? server.name : active.provider)),
     privacyKey: cloudProvider.privacyKey(active.method, active.provider),
     quality: cloudProvider.qualityFor(active.provider, active.model),
-    speed: speedStats.speedFor(cloudSpeedKey(active, active.model)),
+    speed: cloudModelSpeed(active, active.model),
     ...(active.method === 'apikey' && active.provider === 'custom' ? { baseUrl: cloudProvider.customBaseUrl() } : {})
   }
 }
@@ -2304,8 +2313,8 @@ function cloudStatus () {
     active: describeActiveChoice(config.active),
     ready: !!config.active && cloudCredentialPresent(config.active),
     signIn: {
-      chatgpt: cloudCredentials.oauthInfo('openai') || { signedIn: false, expires: null },
-      'openrouter-signin': cloudCredentials.oauthInfo('openrouter') || { signedIn: false, expires: null }
+      chatgpt: cloudCredentials.oauthInfo('openai') || { signedIn: false, expires: null, account: null },
+      'openrouter-signin': cloudCredentials.oauthInfo('openrouter') || { signedIn: false, expires: null, account: null }
     },
     apiKeys,
     custom: { baseUrl: customBaseUrl, hasKey: cloudCredentials.hasApiKey('custom') },
@@ -2314,6 +2323,7 @@ function cloudStatus () {
 }
 
 function cloudProviderCatalog () {
+  const comparisonFile = cloudProvider.loadComparison()
   return {
     success: true,
     methods: cloudMethodList(),
@@ -2325,7 +2335,7 @@ function cloudProviderCatalog () {
       keyHint: provider.keyHint,
       defaultModel: cloudProvider.defaultModel('apikey', id),
       privacyKey: id,
-      models: provider.models.map((model) => ({ ...model, default: !!model.default, free: !!model.free, recommended: cloudProvider.recommendedOf(model), quality: cloudProvider.qualityFor(id, model.id) })),
+      models: provider.models.map((model) => ({ ...model, default: !!model.default, free: !!model.free, recommended: cloudProvider.recommendedOf(model), quality: cloudProvider.qualityFor(id, model.id), speed: cloudModelSpeed({ method: 'apikey', provider: id }, model.id, comparisonFile) })),
       ...(provider.custom ? { custom: true, baseUrlHint: provider.baseUrlHint, baseUrl: cloudProvider.customBaseUrl(), hasKey: cloudCredentials.hasApiKey('custom') } : {})
     })),
     localServers: Object.entries(cloudProvider.LOCAL_SERVERS).map(([id, server]) => ({
@@ -2355,7 +2365,9 @@ async function cloudSpeed () {
       estimate: entry,
       measured: speedStats.speedFor(`local:${model}`)
     }])),
-    measured: speedStats.allSpeeds()
+    measured: speedStats.allSpeeds(),
+    // Our own test's median seconds for models nobody has timed here, by the same keys as `measured`.
+    estimates: cloudProvider.speedEstimates()
   }
 }
 
@@ -2460,7 +2472,9 @@ async function routeCloud (req, res, url) {
     const choiceMethod = requireString(Object.fromEntries(url.searchParams), 'method', 40)
     const provider = cloudProvider.providerFor(choiceMethod, url.searchParams.get('provider') || '')
     const all = url.searchParams.get('all') === '1'
-    const models = await cloudAi.listModels(choiceMethod, provider, { all })
+    const comparisonFile = cloudProvider.loadComparison()
+    const listed = await cloudAi.listModels(choiceMethod, provider, { all })
+    const models = choiceMethod === 'localserver' ? listed : listed.map((model) => ({ ...model, speed: cloudModelSpeed({ method: choiceMethod, provider }, model.id, comparisonFile) }))
     json(req, res, 200, { success: true, method: choiceMethod, provider, all, models })
   } else if (method === 'GET' && name === '/local-servers') {
     json(req, res, 200, { success: true, servers: await cloudAi.probeLocalServers() })

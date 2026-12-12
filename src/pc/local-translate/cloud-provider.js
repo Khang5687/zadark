@@ -113,7 +113,7 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://console.mistral.ai/api-keys',
     keyHint: '',
     models: [
-      { id: 'mistral-large-4', note: UNVERIFIED },
+      { id: 'mistral-large-4', default: true, note: 'Tốt (4,3/5), nói chuyện bạn bè tự nhiên. Chậm nhất trong các AI đám mây (khoảng 5 giây). Hay hiểu "mai khỏi họp" thành "họp bị hủy".' },
       { id: 'mistral-small-latest', note: UNVERIFIED },
       { id: 'mistral-medium-latest', note: UNVERIFIED }
     ]

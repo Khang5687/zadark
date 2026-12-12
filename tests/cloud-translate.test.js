@@ -59,7 +59,7 @@ function listen (server) {
 }
 
 // Providers that have a tested model, so a "Khuyên dùng" tag (owner tested-defaults-only).
-const TESTED_DEFAULTS = { anthropic: true, openai: true, deepseek: true, openrouter: true, xai: true }
+const TESTED_DEFAULTS = { anthropic: true, openai: true, deepseek: true, openrouter: true, xai: true, mistral: true }
 
 describe('cloud translate backend', () => {
   let apiServer
@@ -191,14 +191,16 @@ describe('cloud translate backend', () => {
     expect(model('openrouter', 'anthropic/claude-sonnet-5.5').quality).toMatchObject({ rating: 4.56, testedVia: 'Anthropic' })
     expect(model('deepseek', 'deepseek-flash').quality).toMatchObject({ rating: 4.62, testedVia: 'Mistral' })
     expect(model('xai', 'grok-4.7').quality).toMatchObject({ rating: 4.62, testedVia: 'Kiro' })
-    for (const [provider, id] of [['openrouter', 'openai/gpt-6-luna'], ['openrouter', 'openai/gpt-6.3-astra'], ['openrouter', 'anthropic/claude-sonnet-5.5'], ['deepseek', 'deepseek-flash'], ['xai', 'grok-4.7']]) {
+    for (const [provider, id] of [['openrouter', 'openai/gpt-6-luna'], ['openrouter', 'openai/gpt-6.3-astra'], ['openrouter', 'anthropic/claude-sonnet-5.5'], ['deepseek', 'deepseek-flash'], ['xai', 'grok-4.7'], ['mistral', 'mistral-large-4']]) {
       expect(model(provider, id).note).not.toContain('Chưa kiểm chứng')
     }
     expect(model('openrouter', 'openai/gpt-6-luna').recommended).toBe('default')
     expect(model('openrouter', 'openai/gpt-6.3-astra').recommended).toBe('best')
     expect(model('openrouter', 'google/gemma-4-31b-it:free').recommended).toBe('')
-    // models with no test, and Mistral (owner question open), say so and carry no tag
-    for (const [provider, id] of [['mistral', 'mistral-large-4'], ['google', 'gemini-3.8-flash'], ['groq', 'openai/gpt-oss-120b'], ['minimax', 'MiniMax-M3.1-Flash'], ['openrouter', 'deepseek/deepseek-v4-flash'], ['openrouter', 'google/gemma-4-31b-it:free']]) {
+    expect(model('mistral', 'mistral-large-4').recommended).toBe('default')
+    expect(model('mistral', 'mistral-large-4').quality.rating).toBe(4.31)
+    // models with no test say so and carry no tag
+    for (const [provider, id] of [['mistral', 'mistral-small-latest'], ['google', 'gemini-3.8-flash'], ['groq', 'openai/gpt-oss-120b'], ['minimax', 'MiniMax-M3.1-Flash'], ['openrouter', 'deepseek/deepseek-v4-flash'], ['openrouter', 'google/gemma-4-31b-it:free']]) {
       expect(model(provider, id).quality.rating).toBeNull()
       expect(model(provider, id).note).toContain('Chưa kiểm chứng tiếng Việt')
       expect(model(provider, id).recommended).toBe('')

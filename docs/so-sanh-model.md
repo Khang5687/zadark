@@ -21,7 +21,7 @@ Kiểm tra ngày 2026-12-12. Trang này giúp bạn chọn model: điểm dịch
 | Claude Sonnet 5.5 | 4,56 | 2 | 2,1 giây | ~1,00 US$ | xanh |
 | GPT-6 Luna (OpenAI) | 4,50 | 3 | 2,2 giây | 0,035 US$ | xanh (API key), đỏ (đăng nhập ChatGPT) |
 | GPT-5.6 Luna (OpenAI) | 4,32 | 1 | 2,2 giây | ~0,084 US$ | xanh (API key), đỏ (đăng nhập ChatGPT) |
-| Mistral Large 4 † | 4,31 | 3 | 4,9 giây | ~0,82 US$ | cam |
+| Mistral Large 4 | 4,31 | 3 | 4,9 giây | ~0,82 US$ | cam |
 | Claude Haiku 5.5 | 3,79 | 10 | 2,0 giây | ~0,050 US$ | xanh |
 | TranslateGemma 12B (trên máy) | 3,64 | 11 | 2,9 giây | Miễn phí | xanh (không gửi lên mạng) |
 | Claude Haiku 4.5 | 3,58 | 10 | 1,7 giây | ~0,46 US$ | xanh |
@@ -29,7 +29,7 @@ Kiểm tra ngày 2026-12-12. Trang này giúp bạn chọn model: điểm dịch
 | TranslateGemma 4B (trên máy) | 2,91 | 19 | 0,8 giây | Miễn phí | xanh (không gửi lên mạng) |
 
 - \* Cùng model, nhưng đo qua máy chủ của hãng khác (DeepSeek qua Mistral, Grok qua Kiro). Cùng một model thì ZaDark coi là đã kiểm tra, dù bạn dùng qua hãng nào.
-- † Thử qua một công cụ trung gian có thêm lời nhắc riêng, có thể làm điểm thấp hơn thực tế. Trong ZaDark ghi "Chưa kiểm chứng tiếng Việt".
+- † Trả lời hay kèm ngoặc kép, JSON hoặc dịch nhầm dòng ngữ cảnh (26/30 tin có bọc thêm). Một phần có thể do công cụ đo. Trong ZaDark ghi "Chưa kiểm chứng tiếng Việt".
 - `~` là chi phí ước tính: phần 10 dòng ngữ cảnh chỉ đo thật trên GPT-6.3 Astra và GPT-6 Luna, các model khác cộng thêm cùng số token.
 - Chênh nhau dưới khoảng 0,3 điểm là sai số. Nhóm 4,50 đến 4,62 coi như ngang nhau.
 - Chưa kiểm tra: Gemini, Groq, MiniMax (chưa có cách truy cập trong lần thử này). OpenRouter dùng lại điểm của cùng model (ví dụ GPT-6 Luna).
@@ -56,6 +56,7 @@ Chỉ model đã kiểm tra mới được đánh dấu:
 | API key Claude | Claude Sonnet 5.5 | |
 | API key DeepSeek | DeepSeek V4.1 Flash | |
 | API key xAI | Grok 4.7 | |
+| API key Mistral | Mistral Large 4 (chậm, khoảng 5 giây) | |
 | Trên máy | TranslateGemma 12B (nếu máy đủ mạnh), không thì 4B | |
 
 Các hãng chưa kiểm tra (Gemini, Groq, MiniMax): không có dấu, model ghi "Chưa kiểm chứng tiếng Việt".

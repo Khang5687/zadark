@@ -189,8 +189,9 @@ describe('the shipped model-comparison.json', () => {
     }
     expect(row('deepseek', 'deepseek-flash')).toMatchObject({ tested: true, testedVia: 'Mistral', label: 'DeepSeek V4.1 Flash' })
     expect(row('xai', 'grok-4.7')).toMatchObject({ tested: true, testedVia: 'Kiro' })
-    // different model (V4, not V4.1), Mistral (owner question open) and untested ones stay untested
-    for (const [provider, model] of [['openrouter', 'deepseek/deepseek-v4-flash'], ['openrouter', 'google/gemini-3.8-flash'], ['openrouter', 'google/gemma-4-31b-it:free'], ['mistral', 'mistral-large-4'], ['groq', 'openai/gpt-oss-120b']]) {
+    expect(row('mistral', 'mistral-large-4')).toMatchObject({ tested: true, score: 4.31, standIn: false })
+    // different model (V4, not V4.1), Mistral Small and untested ones stay untested
+    for (const [provider, model] of [['openrouter', 'deepseek/deepseek-v4-flash'], ['openrouter', 'google/gemini-3.8-flash'], ['openrouter', 'google/gemma-4-31b-it:free'], ['mistral', 'mistral-small-latest'], ['groq', 'openai/gpt-oss-120b']]) {
       expect(row(provider, model)).toMatchObject({ tested: false, score: null, secondsMedian: null })
       expect(row(provider, model).testedVia).toBeUndefined()
     }

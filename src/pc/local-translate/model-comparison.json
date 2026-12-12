@@ -351,12 +351,13 @@
       "provider": "mistral",
       "model": "mistral-large-4",
       "label": "Mistral Large 4",
-      "score": null,
-      "bad": null,
-      "secondsMedian": null,
-      "costPer1000": null,
+      "score": 4.31,
+      "bad": 3,
+      "secondsMedian": 4.9,
+      "costPer1000": 0.82,
+      "costEstimated": true,
       "standIn": false,
-      "tested": false
+      "tested": true
     },
     {
       "provider": "mistral",

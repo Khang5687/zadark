@@ -129,7 +129,12 @@
       "rating": null
     },
     "mistral:mistral-large-4": {
-      "rating": null
+      "rating": 4.31,
+      "scale": 5,
+      "route": "direct",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
     },
     "mistral:mistral-small-latest": {
       "rating": null

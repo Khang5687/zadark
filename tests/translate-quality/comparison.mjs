@@ -9,7 +9,7 @@
 //   - same-model-any-route: the same model on another provider is the same tested model. Those rows keep the numbers,
 //     are `tested: true` and say where the test ran in `testedVia` (and `standIn: true`): DeepSeek V4.1 Flash (run on
 //     the Mistral platform), Grok 4.7 (run through Kiro), OpenRouter's copies of GPT-6 Luna, GPT-6.3 Astra and Sonnet 5.5.
-//   - Q33: Mistral stays untested until the owner decides: `tested: false` even though a run exists.
+//   - Q33/Q49: Mistral Large 4 counts as tested (owner Q49, 2026-12-13); Mistral Small stays untested (`tested: false`).
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
@@ -50,7 +50,7 @@ const TESTED_VIA = {
   'openrouter:openai/gpt-6.3-astra': 'ChatGPT',
   'openrouter:anthropic/claude-sonnet-5.5': 'Anthropic'
 }
-const NOT_TESTED_YET = new Set(['mistral:mistral-large-4', 'mistral:mistral-small-latest'])
+const NOT_TESTED_YET = new Set(['mistral:mistral-small-latest'])
 const LOCAL = { 'translategemma-4b-it': 'local-4b', 'translategemma-12b-it': 'local-12b' }
 
 const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits

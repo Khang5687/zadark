@@ -1,0 +1,54 @@
+# Local AI translation: review (2026-12-12)
+
+## Why it exists
+
+- Upstream ZaDark's "Dịch tin nhắn" sends each message to `api.zadark.com`, which calls Google Cloud Translation v2. It is cloud-only, one message at a time, has no chat context, and has a free-use cap.
+- Zalo's own "Dịch AI" is cloud ("Zalo AI"). Whole-chat auto-translate is zCloud (paid) only. Nothing published says it uses earlier messages.
+- Goal of the fork: free and private (messages never leave the machine), no separate app or server for the user, the model downloads only when the user opts in, and earlier messages in the chat (with who said them) are used to translate better.
+
+## What is different from other tools
+
+| Tool | Runs where | Uses earlier messages |
+|---|---|---|
+| Upstream ZaDark | Cloud (Google v2 via api.zadark.com) | No |
+| Zalo Dịch AI | Cloud (Zalo AI) | Not documented |
+| Browser extensions (Google, DeepL, Immersive Translate) | Cloud | No |
+| Telegram, Discord Vencord | Cloud | No |
+| WhatsApp, Apple Live Translation, Samsung Galaxy AI | On device | Not documented |
+| This fork | On device (TranslateGemma 4B/12B via llama.cpp) | Yes, last 10 messages with speaker labels, per chat |
+
+The fork also adds image text translation (local OCR), optional AI footnotes for idioms or culture terms, and an optional user-configured cloud API.
+
+No shipping product we found does on-device, conversation-aware chat translation.
+
+## Test results (MacBook M1 Pro, TranslateGemma 4B Q4, llama.cpp Metal)
+
+Six short chats, each translated with and without context.
+
+| Prompt | Translated the wrong message (context instead of text) | Context improved the result |
+|---|---|---|
+| Old fork prompt (custom `<context>`/`<text>` tags) | 3 of 6 | rarely |
+| Google's official TranslateGemma prompt, context before it (current) | 0 of 6 | 1 to 2 of 6 (omitted subject "he hasn't returned my motorbike") |
+
+- Speed: about 0.5 to 0.9 s per message once warm; first call about 2 s.
+- 4B does not pick Vietnamese kinship pronouns from context (mom chat still gives "tôi", not "con"). Untested: whether 12B does.
+- TranslateGemma has no official context input, so context is best effort.
+
+## Bugs found and fixed (commit 1afac54)
+
+1. Translation never started after the ZaDark 26.4/26.5 merge. `app.asar` became a packed file, and llama-server could not open its chat template inside it. Fix: keep `pc-dist/zadark/local-translate` in `app.asar.unpacked` and load the backend from there.
+2. Old prompt made the model translate the context instead of the message. Fix: official prompt format with context before it.
+3. First translate after download failed with "No local AI runtime passed the device check". The first run of a new binary took over 10 s on macOS (scan), past the 10 s probe timeout. Fix: 30 s.
+
+## Still open
+
+- MLX path (`runtime: "mlx"`, used on Apple Silicon only when `mlx_lm` is installed) ignores context and footnotes.
+- Footnotes are very conservative: "Thanksgiving potluck" got none.
+- Image text (OCR) not tested end to end here; it needs a real cached Zalo image.
+
+## How to check again
+
+1. `yarn build`, then run the backend on its own: `ZADARK_LOCAL_TRANSLATE_PORT=5566 node build/pc/local-translate/backend.js`.
+2. POST to `http://127.0.0.1:5566/v1/translate` with `{"variantId":"macos-arm64-llamacpp-translategemma-4b-q4","text":"...","target":"en","context":["[Lan] ..."]}`, once with `context: []` and once with context.
+3. Pass: output is the translation of `text` only, never of a context line.
+4. Rendered prompt: `POST http://127.0.0.1:<llama-server port>/apply-template` with `chat_template_kwargs` (port from `pgrep -lf llama-server`).

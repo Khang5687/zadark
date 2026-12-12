@@ -39,3 +39,4 @@ ZaDark uses `[two-digit year].[release sequence within that year]`.
 - Test on a copy instead: `ditto /Applications/Zalo.app ~/tmp/<dir>/Zalo.app`, then `yarn build` and `ZADARK_DISABLE_ASAR_INTEGRITY=1 NODE_ENV=development node build/pc install ~/tmp/<dir>/Zalo.app`.
 - Launch `~/tmp/<dir>/Zalo.app/Contents/MacOS/Zalo`. Pass: process stays up and `curl http://127.0.0.1:5555/v1/models` answers (ZaDark's main-process code is running). Quit it, then `uninstall` the same path; `codesign --verify --deep` must pass on the restored copy.
 - Zalo 26.12+ ships `ZaloAttest`, which checks Zalo's code signature (team `CVB6BX97VM`). The patched app is ad-hoc signed, so Zalo can tell it was modified.
+- Local AI translation: review, test cases and how to check them again live in `docs/local-translate-review.md`. Patched installs must have `app.asar.unpacked/pc-dist/zadark/local-translate/` (llama-server reads its template there).

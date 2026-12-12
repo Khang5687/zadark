@@ -30,15 +30,26 @@ Six short chats, each translated with and without context.
 | Old fork prompt (custom `<context>`/`<text>` tags) | 3 of 6 | rarely |
 | Google's official TranslateGemma prompt, context before it (current) | 0 of 6 | 1 to 2 of 6 (omitted subject "he hasn't returned my motorbike") |
 
-- Speed: about 0.5 to 0.9 s per message once warm; first call about 2 s.
-- 4B does not pick Vietnamese kinship pronouns from context (mom chat still gives "tôi", not "con"). Untested: whether 12B does.
+- Speed (4B): about 0.5 to 0.9 s per message once warm; first call about 2 s.
 - TranslateGemma has no official context input, so context is best effort.
 
-## Bugs found and fixed (commit 1afac54)
+### 4B vs 12B (12B Q4_K_M, 6.9 GB), 7 chats with context
+
+| Chat | 4B with context | 12B with context |
+|---|---|---|
+| Mom asks if I ate (en→vi) | "tôi sẽ ăn" (wrong pronoun) | "con sẽ ăn" (right) |
+| "Đi Vũng Tàu. Mà tới giờ vẫn chưa trả." | "I'm planning a trip... he hasn't returned my motorbike" | "He went to Vung Tau. And he still hasn't returned it." |
+| Reply to grandma (en→vi) | "Vâng, à, cháu..." | "Vâng, bà ơi, cháu... tháng Chạp ạ" |
+| Boss to staff tone | "Vui lòng" (both) | "Vui lòng" (both) |
+
+12B is better whenever context matters. It is about 2 to 3 times slower per message. Both stay polite ("vui lòng") where a boss would not be.
+
+## Bugs found and fixed
 
 1. Translation never started after the ZaDark 26.4/26.5 merge. `app.asar` became a packed file, and llama-server could not open its chat template inside it. Fix: keep `pc-dist/zadark/local-translate` in `app.asar.unpacked` and load the backend from there.
-2. Old prompt made the model translate the context instead of the message. Fix: official prompt format with context before it.
+2. Old prompt made the 4B model translate the context instead of the message. Fix: official prompt format with context before it.
 3. First translate after download failed with "No local AI runtime passed the device check". The first run of a new binary took over 10 s on macOS (scan), past the 10 s probe timeout. Fix: 30 s.
+4. Switching model (4B to 12B or back) kept using the old model: the old engine was killed but still held the port while the new one started, so the new one failed and the old one answered. Fix: wait for the old engine to exit before starting the new one.
 
 ## Still open
 

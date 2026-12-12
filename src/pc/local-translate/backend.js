@@ -26,6 +26,7 @@ const MAX_OCR_IMAGE_BYTES = 25 * 1024 * 1024
 const MANIFEST_PATH = process.env.ZADARK_LOCAL_TRANSLATE_MANIFEST || path.join(__dirname, 'model-manifest.json')
 const DEFAULT_STORAGE_DIR = process.env.ZADARK_LOCAL_TRANSLATE_STORAGE_DIR || DATA_DIR
 const IDLE_TIMEOUT_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_IDLE_MS || 15 * 60 * 1000)
+const RUNTIME_STOP_TIMEOUT_MS = 5000
 const HF_DEFAULT_ENDPOINT = 'https://huggingface.co'
 const RUNTIME_DIR = process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_DIR || path.join(DATA_DIR, 'runtimes')
 const RUNTIME_STATUS_TTL_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_STATUS_TTL_MS || 30 * 1000)
@@ -47,6 +48,7 @@ const state = {
   idleTimer: null
 }
 const installs = new Map()
+let runtimeStopping = Promise.resolve()
 const translationCache = new Map()
 const footnoteCache = new Map()
 const runtimeStatusCache = new Map()
@@ -1248,35 +1250,39 @@ function runtimeBaseUrl (variant, storagePath) {
   return replaceArgTokens(variant.baseUrl || `http://127.0.0.1:${RUNTIME_PORT}/v1`, variant, storagePath)
 }
 
-function startRuntime (variant, storagePath) {
+async function startRuntime (variant, storagePath) {
   clearIdleTimer()
   if (state.child && isVariantRunning(variant, storagePath)) return
-  if (state.child) stopRuntime()
+  // Every runtime uses the same port, so the old one must be gone before the new one can bind it
+  await stopRuntime()
+  if (state.child) return startRuntime(variant, storagePath)
 
   const runtime = runtimeStatus(variant)
   if (!runtime.available) throw new Error(runtime.message)
 
   const args = (variant.serverArgs || []).map((arg) => replaceArgTokens(arg, variant, storagePath))
-  state.child = childProcess.spawn(runtime.command, args, {
+  const child = childProcess.spawn(runtime.command, args, {
     stdio: ['ignore', 'ignore', 'ignore'],
     detached: false
   })
+  state.child = child
   state.variant = variant
   state.storagePath = storageRoot(storagePath)
   state.lastError = ''
-  state.child.on('error', (error) => {
-    state.lastError = error.message
+
+  // Only clear the state this child owns: a replaced child exits after its successor started
+  const clearOwnState = () => {
+    if (state.child !== child) return
     clearIdleTimer()
     state.child = null
     state.variant = null
     state.storagePath = null
+  }
+  child.on('error', (error) => {
+    if (state.child === child) state.lastError = error.message
+    clearOwnState()
   })
-  state.child.on('exit', () => {
-    clearIdleTimer()
-    state.child = null
-    state.variant = null
-    state.storagePath = null
-  })
+  child.on('exit', clearOwnState)
 }
 
 function clearIdleTimer () {
@@ -1297,11 +1303,24 @@ function scheduleIdleStop () {
 
 function stopRuntime () {
   clearIdleTimer()
-  if (!state.child) return
-  state.child.kill()
+  const child = state.child
+  if (!child) return runtimeStopping
+
   state.child = null
   state.variant = null
   state.storagePath = null
+  runtimeStopping = new Promise((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) return resolve()
+    const forceKill = setTimeout(() => child.kill('SIGKILL'), RUNTIME_STOP_TIMEOUT_MS)
+    const done = () => {
+      clearTimeout(forceKill)
+      resolve()
+    }
+    child.once('exit', done)
+    child.once('error', done)
+    child.kill()
+  })
+  return runtimeStopping
 }
 
 function deleteVariantModel (variant, storagePath) {
@@ -1439,7 +1458,7 @@ async function generateFootnotes (body) {
   assertModelInstalled(variant, root)
   if (variant.runtime === 'mlx') return { success: true, notes: [], supported: false }
 
-  startRuntime(variant, root)
+  await startRuntime(variant, root)
   const upstream = process.env.ZADARK_LOCAL_TRANSLATE_UPSTREAM || runtimeBaseUrl(variant, root)
   const response = await enqueueStream(() => postJsonWithRetry(`${upstream}/completions`, {
     model: variant.modelRef || variant.model,
@@ -1889,7 +1908,7 @@ async function streamTranslate (req, res, body) {
     let translation = ''
     try {
       writeStreamEvent(res, { type: 'state', state: 'starting' })
-      startRuntime(variant, root)
+      await startRuntime(variant, root)
       const upstream = process.env.ZADARK_LOCAL_TRANSLATE_UPSTREAM || runtimeBaseUrl(variant, root)
       writeStreamEvent(res, { type: 'meta', languageName: body.source || 'Auto', model: variant.id, cached: false })
 
@@ -1996,7 +2015,7 @@ async function translate (body) {
   const cached = getCachedTranslation(cacheKey)
   if (cached) return { ...cached, cached: true }
 
-  startRuntime(variant, root)
+  await startRuntime(variant, root)
 
   const upstream = process.env.ZADARK_LOCAL_TRANSLATE_UPSTREAM || runtimeBaseUrl(variant, root)
   const runtimeResponse = await postJsonWithRetry(`${upstream}/chat/completions`, buildTranslationRequest(variant, body))
@@ -2121,7 +2140,7 @@ async function route (req, res) {
       const variant = selectVariant(manifest, body.variantId)
       const root = storageRoot(body.storagePath)
       assertModelInstalled(variant, root)
-      startRuntime(variant, root)
+      await startRuntime(variant, root)
       scheduleIdleStop()
       return json(req, res, 200, { success: true, variant: variant.id })
     }

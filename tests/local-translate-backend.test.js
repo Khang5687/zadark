@@ -919,7 +919,7 @@ describe('local translate backend', () => {
     expect(fs.readFileSync(callsPath, 'utf8').trim().split(/\r?\n/)).toHaveLength(1)
   })
 
-  it('reports running only for the active variant', () => {
+  it('reports running only for the active variant', async () => {
     const active = {
       id: 'active-runtime-test',
       runtime: 'test',
@@ -933,16 +933,16 @@ describe('local translate backend', () => {
     }
 
     try {
-      backend.startRuntime(active, tempDir)
+      await backend.startRuntime(active, tempDir)
       expect(backend.variantStatus(active, tempDir).running).toBe(true)
       expect(backend.variantStatus(inactive, tempDir).running).toBe(false)
       expect(backend.variantStatus(active, path.join(tempDir, 'other-model-root')).running).toBe(false)
     } finally {
-      backend.stopRuntime()
+      await backend.stopRuntime()
     }
   })
 
-  it('stops the active runtime when the selected model changes', () => {
+  it('stops the active runtime when the selected model changes', async () => {
     const first = {
       id: 'first-runtime-test',
       runtime: 'test',
@@ -957,12 +957,14 @@ describe('local translate backend', () => {
     }
 
     try {
-      backend.startRuntime(first, tempDir)
-      backend.startRuntime(second, tempDir)
+      await backend.startRuntime(first, tempDir)
+      await backend.startRuntime(second, tempDir)
+      // The replaced runtime has exited; its exit must not clear the new runtime's state
+      await new Promise((resolve) => setTimeout(resolve, 200))
       expect(backend.variantStatus(first, tempDir).running).toBe(false)
       expect(backend.variantStatus(second, tempDir).running).toBe(true)
     } finally {
-      backend.stopRuntime()
+      await backend.stopRuntime()
     }
   })
 

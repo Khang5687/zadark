@@ -2,8 +2,12 @@
 
 ## ZaDark 26.5
 
-- Hỗ trợ Zalo PC mới (từ `26.11.20`) đã bật cơ chế bảo vệ **ASAR integrity**, trước đây làm Zalo PC không mở được sau khi cài ZaDark.
-- Cập nhật các thay đổi từ ZaDark 26.4 gốc (bên dưới).
+- Sửa lỗi Zalo PC không mở được sau khi cài ZaDark trên Zalo PC mới (từ `26.11.20`, gồm `26.12.10`) do cơ chế bảo vệ **ASAR integrity**.
+- Khi cài trên các bản Zalo này, ZaDark hỏi trước khi tắt cơ chế bảo vệ. Sau khi cài cần đăng nhập lại Zalo và cấp lại quyền Micro/Camera.
+- Thêm danh sách Reaction yêu thích: nhấp chuột phải vào emoji để thêm/bỏ, thanh cảm xúc nhanh dùng emoji yêu thích.
+- Sửa lỗi mất giao diện ZaDark trên Zalo PC 26.10 và lỗi cài lại ZaDark khi đã cài trước đó.
+- Lưu ý: Zalo có thể nhận biết ứng dụng đã bị chỉnh sửa. Mọi rủi ro với tài khoản do người dùng tự chịu.
+- Đã thử trên macOS, chưa thử trên Windows.
 
 ## ZaDark 26.3.1
 

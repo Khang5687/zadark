@@ -109,6 +109,11 @@ describe('custom OpenAI-compatible server', () => {
           if (isModels) return json(404, { error: { message: 'not found' } })
           return json(400, { error: { message: 'API key not found. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } })
         }
+        // an ordinary website: every path is a web page, never an AI answer
+        if (area === 'website') {
+          res.writeHead(isModels ? 404 : 405, { 'Content-Type': 'text/html' })
+          return res.end('<!doctype html><html><head><title>Example Domain</title></head><body>Use this domain without needing permission.</body></html>')
+        }
         if (area === 'auth' && authorization !== `Bearer ${GOOD_KEY}`) {
           return json(401, { error: { message: `Incorrect API key provided: ${authorization.replace('Bearer ', '')}` } })
         }
@@ -266,6 +271,17 @@ describe('custom OpenAI-compatible server', () => {
     expect(streamed.raw).toContain('custom_redirect')
     expect(elsewhereSeen).toHaveLength(0)
     expect(seen.every((request) => request.url.startsWith('/redirect/v1/'))).toBe(true)
+  })
+
+  it('says a website address is not an AI server and saves nothing', async () => {
+    const before = await call$('GET', '/v1/cloud-translate/status')
+    const rejected = await call$('POST', '/v1/cloud-translate/api-key', { provider: 'custom', baseUrl: `${base}/website/v1`, model: 'x' })
+    expect(rejected.status).toBe(400)
+    expect(rejected.body).toMatchObject({ success: false, code: 'custom_not_ai' })
+    expect(rejected.body.message).toContain('không phải máy chủ AI')
+    const status = await call$('GET', '/v1/cloud-translate/status')
+    expect(status.body.custom).toEqual({ baseUrl: '', hasKey: false })
+    expect(status.body.active).toEqual(before.body.active)
   })
 
   it('never sends a saved key to a different address', async () => {

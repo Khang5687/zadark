@@ -1,8 +1,23 @@
 /* global AbortController */
 // Cloud AI client: sign-ins, API keys, local AI servers and chat requests, all through pi-ai.
 // pi-ai is ESM-only, so it is loaded with `await import()` the first time it is needed.
+// It needs Node 22.19+, but Zalo for Windows runs Electron 22 (Node 16): there the build's
+// `pi-ai-node16.js` (pi-ai bundled for Node 16 with the web APIs it lacks, see node16/) is loaded instead.
 const credentials = require('./cloud-credentials')
 const cloudProvider = require('./cloud-provider')
+
+const NATIVE_PI_AI = (([major, minor]) => major > 22 || (major === 22 && minor >= 19))(process.versions.node.split('.').map(Number))
+let node16Bundle = null
+
+function piAiNode16 () {
+  if (!node16Bundle) node16Bundle = require('./pi-ai-node16.js')
+  return node16Bundle
+}
+
+// Node 16 has no fetch: the bundle's polyfill stands in for it.
+function webFetch (input, init) {
+  return NATIVE_PI_AI ? fetch(input, init) : piAiNode16().fetch(input, init)
+}
 
 const REDACTED = '[đã ẩn]'
 const KEY_CHECK_TIMEOUT_MS = 20000
@@ -39,10 +54,11 @@ const MESSAGES = {
   bad_url: 'Địa chỉ máy chủ không hợp lệ. Hãy nhập địa chỉ bắt đầu bằng http:// hoặc https://, không có tên đăng nhập, dấu ? hay dấu #.',
   http_not_allowed: 'Địa chỉ http:// chỉ dùng được cho máy này hoặc mạng nội bộ (ví dụ http://localhost:8080/v1 hoặc http://192.168.1.5:8080/v1). Máy chủ ở ngoài Internet phải dùng https://.',
   custom_redirect: 'Máy chủ chuyển hướng sang địa chỉ khác. ZaDark không đi theo để không gửi key của bạn sang máy chủ khác. Hãy nhập đúng địa chỉ cuối cùng.',
-  model_required: 'Máy chủ này không cho xem danh sách model. Hãy nhập tên model.'
+  model_required: 'Máy chủ này không cho xem danh sách model. Hãy nhập tên model.',
+  custom_not_ai: 'Địa chỉ này trả về một trang web, không phải máy chủ AI kiểu OpenAI. Kiểm tra lại địa chỉ (thường kết thúc bằng /v1).'
 }
 
-const STATUS_CODES = { not_configured: 400, port_in_use: 409, cancelled: 499, bad_url: 400, http_not_allowed: 400, model_required: 400 }
+const STATUS_CODES = { not_configured: 400, port_in_use: 409, cancelled: 499, bad_url: 400, http_not_allowed: 400, model_required: 400, custom_not_ai: 400 }
 const RETRYABLE = new Set(['rate_limit', 'network', 'timeout', 'server', 'empty', 'local_server_down'])
 
 class CloudError extends Error {
@@ -108,6 +124,12 @@ function classify (raw, context = {}) {
   return 'unknown'
 }
 
+// A custom address that answers with a web page (a normal site, not an AI server). A 5xx page is a server
+// error instead (a proxy in front of a real AI server that is down).
+function isWebPage (raw) {
+  return /<!doctype html|<html[\s>]/i.test(raw) && !/^[^<]*\b5\d\d\b/.test(raw)
+}
+
 function toCloudError (error, context = {}) {
   if (error instanceof CloudError) return error
   // The saved server answered with a redirect that was refused: say so, whatever the HTTP client reported.
@@ -115,6 +137,7 @@ function toCloudError (error, context = {}) {
   if (error && error.code === 'credentials_unreadable') return new CloudError('credentials_unreadable', error.message)
   const raw = error && error.message ? error.message : String(error)
   if (error && error.name === 'AbortError') return new CloudError(context.timedOut ? 'timeout' : 'cancelled', raw)
+  if (context.guard && isWebPage(raw)) return new CloudError('custom_not_ai', raw)
   return new CloudError(classify(raw, context), raw)
 }
 
@@ -129,13 +152,24 @@ function packageVersion () {
 const PROVIDER_MODULES = ['anthropic', 'google', 'openai', 'deepseek', 'openrouter', 'groq', 'xai', 'mistral', 'minimax']
 let piAiPromise = null
 
+async function importPiAi () {
+  if (!NATIVE_PI_AI) {
+    const bundle = piAiNode16()
+    return { piAi: bundle.piAi, lazyOpenAI: bundle.lazyOpenAI, providerModule: async (id) => bundle.providers[id] }
+  }
+  return {
+    piAi: await import('@earendil-works/pi-ai'),
+    lazyOpenAI: await import('@earendil-works/pi-ai/api/openai-completions.lazy'),
+    providerModule: (id) => import('@earendil-works/pi-ai/providers/' + id)
+  }
+}
+
 // One shared pi-ai instance. Ambient credentials (env vars, AWS profiles) are blocked on purpose:
 // ZaDark only ever uses the keys and sign-ins the user saved in its own settings.
 function loadPiAi () {
   if (!piAiPromise) {
     piAiPromise = (async () => {
-      const piAi = await import('@earendil-works/pi-ai')
-      const lazyOpenAI = await import('@earendil-works/pi-ai/api/openai-completions.lazy')
+      const { piAi, lazyOpenAI, providerModule } = await importPiAi()
       const store = new credentials.OAuthCredentialStore()
       const version = packageVersion()
       const models = piAi.createModels({
@@ -147,7 +181,7 @@ function loadPiAi () {
         }
       })
       for (const id of PROVIDER_MODULES) {
-        const module = await import('@earendil-works/pi-ai/providers/' + id)
+        const module = await providerModule(id)
         models.setProvider(module[`${id}Provider`]())
       }
       for (const [id, server] of Object.entries(cloudProvider.LOCAL_SERVERS)) {
@@ -230,7 +264,7 @@ function customFetch (baseUrl) {
   guard.fetch = async (input, init = {}) => {
     const target = typeof input === 'string' ? input : (input && input.url) || String(input)
     if (target !== baseUrl && !target.startsWith(`${baseUrl}/`)) throw new Error('Request outside the saved server address was blocked')
-    const response = await fetch(input, { ...init, redirect: 'manual' })
+    const response = await webFetch(input, { ...init, redirect: 'manual' })
     if (response.status >= 300 && response.status < 400) {
       guard.redirected = true
       try { await response.body.cancel() } catch (error) {}
@@ -399,7 +433,7 @@ async function fetchJson (url, { headers = {}, timeoutMs = 8000, method = 'GET',
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true })
   try {
-    const response = await fetch(url, { method, headers, body, signal: controller.signal })
+    const response = await webFetch(url, { method, headers, body, signal: controller.signal })
     const text = await response.text()
     let json = null
     try { json = text ? JSON.parse(text) : null } catch (error) {}
@@ -628,6 +662,7 @@ async function customChatTest (baseUrl, key, model) {
     throw new Error(message.errorMessage || 'Unknown provider error')
   } catch (error) {
     if (guard.redirected) return 'custom_redirect'
+    if (error && error.name !== 'AbortError' && isWebPage(String(error.message))) return 'custom_not_ai'
     return error && error.name === 'AbortError' ? 'timeout' : classify(error && error.message, { method: 'apikey' })
   } finally {
     clearTimeout(timer)
@@ -638,7 +673,8 @@ async function customChatTest (baseUrl, key, model) {
 // call with the typed model. Returns the same shape as checkApiKey, plus `via` and `models`.
 async function checkCustomServer (baseUrl, key, model) {
   const started = Date.now()
-  const fail = (code, extra = {}) => ({ ok: false, code, message: MESSAGES[code] || MESSAGES.unknown, rejected: code === 'invalid_key', models: [], ...extra })
+  // A wrong key and an address that is not an AI server are not saved.
+  const fail = (code, extra = {}) => ({ ok: false, code, message: MESSAGES[code] || MESSAGES.unknown, rejected: code === 'invalid_key' || code === 'custom_not_ai', models: [], ...extra })
   const listed = await fetchCustomModels(baseUrl, key)
   if (listed.state === 'ok') return { ok: true, via: 'models', ms: Date.now() - started, models: listed.models }
   if (listed.state === 'rejected') return fail('invalid_key')

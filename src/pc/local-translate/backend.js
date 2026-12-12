@@ -2392,7 +2392,7 @@ async function saveCustomServer (body) {
   const model = typed || remembered
   const check = await cloudAi.checkCustomServer(checked.url, key, model)
   if (check.rejected) {
-    const rejected = new cloudAi.CloudError('invalid_key', check.detail)
+    const rejected = new cloudAi.CloudError(check.code, check.detail)
     rejected.statusCode = 400
     throw rejected
   }

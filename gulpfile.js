@@ -81,6 +81,34 @@ const piAiRuntimeGlobs = () => [
   ...PI_AI_EXCLUDE
 ]
 
+// Zalo for Windows runs Electron 22 (Node 16), too old for pi-ai (Node 22.19+). There cloud-ai.js loads this
+// one-file bundle instead: pi-ai lowered to Node 16 syntax, with the web APIs it needs handed in by
+// `node16/polyfills.mjs` (scoped to the bundle, Zalo's globals stay untouched). Bedrock is not used.
+const PI_AI_NODE16_DIR = getPCPath('./local-translate/node16')
+const buildPiAiNode16 = async () => {
+  const esbuild = require('esbuild')
+  const outfile = './build/pc/local-translate/pi-ai-node16.js'
+  await esbuild.build({
+    entryPoints: [path.join(PI_AI_NODE16_DIR, 'entry.mjs')],
+    inject: [path.join(PI_AI_NODE16_DIR, 'polyfills.mjs')],
+    define: { 'globalThis.fetch': 'fetch', 'globalThis.crypto': 'crypto' },
+    external: ['@aws-sdk/*', '@smithy/*'],
+    bundle: true,
+    platform: 'node',
+    target: 'node16',
+    format: 'cjs',
+    minify: true,
+    keepNames: true,
+    outfile,
+    logLevel: 'warning'
+  })
+  // The bundle is CommonJS: load the few Node built-ins pi-ai imports dynamically with require,
+  // so nothing depends on the ESM loader of Electron 22's main process.
+  const dynamicImport = /(?<![.\w$])import\(/g
+  const code = fs.readFileSync(outfile, 'utf8').replace(dynamicImport, '__zadarkImport(')
+  fs.writeFileSync(outfile, 'const __zadarkImport=(specifier)=>Promise.resolve().then(()=>require(specifier));\n' + code)
+}
+
 const isDevelopment = process.env.NODE_ENV === 'development'
 
 const minifyOptions = {
@@ -246,7 +274,9 @@ const buildPC = () => {
     src([
       getPCPath('./**/*'),
       `!${getPCPath('./assets/scss/**')}`,
-      `!${getPCPath('./assets/js/**')}`
+      `!${getPCPath('./assets/js/**')}`,
+      `!${PI_AI_NODE16_DIR}`,
+      `!${PI_AI_NODE16_DIR}/**`
     ]).pipe(dest('./build/pc')),
 
     src([
@@ -448,7 +478,8 @@ const buildAll = series(
     buildFirefox,
     buildEdge,
     buildSafari,
-    buildPC
+    buildPC,
+    buildPiAiNode16
   )
 )
 

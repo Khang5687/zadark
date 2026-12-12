@@ -2573,7 +2573,8 @@
       }
     })))
 
-    const $form = $('<form>').addClass('zadark-ai-column')
+    // novalidate: Chromium's own English "Please enter a URL." bubble would hide ZaDark's Vietnamese reasons.
+    const $form = $('<form>').attr('novalidate', '').addClass('zadark-ai-column')
     const $check = $('<button>').attr('type', 'submit').addClass('zadark-ai-button zadark-ai-button--primary').text('Kiểm tra')
     const $key = $('<input>')
       .attr({ type: 'password', autocomplete: 'off', spellcheck: 'false', 'aria-label': `API key của ${name}` })

@@ -73,6 +73,7 @@ Six short chats, each translated with and without context.
 2. POST to `http://127.0.0.1:5566/v1/translate` with `{"variantId":"macos-arm64-llamacpp-translategemma-4b-q4","text":"...","target":"en","context":["[Lan] ..."]}`, once with `context: []` and once with context.
 3. Pass: output is the translation of `text` only, never of a context line.
 4. Rendered prompt: `POST http://127.0.0.1:<llama-server port>/apply-template` with `chat_template_kwargs` (port from `pgrep -lf llama-server`).
+5. Cloud AI routes (sign-in, API keys, privacy cards, speed, errors): `docs/translate-cloud.md`, section "How to check it again".
 
 ### Windows VM
 

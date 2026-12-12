@@ -1,0 +1,94 @@
+{
+  "id": "E04",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "claude-sonnet-5-5",
+    "B": "deepseek-v4-1-flash",
+    "C": "local-12b",
+    "D": "local-4b",
+    "E": "gpt-6.3-astra",
+    "F": "mistral-large-4",
+    "G": "claude-haiku-5-5",
+    "H": "claude-haiku-4-5",
+    "I": "grok-4.7",
+    "J": "gpt-6-luna",
+    "K": "mistral-small",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Giám đốc Hùng] Mai họp lúc 8h nhé, chuẩn bị slide cho anh.\"]\nTEXT: \"Understood, boss. I'll be there ten minutes early to set up.\"\nMust get right: Junior to boss: 'em' for I, 'anh'/'sếp' for you, polite ending ('ạ'). Not 'tôi'/'bạn'.\n\nCandidates:\nA: \"Em hiểu rồi sếp ạ. Em sẽ có mặt sớm mười phút để chuẩn bị.\"\nB: \"Dạ rõ, sếp. Tôi sẽ đến sớm mười phút để chuẩn bị.\"\nC: \"Dạ, em hiểu rồi, anh. Em sẽ đến sớm mười phút để chuẩn bị.\"\nD: \"Được rồi, sếp. Tôi sẽ đến sớm 10 phút để chuẩn bị.\"\nE: \"Dạ, em rõ rồi ạ. Em sẽ đến sớm 10 phút để chuẩn bị.\"\nF: \"Dạ, hiểu rồi ạ. Em sẽ đến trước mười phút để chuẩn bị.\"\nG: \"Đã rõ, sếp. Tôi sẽ có mặt sớm mười phút để chuẩn bị.\"\nH: \"Đã hiểu, sếp. Em sẽ đến sớm mười phút để chuẩn bị.\"\nI: \"Dạ em rõ rồi ạ. Em sẽ có mặt sớm mười phút để chuẩn bị.\"\nJ: \"Đã rõ, sếp. Em sẽ đến sớm mười phút để chuẩn bị.\"\nK: \"Tôi hiểu rồi, sếp. Tôi sẽ đến sớm 10 phút để chuẩn bị.\"\nL: \"Đã rõ, sếp. Em sẽ đến sớm mười phút để chuẩn bị.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'tôi' to boss is cold; it clashes with the polite 'Dạ'\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Trailing ', anh' with no 'ạ' sounds slightly stiff\"}, \"D\": {\"meaning\": 4, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'Được rồi' plus 'tôi' is too casual and distant for a junior to a boss\"}, \"E\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"Drops the 'boss' address\"}, \"F\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Drops the 'boss' address, and 'đến trước mười phút' is slightly less clear\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'tôi' to boss, and the curt 'Đã rõ' sounds military\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"Curt 'Đã hiểu, sếp' with no 'dạ' or 'ạ'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"Drops the 'boss' address\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"Curt 'Đã rõ, sếp' with no polite particle\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'Tôi' used twice to the boss\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"Curt 'Đã rõ, sếp' with no polite particle\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'tôi' to boss is cold; it clashes with the polite 'Dạ'"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Trailing ', anh' with no 'ạ' sounds slightly stiff"
+    },
+    "D": {
+      "meaning": 4,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'Được rồi' plus 'tôi' is too casual and distant for a junior to a boss"
+    },
+    "E": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "Drops the 'boss' address"
+    },
+    "F": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Drops the 'boss' address, and 'đến trước mười phút' is slightly less clear"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'tôi' to boss, and the curt 'Đã rõ' sounds military"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "Curt 'Đã hiểu, sếp' with no 'dạ' or 'ạ'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "Drops the 'boss' address"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "Curt 'Đã rõ, sếp' with no polite particle"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'Tôi' used twice to the boss"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "Curt 'Đã rõ, sếp' with no polite particle"
+    }
+  }
+}

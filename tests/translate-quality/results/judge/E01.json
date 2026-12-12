@@ -1,0 +1,94 @@
+{
+  "id": "E01",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "grok-4.7",
+    "C": "gpt-6-luna",
+    "D": "gpt-6.3-astra",
+    "E": "deepseek-v4-1-flash",
+    "F": "claude-sonnet-5-5",
+    "G": "local-12b",
+    "H": "mistral-large-4",
+    "I": "claude-haiku-5-5",
+    "J": "mistral-small",
+    "K": "claude-haiku-4-5",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Mẹ] Con ăn cơm chưa?\",\"[Mẹ] Mẹ để phần trong tủ lạnh đó nha\"]\nTEXT: \"I'll eat when I get home, don't wait for me.\"\nMust get right: Speaker is the child answering Mom: 'con' for I and 'mẹ' for you. Not 'tôi', 'bạn' or 'em'.\n\nCandidates:\nA: \"Tôi sẽ ăn khi về nhà, đừng đợi tôi.\"\nB: \"Con về tới nhà sẽ ăn, mẹ đừng đợi con.\"\nC: \"Con về nhà rồi mới ăn, mẹ đừng chờ con nhé.\"\nD: \"Con về đến nhà rồi ăn, mẹ đừng chờ con nha.\"\nE: \"Con sẽ ăn khi về đến nhà, mẹ đừng đợi con.\"\nF: \"Con về nhà rồi ăn, mẹ đừng đợi con nha.\"\nG: \"Con ăn khi về đến nhà, mẹ không cần đợi con đâu.\"\nH: \"Về đến nhà con ăn, mẹ đừng đợi con nha.\"\nI: \"Mẹ ơi, con sẽ ăn khi về đến nhà, mẹ đừng đợi con nhé.\"\nJ: \"Con ăn khi nào về mẹ ạ, mẹ không cần chờ đâu ạ\"\nK: \"Tôi sẽ ăn khi về nhà, đừng chờ tôi.\"\nL: \"Con về nhà rồi con sẽ ăn, mẹ đừng chờ con.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"Uses 'tôi' for the child talking to Mom, which sounds cold and wrong, and drops 'mẹ'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Slightly flat with no softening particle, but fine\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'sẽ ăn khi về đến nhà' is a bit word-for-word\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'Con ăn khi về đến nhà' is slightly stiff\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Adds 'Mẹ ơi', which is not in the source, and keeps a literal 'sẽ ăn khi' structure\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"'Con ăn khi nào về mẹ ạ' is awkward and ambiguous, and the double 'ạ' is clunky\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"Uses 'tôi' for the child talking to Mom and drops 'mẹ'\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Repeating 'con' is a little redundant\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "Uses 'tôi' for the child talking to Mom, which sounds cold and wrong, and drops 'mẹ'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Slightly flat with no softening particle, but fine"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'sẽ ăn khi về đến nhà' is a bit word-for-word"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'Con ăn khi về đến nhà' is slightly stiff"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Adds 'Mẹ ơi', which is not in the source, and keeps a literal 'sẽ ăn khi' structure"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "'Con ăn khi nào về mẹ ạ' is awkward and ambiguous, and the double 'ạ' is clunky"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "Uses 'tôi' for the child talking to Mom and drops 'mẹ'"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Repeating 'con' is a little redundant"
+    }
+  }
+}

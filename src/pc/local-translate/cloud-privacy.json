@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "checkedOn": "2026-12-12",
+  "source": "docs/translate-revamp-facts.md Part 2",
+  "levels": {
+    "green": "Không dùng tin nhắn của bạn để dạy AI.",
+    "orange": "Tùy gói hoặc tùy cài đặt.",
+    "red": "Có thể dùng tin nhắn của bạn để dạy AI."
+  },
+  "providers": {
+    "openai": {
+      "name": "OpenAI (API key)",
+      "level": "green",
+      "headline": "OpenAI không dùng tin nhắn gửi qua API key để dạy AI, trừ khi bạn tự đồng ý.",
+      "lines": [
+        "Dạy AI: không (\"not used to train or improve OpenAI models (unless you explicitly opt in to share data with us)\"). Ngoại lệ: với một nhóm khách hàng API tự đăng ký (không qua đội bán hàng, không có chế độ lưu giữ đặc biệt), OpenAI có thể dùng nội dung để huấn luyện bộ lọc an toàn và đánh giá an toàn, không phải để dạy mô hình chính.",
+        "Lưu bao lâu: nhật ký chống lạm dụng tối đa 30 ngày (lâu hơn nếu luật yêu cầu hoặc để ngăn tác hại).",
+        "Người đọc: có thể. Nhân viên OpenAI được cấp quyền (hỗ trợ kỹ thuật, điều tra lạm dụng, tuân thủ pháp luật) và nhà thầu bên ngoài (chỉ để kiểm tra lạm dụng).",
+        "Dữ liệu nằm ở: chưa nêu vùng mặc định."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không có gì để tắt. Muốn không lưu gì, cần xin OpenAI duyệt Zero Data Retention.",
+      "settingsUrl": "https://platform.openai.com/settings/organization/data-controls/data-retention",
+      "settingsLabel": "Mở Data Retention của OpenAI (chỉ hiện khi đã được OpenAI duyệt)",
+      "unconfirmed": [],
+      "sources": [
+        "https://developers.openai.com/api/docs/guides/your-data",
+        "https://help.openai.com/en/articles/5722486",
+        "https://openai.com/enterprise-privacy/"
+      ]
+    },
+    "chatgpt": {
+      "name": "Gói ChatGPT (đăng nhập ChatGPT)",
+      "level": "red",
+      "headline": "Gói Free, Go, Plus, Pro của ChatGPT mặc định cho OpenAI dùng cuộc trò chuyện để dạy AI. Chưa rõ yêu cầu từ ZaDark có bị dùng để dạy AI hay không.",
+      "lines": [
+        "Dạy AI (với chat trong ChatGPT): Free, Plus, Pro: có (\"data sharing is enabled by default\"). Go: có thể (\"OpenAI may use conversations to improve model performance\"), tắt được. Business, Enterprise, Edu: không.",
+        "Bấm 👍/👎 trong ChatGPT: OpenAI có thể dùng cả cuộc trò chuyện đó để dạy AI, kể cả khi đã tắt.",
+        "Lưu bao lâu: chat đã lưu giữ đến khi bạn xóa, sau đó xóa trong vòng 30 ngày (trừ khi cần giữ lâu hơn vì an ninh hoặc pháp lý). Yêu cầu qua đăng nhập ChatGPT phải gửi store:false (ZaDark làm vậy). OpenAI giữ các yêu cầu đó bao lâu: chưa rõ.",
+        "Người đọc (với chat trong ChatGPT): có (\"we review conversations to improve our systems and to ensure the content complies with our policies and safety requirements\"). Với yêu cầu từ ZaDark: chưa rõ.",
+        "Dữ liệu nằm ở: chưa nêu.",
+        "Việc dùng gói: ZaDark dùng lượt của gói ChatGPT của bạn. Ứng dụng thương mại chỉ dùng được gói Go, Plus, Pro, Business. ZaDark là mã nguồn mở: trang trợ giúp nói công cụ mã nguồn mở dùng được với mọi tài khoản, nhưng tài liệu cho nhà phát triển chỉ nêu Plus và Pro."
+      ],
+      "offSteps": [
+        "Mở ChatGPT › Cài đặt › Kiểm soát dữ liệu (Settings › Data controls).",
+        "Tắt \"Cải thiện mô hình cho mọi người\" (\"Improve the model for everyone\").",
+        "Hoặc vào privacy.openai.com và chọn \"Do not train on my content\"."
+      ],
+      "offStepsNote": "Cả hai cách đều áp dụng cho \"ChatGPT conversations and Codex tasks\". Chưa xác nhận được nút này có áp dụng cho yêu cầu từ ứng dụng bên thứ ba như ZaDark hay không.",
+      "settingsUrl": "https://chatgpt.com/settings/data-controls",
+      "settingsLabel": "Mở Kiểm soát dữ liệu của ChatGPT",
+      "usageUrl": "https://chatgpt.com/settings/usage",
+      "usageLabel": "Xem mức dùng gói ChatGPT",
+      "unconfirmed": [
+        "Nút \"Cải thiện mô hình cho mọi người\" có áp dụng cho yêu cầu của ứng dụng bên thứ ba (đăng nhập ChatGPT) hay không: tài liệu Sign in with ChatGPT không nhắc đến chuyện huấn luyện.",
+        "OpenAI giữ các yêu cầu store:false bao lâu."
+      ],
+      "sources": [
+        "https://help.openai.com/en/articles/7730893",
+        "https://help.openai.com/en/articles/5722486",
+        "https://help.openai.com/en/articles/20001542",
+        "https://help.openai.com/en/articles/8983778",
+        "https://help.openai.com/en/articles/6783457",
+        "https://developers.openai.com/siwc/llms-full.txt",
+        "https://help.openai.com/en/articles/11989085"
+      ]
+    },
+    "anthropic": {
+      "name": "Claude (Anthropic API key)",
+      "level": "green",
+      "headline": "Anthropic không dùng tin nhắn gửi qua API để dạy AI, trừ khi bạn tự gửi phản hồi cho Anthropic hoặc tự chọn chia sẻ.",
+      "lines": [
+        "Dạy AI: không. Ngoại lệ: bạn gửi phản hồi 👍/👎 hoặc báo lỗi, hoặc bạn chọn chia sẻ dữ liệu.",
+        "Lưu bao lâu: xóa trong vòng 30 ngày (lâu hơn nếu luật yêu cầu). Chat bị gắn cờ: tin nhắn tối đa 2 năm, điểm an toàn tối đa 7 năm. Phản hồi: 5 năm.",
+        "Người đọc: có thể. \"Anthropic Human Review\" (một nhóm nhỏ có thể đọc nội dung mà bộ lọc an toàn tự động gắn cờ) bật sẵn. Chỉ tổ chức doanh nghiệp đủ điều kiện mới tắt được (Enterprise Data Controls, bản beta).",
+        "Dữ liệu nằm ở: lưu ở Mỹ. Xử lý có thể chuyển tới Mỹ, châu Âu, châu Á hoặc Úc."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không có gì để tắt.",
+      "settingsUrl": "https://privacy.claude.com/en/articles/7996868",
+      "settingsLabel": "Đọc chính sách dữ liệu của Anthropic",
+      "unconfirmed": [],
+      "sources": [
+        "https://privacy.claude.com/en/articles/7996868",
+        "https://privacy.claude.com/en/articles/7996866",
+        "https://privacy.claude.com/en/articles/7996890",
+        "https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency"
+      ]
+    },
+    "google": {
+      "name": "Gemini (Google API key)",
+      "level": "red",
+      "headline": "Key Gemini miễn phí: Google dùng tin nhắn của bạn để dạy AI và người có thể đọc. Key trả phí (có thanh toán): không dạy AI.",
+      "lines": [
+        "Một thẻ cho cả key miễn phí và key trả phí. ZaDark không tự biết key thuộc gói nào (tài liệu Google không nêu cách nào để hỏi), nên thẻ lấy mức đỏ cho an toàn.",
+        "Gói miễn phí: có dạy AI (\"provide, improve, and develop\" sản phẩm và máy học của Google). Người dùng ở EU/EEA, Thụy Sĩ, Anh được áp dụng quy định dùng dữ liệu của gói trả phí kể cả khi dùng miễn phí. Việt Nam thì không.",
+        "Gói trả phí: không dạy AI, trừ nhật ký bạn tự chọn chia sẻ.",
+        "Một dự án có thanh toán thì mọi key trong dự án đều là gói trả phí."
+      ],
+      "offSteps": [
+        "Gói miễn phí: không có nút tắt. Cách duy nhất là gắn tài khoản thanh toán (billing) vào dự án Google Cloud của key và nạp trước tối thiểu 5 USD nếu Google yêu cầu (Prepay).",
+        "Gói trả phí: dự án tạo từ 2026-10-26 trở đi lưu yêu cầu mặc định (store=true) trong 55 ngày. ZaDark không gửi store=false, nên muốn tắt hãy vào AI Studio › Logs › Settings và tắt ghi log Generate Content API."
+      ],
+      "offStepsNote": "Dự án đã lưu log từ trước 2026-10-26 giữ nguyên cài đặt cũ. Log đã lưu vào dataset không tự hết hạn.",
+      "settingsUrl": "https://aistudio.google.com/logs",
+      "settingsLabel": "Mở Logs của Google AI Studio",
+      "unconfirmed": [
+        "Cách khác để ứng dụng biết key thuộc gói nào: tài liệu không nêu."
+      ],
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Key miễn phí",
+          "level": "red",
+          "lines": [
+            "Dạy AI: có.",
+            "Lưu bao lâu: nhật ký chống lạm dụng 55 ngày. Bản dùng để dạy AI giữ bao lâu: chưa nêu.",
+            "Người đọc: có. Người đánh giá (human reviewers) có thể đọc, sau khi Google tách dữ liệu khỏi tài khoản, key và dự án của bạn.",
+            "Dữ liệu nằm ở: chưa nêu."
+          ]
+        },
+        {
+          "id": "paid",
+          "name": "Key trả phí",
+          "level": "green",
+          "lines": [
+            "Dạy AI: không (trừ nhật ký bạn chọn chia sẻ).",
+            "Lưu bao lâu: nhật ký chống lạm dụng 55 ngày. Nhật ký yêu cầu của bạn: 55 ngày mặc định, chỉnh được 7/14/28/55. (Grounding với Google Search giữ 30 ngày, nhưng ZaDark không dùng Grounding.)",
+            "Người đọc: chỉ nội dung bộ lọc an toàn gắn cờ (\"authorized Google employees may assess\").",
+            "Dữ liệu nằm ở: \"may be stored transiently or cached in any country\" nơi Google hoạt động."
+          ]
+        }
+      ],
+      "sources": [
+        "https://ai.google.dev/gemini-api/terms",
+        "https://ai.google.dev/gemini-api/docs/usage-policies",
+        "https://ai.google.dev/gemini-api/docs/terms",
+        "https://ai.google.dev/gemini-api/docs/logs-policy",
+        "https://ai.google.dev/gemini-api/docs/zdr",
+        "https://aistudio.google.com/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/billing",
+        "https://ai.google.dev/gemini-api/docs/rate-limits",
+        "https://ai.google.dev/gemini-api/docs/api-errors"
+      ]
+    },
+    "deepseek": {
+      "name": "DeepSeek (API key)",
+      "level": "red",
+      "headline": "DeepSeek có thể dùng tin nhắn để dạy AI. Dữ liệu lưu ở Trung Quốc.",
+      "lines": [
+        "Dạy AI: có thể. Điều khoản sử dụng 4.3: có thể dùng tin nhắn và câu trả lời \"ở mức tối thiểu\" sau khi gỡ danh tính. Điều khoản API là phần bổ sung của Điều khoản sử dụng, nên mục 4.3 cũng áp dụng cho API.",
+        "Lưu bao lâu: \"as long as necessary\"; tin nhắn giữ \"for as long as you have an account\".",
+        "Người đọc: có thể. Một phần dữ liệu huấn luyện được tạo \"manually or automatically\"; vai trò của người: chưa rõ.",
+        "Dữ liệu nằm ở: Trung Quốc."
+      ],
+      "offSteps": [
+        "Tắt \"Improve the model for everyone\" (Điều khoản sử dụng 4.3).",
+        "Hoặc gửi email xin từ chối tới privacy@deepseek.com."
+      ],
+      "offStepsNote": "Đường dẫn menu của nút này chưa xác nhận, và chưa rõ nút có áp dụng cho cuộc gọi API hay không.",
+      "settingsUrl": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      "settingsLabel": "Đọc Điều khoản sử dụng của DeepSeek",
+      "unconfirmed": [
+        "Đường dẫn menu của nút \"Improve the model for everyone\".",
+        "Nút đó có áp dụng cho cuộc gọi API hay không.",
+        "Vai trò chính xác của người đọc dữ liệu."
+      ],
+      "sources": [
+        "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+        "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+        "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html",
+        "https://cdn.deepseek.com/policies/en-US/model-algorithm-disclosure.html"
+      ]
+    },
+    "openrouter": {
+      "name": "OpenRouter",
+      "level": "green",
+      "headline": "ZaDark tự yêu cầu OpenRouter chỉ dùng nhà cung cấp không lấy dữ liệu để dạy AI. Bạn không phải làm gì.",
+      "lines": [
+        "Dạy AI: OpenRouter không dùng (tùy chọn \"OpenRouter Use of Inputs/Outputs\" tắt sẵn). Một số công ty đứng sau có thể dạy AI, nhưng ZaDark gửi provider.data_collection = \"deny\" trong mọi yêu cầu để bỏ qua họ (theo danh sách OpenRouter tự theo dõi).",
+        "Lưu bao lâu: OpenRouter không lưu tin nhắn trừ khi bạn tự bật lưu (\"Private Input & Output Logging\" hoặc \"OpenRouter Use of Inputs/Outputs\"). Ngoại lệ: một số nơi chạy model (\"Safety Retention\") có thể giữ tin nhắn để chống lạm dụng, không dùng để dạy AI. OpenRouter thông báo ngày 2026-10-27 sẽ quét nội dung xâm hại trẻ em (CSAM); nội dung bị gắn cờ có thể bị giữ để người xem xét. Mỗi công ty phía sau có mức lưu riêng.",
+        "Người đọc: OpenRouter nêu rõ người xem xét nội dung bị gắn cờ CSAM; các trường hợp khác tài liệu không nói. Công ty phía sau: tùy từng nơi.",
+        "Dữ liệu nằm ở: chưa nêu mặc định. Chọn vùng EU/US chỉ có ở gói Business và Enterprise.",
+        "Công tắc thêm (mặc định tắt): chỉ dùng nơi không lưu dữ liệu (Zero Data Retention, zdr: true). Theo mặc định của tài khoản cá nhân, nơi \"Safety Retention\" (có thể giữ để chống lạm dụng) vẫn được dùng. Nếu trong cài đặt OpenRouter bạn chọn \"ZDR only\", phần lớn model Google sẽ không dùng được."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không cần tắt gì. Có thể tự đặt thêm ở trang quyền riêng tư OpenRouter (phần huấn luyện có hai cài đặt riêng cho model trả phí và model miễn phí; chữ chính xác của nút nằm sau đăng nhập).",
+      "settingsUrl": "https://openrouter.ai/settings/privacy",
+      "settingsLabel": "Mở cài đặt riêng tư của OpenRouter",
+      "unconfirmed": [
+        "Tên chính xác các nút huấn luyện (nằm sau đăng nhập).",
+        "Tài khoản mới có chặn sẵn các công ty có thể dạy AI hay không (ZaDark không phụ thuộc vào điều này vì tự gửi data_collection = deny)."
+      ],
+      "sources": [
+        "https://openrouter.ai/docs/guides/privacy/provider-logging",
+        "https://openrouter.ai/docs/guides/features/zdr",
+        "https://openrouter.ai/docs/guides/privacy/data-collection",
+        "https://openrouter.ai/docs/guides/routing/provider-selection",
+        "https://openrouter.ai/docs/faq"
+      ]
+    },
+    "groq": {
+      "name": "Groq",
+      "level": "green",
+      "headline": "Groq không dùng tin nhắn của bạn để dạy AI.",
+      "lines": [
+        "Dạy AI: không. Thỏa thuận dịch vụ 4.2: Groq \"is not permitted to use Inputs or Outputs for training\" trừ khi bạn cho phép rõ ràng.",
+        "Lưu bao lâu: mặc định không lưu nội dung. Tối đa 30 ngày khi xử lý sự cố hoặc kiểm tra lạm dụng (lâu hơn nếu luật bắt buộc).",
+        "Người đọc: chưa nêu.",
+        "Dữ liệu được lưu ở: Mỹ (kho Google Cloud). Nơi xử lý: chưa nêu."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không có gì để tắt cho việc huấn luyện. Muốn Groq không lưu gì: quản trị viên bật Zero Data Retention ở Data Controls.",
+      "settingsUrl": "https://console.groq.com/settings/data-controls",
+      "settingsLabel": "Mở Data Controls của Groq",
+      "unconfirmed": [
+        "Người đọc dữ liệu: tài liệu không nêu."
+      ],
+      "sources": [
+        "https://console.groq.com/docs/your-data",
+        "https://console.groq.com/docs/legal/services-agreement"
+      ]
+    },
+    "xai": {
+      "name": "xAI (Grok)",
+      "level": "green",
+      "headline": "xAI không dùng tin nhắn của bạn để dạy AI nếu bạn không cho phép.",
+      "lines": [
+        "Dạy AI: không (\"without your explicit permission\"). Ngoại lệ: gói credit miễn phí đổi lấy quyền huấn luyện. Đừng tham gia ưu đãi đó.",
+        "Lưu bao lâu: 30 ngày để kiểm tra lạm dụng rồi tự động xóa (lâu hơn nếu bị gắn cờ và luật bắt buộc).",
+        "Người đọc: có. \"A limited number of authorized personnel\" có thể xem khi luật yêu cầu, ví dụ khi kiểm tra lạm dụng.",
+        "Dữ liệu nằm ở: ZaDark dùng máy chủ toàn cầu, nơi xử lý \"not guaranteed\". Máy chủ Mỹ (us.api.x.ai) chỉ chạy grok-4.7 và grok-4.6."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không cần tắt huấn luyện, chỉ cần không tham gia ưu đãi credit đổi lấy dữ liệu. Muốn không lưu 30 ngày: quản trị nhóm bật Zero Data Retention ở Team Settings (nếu tài khoản có mục này).",
+      "settingsUrl": "https://docs.x.ai/developers/faq/security",
+      "settingsLabel": "Đọc câu hỏi bảo mật của xAI",
+      "unconfirmed": [],
+      "sources": [
+        "https://docs.x.ai/developers/faq/security",
+        "https://x.ai/legal/faq-enterprise",
+        "https://docs.x.ai/developers/advanced-api-usage/regions"
+      ]
+    },
+    "mistral": {
+      "name": "Mistral",
+      "level": "orange",
+      "headline": "Gói miễn phí của Mistral có thể dùng dữ liệu để dạy AI. Gói trả theo lượt: tài liệu chỉ nói bạn có quyền từ chối, nên hãy tự tắt.",
+      "lines": [
+        "Dạy AI: gói miễn phí: có (\"we may use your data\"). Gói trả theo lượt dùng (pay-as-you-go): mặc định chưa rõ (tài liệu chỉ nói có quyền từ chối).",
+        "Lưu bao lâu: 30 ngày cuốn chiếu để kiểm tra lạm dụng (trừ khi có Zero Data Retention).",
+        "Người đọc: chưa nêu.",
+        "Dữ liệu nằm ở: EU mặc định. Mỹ nếu gọi endpoint Mỹ. Tùy tính năng, có thể tạm chuyển ra ngoài EU."
+      ],
+      "offSteps": [
+        "Mở admin.mistral.ai › Quyền riêng tư (Privacy) ở menu trái.",
+        "Tắt \"Anonymous improvement data\"."
+      ],
+      "offStepsNote": "Địa chỉ trang con chính xác chưa xác nhận. Ứng dụng chat Vibe có nút tắt riêng. Zero Data Retention chỉ có ở gói trả theo lượt dùng: phải gửi yêu cầu kèm lý do, Mistral có thể từ chối.",
+      "settingsUrl": "https://admin.mistral.ai",
+      "settingsLabel": "Mở trang quản trị Mistral",
+      "unconfirmed": [
+        "Mặc định huấn luyện ở gói trả theo lượt dùng.",
+        "Địa chỉ trang con của nút \"Anonymous improvement data\".",
+        "Người đọc dữ liệu."
+      ],
+      "sources": [
+        "https://help.mistral.ai/en/articles/347617",
+        "https://help.mistral.ai/en/articles/455207",
+        "https://help.mistral.ai/en/articles/347629",
+        "https://legal.mistral.ai/terms/privacy-policy",
+        "https://legal.mistral.ai/terms/commercial-terms-of-service",
+        "https://help.mistral.ai/en/articles/347612"
+      ]
+    },
+    "minimax": {
+      "name": "MiniMax",
+      "level": "orange",
+      "verified": false,
+      "headline": "Chưa kiểm chứng: ZaDark chưa đọc chính sách dữ liệu của MiniMax. Hãy tự đọc trước khi dùng.",
+      "lines": [
+        "Chưa kiểm chứng: chưa có dữ liệu về việc MiniMax có dùng tin nhắn để dạy AI, lưu bao lâu, ai đọc, nằm ở đâu."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Chưa kiểm chứng nên chưa có bước tắt.",
+      "settingsUrl": "https://platform.minimax.io",
+      "settingsLabel": "Mở trang MiniMax",
+      "unconfirmed": [
+        "Toàn bộ thẻ này: nhà cung cấp chưa nằm trong bảng kiểm chứng quyền riêng tư ngày 2026-12-12."
+      ],
+      "sources": []
+    },
+    "ollama": {
+      "name": "Ollama (chạy trên máy bạn)",
+      "level": "green",
+      "headline": "Tin nhắn chỉ đi tới Ollama trên chính máy bạn. Không gửi lên mạng.",
+      "lines": [
+        "Dạy AI: không. Dữ liệu không rời khỏi máy.",
+        "Dữ liệu nằm ở: trên máy bạn (cổng 11434 của máy này)."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không có gì để tắt.",
+      "settingsUrl": "https://ollama.com/download",
+      "settingsLabel": "Tải Ollama",
+      "unconfirmed": [],
+      "sources": []
+    },
+    "lmstudio": {
+      "name": "LM Studio (chạy trên máy bạn)",
+      "level": "green",
+      "headline": "Tin nhắn chỉ đi tới LM Studio trên chính máy bạn. Không gửi lên mạng.",
+      "lines": [
+        "Dạy AI: không. Dữ liệu không rời khỏi máy.",
+        "Dữ liệu nằm ở: trên máy bạn (cổng 1234). Nếu bật LM Link, mô hình có thể chạy trên máy khác của bạn qua kết nối mã hóa đầu-cuối."
+      ],
+      "offSteps": [],
+      "offStepsNote": "Không có gì để tắt.",
+      "settingsUrl": "https://lmstudio.ai/download",
+      "settingsLabel": "Tải LM Studio",
+      "unconfirmed": [],
+      "sources": [
+        "https://lmstudio.ai/docs/app/offline",
+        "https://lmstudio.ai/docs/lmlink/basics/faq"
+      ]
+    }
+  }
+}

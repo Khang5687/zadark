@@ -1,0 +1,94 @@
+{
+  "id": "E06",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "claude-haiku-4-5",
+    "B": "local-4b",
+    "C": "claude-haiku-5-5",
+    "D": "mistral-large-4",
+    "E": "local-12b",
+    "F": "claude-sonnet-5-5",
+    "G": "gpt-6-luna",
+    "H": "mistral-small",
+    "I": "grok-4.7",
+    "J": "deepseek-v4-1-flash",
+    "K": "gpt-6.3-astra",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Nam] Tối nay đi nhậu không mấy ông?\"]\nTEXT: \"Count me in.\"\nMust get right: Very short, casual friends: something like 'Tính tui một suất' / 'Có chứ, đi'. Not a stiff sentence.\n\nCandidates:\nA: \"Tính tôi vào.\"\nB: \"Hãy mời tôi tham gia.\"\nC: \"Tính tôi vào nhé.\"\nD: \"Có tao.\"\nE: \"Tôi đi nhé.\"\nF: \"Tính tôi vào nhé.\"\nG: \"Tôi tham gia.\"\nH: \"Tôi tham gia.\"\nI: \"Có tao.\"\nJ: \"Tính tôi một suất.\"\nK: \"Cho tôi một suất.\"\nL: \"Tôi tham gia.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'tôi' is stiff among drinking buddies, and the phrase is a bit bare\"}, \"B\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 1, \"worst_error\": \"Means 'please invite me to participate': wrong sense and very stiff\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is a bit formal for close friends\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is slightly formal for buddies\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is a bit formal for close friends\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'Tôi tham gia' sounds stiff and formal for a drinking invite\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'Tôi tham gia' sounds stiff and formal for a drinking invite\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is less casual than 'tui/tao'\"}, \"K\": {\"meaning\": 4, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'Cho tôi một suất' can read as ordering a portion; 'tôi' is stiff\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'Tôi tham gia' sounds stiff and formal for a drinking invite\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'tôi' is stiff among drinking buddies, and the phrase is a bit bare"
+    },
+    "B": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 1,
+      "worst_error": "Means 'please invite me to participate': wrong sense and very stiff"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is a bit formal for close friends"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is slightly formal for buddies"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is a bit formal for close friends"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'Tôi tham gia' sounds stiff and formal for a drinking invite"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'Tôi tham gia' sounds stiff and formal for a drinking invite"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is less casual than 'tui/tao'"
+    },
+    "K": {
+      "meaning": 4,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'Cho tôi một suất' can read as ordering a portion; 'tôi' is stiff"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'Tôi tham gia' sounds stiff and formal for a drinking invite"
+    }
+  }
+}

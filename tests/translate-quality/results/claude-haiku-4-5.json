@@ -1,0 +1,212 @@
+{
+  "model": "claude-haiku-4-5",
+  "label": "Claude Haiku 4.5",
+  "kind": "omp",
+  "ompModel": "anthropic/claude-haiku-4-5",
+  "thinking": "off",
+  "machine": "Apple M1 Pro, 32 GB RAM, darwin-arm64",
+  "ranAt": "2026-12-12T10:42:34.644Z",
+  "results": [
+    {
+      "id": "E01",
+      "dir": "en-vi",
+      "ms": 1710,
+      "output": "Tôi sẽ ăn khi về nhà, đừng chờ tôi."
+    },
+    {
+      "id": "E02",
+      "dir": "en-vi",
+      "ms": 1591,
+      "output": "Vâng bà, con về quê ngày 27. Bà có muốn con mang gì không?"
+    },
+    {
+      "id": "E03",
+      "dir": "en-vi",
+      "ms": 1901,
+      "output": "Được rồi. Gửi cho em số liệu Q3 trước 5 giờ chiều, và đừng quên bộ slide cho khách hàng.",
+      "raw": "**Source language detected:** English\n\n**Vietnamese translation:**\n\n\"Được rồi. Gửi cho em số liệu Q3 trước 5 giờ chiều, và đừng quên bộ slide cho khách hàng.\""
+    },
+    {
+      "id": "E04",
+      "dir": "en-vi",
+      "ms": 1756,
+      "output": "Đã hiểu, sếp. Em sẽ đến sớm mười phút để chuẩn bị.",
+      "raw": "Dịch sang tiếng Việt:\n\n\"Đã hiểu, sếp. Em sẽ đến sớm mười phút để chuẩn bị.\""
+    },
+    {
+      "id": "E05",
+      "dir": "en-vi",
+      "ms": 2104,
+      "output": "Được thôi, nhưng anh phải trả xe trước mười giờ tối và đổ đầy bình xăng.",
+      "raw": "Dịch từ Tiếng Anh sang Tiếng Việt:\n\n\"Được thôi, nhưng anh phải trả xe trước mười giờ tối và đổ đầy bình xăng.\""
+    },
+    {
+      "id": "E06",
+      "dir": "en-vi",
+      "ms": 1897,
+      "output": "Tính tôi vào.",
+      "raw": "Phát hiện ngôn ngữ nguồn: **Tiếng Anh**\n\n**Bản dịch sang Tiếng Việt:**\n\nTính tôi vào."
+    },
+    {
+      "id": "E07",
+      "dir": "en-vi",
+      "ms": 1673,
+      "output": "Vui quá, chúc em vui vẻ!"
+    },
+    {
+      "id": "E08",
+      "dir": "en-vi",
+      "ms": 2002,
+      "output": "Anh chàng, bàn thắng phút cuối cùng đó điên rồ. Tôi vẫn còn run rẩy.",
+      "raw": "Dude, that last-minute goal was insane. I'm still shaking.\n\n**Vietnamese translation:**\n\nAnh chàng, bàn thắng phút cuối cùng đó điên rồ. Tôi vẫn còn run rẩy."
+    },
+    {
+      "id": "E09",
+      "dir": "en-vi",
+      "ms": 1609,
+      "output": "Chắc chắn! ☕😍 Gặp bạn lúc 3 giờ, đừng trễ nhé!!"
+    },
+    {
+      "id": "E10",
+      "dir": "en-vi",
+      "ms": 1912,
+      "output": "Anh có thể review PR của em trước standup được không? Nó chỉ là một hotfix nhỏ thôi.",
+      "raw": "**Phát hiện ngôn ngữ nguồn:** English\n\n**Bản dịch sang Tiếng Việt:**\n\n\"Anh có thể review PR của em trước standup được không? Nó chỉ là một hotfix nhỏ thôi.\""
+    },
+    {
+      "id": "E11",
+      "dir": "en-vi",
+      "ms": 1778,
+      "output": "Tôi đang làm việc tại một công ty phần mềm ở Quận 7 bây giờ. Còn chú thì sao? Gia đình chú khỏe không?"
+    },
+    {
+      "id": "E12",
+      "dir": "en-vi",
+      "ms": 1769,
+      "output": "Ôi, xin lỗi em! Anh sẽ ghé vào cửa hàng trên đường về nhà 🥲"
+    },
+    {
+      "id": "E13",
+      "dir": "en-vi",
+      "ms": 2027,
+      "output": "Xin chào! Đơn hàng của bạn sẽ giao vào chiều mai. Xin lỗi vì đã làm bạn chờ đợi!"
+    },
+    {
+      "id": "E14",
+      "dir": "en-vi",
+      "ms": 1777,
+      "output": "Vâng cô, em sẽ nộp bài vào thứ Năm. Em xin lỗi vì lần trước em đã đến muộn."
+    },
+    {
+      "id": "E15",
+      "dir": "en-vi",
+      "ms": 1506,
+      "output": "Chưa đâu. Tôi đã nhắn tin cho nó hai lần rồi."
+    },
+    {
+      "id": "V01",
+      "dir": "vi-en",
+      "ms": 1602,
+      "output": "I'm free, come over to my house, I'll cook rice for you.",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"I'm free, come over to my house, I'll cook rice for you.\""
+    },
+    {
+      "id": "V02",
+      "dir": "vi-en",
+      "ms": 1741,
+      "output": "Remember to eat rice first before sleeping, dear. Mom left soup in the pot for you.",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"Remember to eat rice first before sleeping, dear. Mom left soup in the pot for you.\""
+    },
+    {
+      "id": "V03",
+      "dir": "vi-en",
+      "ms": 1763,
+      "output": "I'm on my way home, I'll be there in 15 minutes. Don't wait for the meal.",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"I'm on my way home, I'll be there in 15 minutes. Don't wait for the meal.\""
+    },
+    {
+      "id": "V04",
+      "dir": "vi-en",
+      "ms": 1693,
+      "output": "Hey, did you ask him about the contract we signed yesterday?",
+      "raw": "I need to detect the source language and translate the text to English.\n\n**Source Language Detection:** Vietnamese\n\n**Translation:**\n\n\"Hey, did you ask him about the contract we signed yesterday?\""
+    },
+    {
+      "id": "V05",
+      "dir": "vi-en",
+      "ms": 1566,
+      "output": "I don't know either, do whatever you want, I don't care :))",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"I don't know either, do whatever you want, I don't care :))\""
+    },
+    {
+      "id": "V06",
+      "dir": "vi-en",
+      "ms": 1679,
+      "output": "okay, I'll come by tomorrow. I'm so busy today though lol =))",
+      "raw": "# Translation\n\n**Source language:** Vietnamese\n\n**English translation:**\n\n\"okay, I'll come by tomorrow. I'm so busy today though lol =))\""
+    },
+    {
+      "id": "V07",
+      "dir": "vi-en",
+      "ms": 1691,
+      "output": "Oh my God, the deadline is right on top of me today, I'm so stressed chasing this KPI I could faint 😭",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"Oh my God, the deadline is right on top of me today, I'm so stressed chasing this KPI I could faint 😭\""
+    },
+    {
+      "id": "V08",
+      "dir": "vi-en",
+      "ms": 1763,
+      "output": "This afternoon at 5 o'clock it must be ready. If not, tomorrow we don't have the meeting.",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"This afternoon at 5 o'clock it must be ready. If not, tomorrow we don't have the meeting.\""
+    },
+    {
+      "id": "V09",
+      "dir": "vi-en",
+      "ms": 1648,
+      "output": "Not yet, I'm thinking about you. You should go to bed early, you have work tomorrow.",
+      "raw": "**Source Language:** Vietnamese\n\n**Translation:**\n\n\"Not yet, I'm thinking about you. You should go to bed early, you have work tomorrow.\""
+    },
+    {
+      "id": "V10",
+      "dir": "vi-en",
+      "ms": 2143,
+      "output": "Never mind, I'm tired.",
+      "raw": "# Translation\n\n**Source Language:** Vietnamese\n\n**English Translation:**\n\n\"Never mind, I'm tired.\"\n\n---\n\n**Context (not translated):** A person named Đức is asking if Mai wants to play football."
+    },
+    {
+      "id": "V11",
+      "dir": "vi-en",
+      "ms": 1864,
+      "output": "\"Yes.\" / \"Okay.\"",
+      "raw": "# Translation\n\n**Source language:** Vietnamese\n\n**Translation to English:**\n\n\"Yes.\" / \"Okay.\"\n\n---\n\n**Context (not translated):** A mother reminding her child to wear warm clothes in cold weather."
+    },
+    {
+      "id": "V12",
+      "dir": "vi-en",
+      "ms": 1797,
+      "output": "Hey, can you give me some feedback on yesterday's deck? I'm rushing to meet a deadline.",
+      "raw": "**Source Language:** Vietnamese\n\n**Translation:**\n\n\"Hey, can you give me some feedback on yesterday's deck? I'm rushing to meet a deadline.\""
+    },
+    {
+      "id": "V13",
+      "dir": "vi-en",
+      "ms": 1461,
+      "output": "But until now he still hasn't returned it.",
+      "raw": "Source language: Vietnamese\n\nTranslation:\n\"But until now he still hasn't returned it.\""
+    },
+    {
+      "id": "V14",
+      "dir": "vi-en",
+      "ms": 1733,
+      "output": "Grandpa said you're coming over tonight, and grandma has already made bean pudding.",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"Grandpa said you're coming over tonight, and grandma has already made bean pudding.\""
+    },
+    {
+      "id": "V15",
+      "dir": "vi-en",
+      "ms": 1487,
+      "output": "Done with what? The client keeps changing requirements, I can barely keep up.",
+      "raw": "**Source language:** Vietnamese\n\n**Translation:**\n\n\"Done with what? The client keeps changing requirements, I can barely keep up.\""
+    }
+  ]
+}

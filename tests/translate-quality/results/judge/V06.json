@@ -1,0 +1,94 @@
+{
+  "id": "V06",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-5.6-luna",
+    "B": "gpt-6-luna",
+    "C": "gpt-6.3-astra",
+    "D": "deepseek-v4-1-flash",
+    "E": "grok-4.7",
+    "F": "claude-haiku-5-5",
+    "G": "local-12b",
+    "H": "mistral-large-4",
+    "I": "claude-haiku-4-5",
+    "J": "local-4b",
+    "K": "mistral-small",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Phát] Mai qua nhà tui chơi được hông?\"]\nTEXT: \"đc rùi, mai t qua. bữa nay bận quá trời luôn á =))\"\nMust get right: đc=được, rùi=rồi, t=tao/tôi. Okay, I'll come tomorrow; super busy today. Casual, laughing.\n\nCandidates:\nA: \"Okay, I’ll come over tomorrow. I was extremely busy today =))\"\nB: \"Sure, I’ll come over tomorrow. I’m super busy today haha.\"\nC: \"Okay, I'll come over tomorrow. I'm super busy today lol =))\"\nD: \"Sure, I'll come over tomorrow. I'm super busy today =))\"\nE: \"Okay, I'll come over tomorrow. I'm crazy busy today lol =))\"\nF: \"Okay, I'll come over tomorrow. I've been so busy today =))\"\nG: \"Okay, I'll come over tomorrow. I've been incredibly busy today =)).\"\nH: \"Sure, I'll come over tomorrow. I'm swamped today =))\"\nI: \"okay, I'll come by tomorrow. I'm so busy today though lol =))\"\nJ: \"Okay, I'll come over to your place tomorrow. I'm really busy today, though =))\"\nK: \"Got it, I'll come over tomorrow. Today was crazy busy though =))\"\nL: \"Sure, I'll come over tomorrow. I'm super busy today, though =))\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'extremely busy' is a bit stiff for 'bận quá trời luôn'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'lol =))' doubles the laughter marker\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'lol =))' doubles the laughter marker\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'incredibly busy' is slightly formal\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"adds contrastive 'though'; laughter marker doubled\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"adds 'though'; 'really busy' weakens 'quá trời luôn'\"}, \"K\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Got it' is an odd reply to an invitation\"}, \"L\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"adds 'though', which is not in the source\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'extremely busy' is a bit stiff for 'bận quá trời luôn'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'lol =))' doubles the laughter marker"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'lol =))' doubles the laughter marker"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'incredibly busy' is slightly formal"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "adds contrastive 'though'; laughter marker doubled"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "adds 'though'; 'really busy' weakens 'quá trời luôn'"
+    },
+    "K": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Got it' is an odd reply to an invitation"
+    },
+    "L": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "adds 'though', which is not in the source"
+    }
+  }
+}

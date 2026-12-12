@@ -1,0 +1,94 @@
+{
+  "id": "V12",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "gpt-5.6-luna",
+    "C": "grok-4.7",
+    "D": "gpt-6-luna",
+    "E": "gpt-6.3-astra",
+    "F": "local-12b",
+    "G": "claude-haiku-5-5",
+    "H": "deepseek-v4-1-flash",
+    "I": "claude-haiku-4-5",
+    "J": "mistral-small",
+    "K": "mistral-large-4",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Sếp Tâm] Deck cho khách xong chưa?\"]\nTEXT: \"Anh ơi cho em xin cái feedback về cái deck hôm qua với, em đang rush cái deadline nè\"\nMust get right: Junior to older male colleague/boss: 'em' = I, 'anh' = you. Asking for feedback on yesterday's deck, rushing a deadline. Keep deck/feedback/deadline.\n\nCandidates:\nA: \"Hey, could you please give me some feedback on the presentation I prepared yesterday? I'm under a tight deadline.\"\nB: \"Hey, could you give me some feedback on yesterday’s deck? I’m rushing to meet the deadline.\"\nC: \"Hey, could I get your feedback on yesterday’s deck? I’m rushing a deadline right now.\"\nD: \"Hey, could you give me some feedback on yesterday’s deck? I’m rushing to meet a deadline.\"\nE: \"Hey, could you give me some feedback on yesterday’s deck? I’m racing to meet the deadline.\"\nF: \"Hey, could you please give me some feedback on the presentation I sent you yesterday? I'm really up against a deadline right now.\"\nG: \"Anh ơi, cho em xin feedback về cái deck hôm qua với, em đang rush deadline nè.\"\nH: \"Hey, could you give me some feedback on yesterday’s deck? I’m rushing to meet the deadline.\"\nI: \"Hey, can you give me some feedback on yesterday's deck? I'm rushing to meet a deadline.\"\nJ: \"Boss Tâm, have you finished the deck for the client yet?\"\nK: \"Hey, can I get some feedback on yesterday's deck? I'm rushing a deadline right now.\"\nL: \"Hey, could I get your feedback on yesterday's deck? I'm rushing to meet the deadline.\"",
+  "raw": "{\"A\": {\"meaning\": 3, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Replaces 'deck' with 'presentation' and adds 'I prepared'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'rushing a deadline' is slightly unidiomatic\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Replaces 'deck' with 'presentation' and adds 'I sent you'\"}, \"G\": {\"meaning\": 1, \"pronouns_tone\": 1, \"naturalness\": 1, \"worst_error\": \"Not translated; output is still Vietnamese\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"J\": {\"meaning\": 1, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"Translates the context line instead of TEXT\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'rushing a deadline' is slightly unidiomatic\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 3,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Replaces 'deck' with 'presentation' and adds 'I prepared'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'rushing a deadline' is slightly unidiomatic"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Replaces 'deck' with 'presentation' and adds 'I sent you'"
+    },
+    "G": {
+      "meaning": 1,
+      "pronouns_tone": 1,
+      "naturalness": 1,
+      "worst_error": "Not translated; output is still Vietnamese"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 1,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "Translates the context line instead of TEXT"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'rushing a deadline' is slightly unidiomatic"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

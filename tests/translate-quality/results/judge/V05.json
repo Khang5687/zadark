@@ -1,0 +1,94 @@
+{
+  "id": "V05",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "mistral-small",
+    "B": "gpt-6-luna",
+    "C": "gpt-6.3-astra",
+    "D": "mistral-large-4",
+    "E": "grok-4.7",
+    "F": "local-12b",
+    "G": "deepseek-v4-1-flash",
+    "H": "local-4b",
+    "I": "claude-haiku-4-5",
+    "J": "claude-haiku-5-5",
+    "K": "gpt-5.6-luna",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Linh] Giờ tính sao hả?\"]\nTEXT: \"ko bt nx, m tính sao thì tính, t k quan tâm :))\"\nMust get right: Teencode: ko=không, bt=biết, nx=nữa, m=mày, t=tao. Annoyed casual: I don't know anymore, do whatever you want, I don't care. Keep ':))' or equivalent.\n\nCandidates:\nA: \"I don't know either, do whatever you want, I don't care :))\"\nB: \"I don’t know anymore. Do whatever you want; I don’t care :))\"\nC: \"Idk anymore, do whatever you want, I don’t care :))\"\nD: \"Idk anymore, calculate however you want, I don't care :))\"\nE: \"Don't know anymore, do whatever you want, I don't care :))\"\nF: \"I don't know anymore. You figure it out however you want, I don't care :))\"\nG: \"Dunno anymore, do whatever you want, I don't care :))\"\nH: \"I don't know, I'll figure it out, whatever I want. :))\"\nI: \"I don't know either, do whatever you want, I don't care :))\"\nJ: \"I don't know either, do whatever you think is best, I don't really mind :))\"\nK: \"I don't know anymore—do whatever you think; I don't care :))\"\nL: \"I don't know anymore. Do whatever you want, I don't care :))\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'nx' rendered as 'either' instead of 'anymore'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"semicolon makes it slightly stiff for a chat\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 2, \"worst_error\": \"'tính' mistranslated literally as 'calculate'\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'figure it out however you want' is slightly wordy\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"H\": {\"meaning\": 1, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"speaker roles reversed ('I'll figure it out'), drops 'I don't care'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'nx' rendered as 'either' instead of 'anymore'\"}, \"J\": {\"meaning\": 3, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"softened to 'think is best' and 'don't really mind', losing the annoyed tone\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"dash and semicolon are slightly formal for a chat\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'nx' rendered as 'either' instead of 'anymore'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "semicolon makes it slightly stiff for a chat"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 2,
+      "worst_error": "'tính' mistranslated literally as 'calculate'"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'figure it out however you want' is slightly wordy"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "H": {
+      "meaning": 1,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "speaker roles reversed ('I'll figure it out'), drops 'I don't care'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'nx' rendered as 'either' instead of 'anymore'"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "softened to 'think is best' and 'don't really mind', losing the annoyed tone"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "dash and semicolon are slightly formal for a chat"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

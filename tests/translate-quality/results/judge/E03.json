@@ -1,0 +1,94 @@
+{
+  "id": "E03",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "gpt-6.3-astra",
+    "C": "local-12b",
+    "D": "gpt-6-luna",
+    "E": "claude-haiku-4-5",
+    "F": "claude-sonnet-5-5",
+    "G": "mistral-large-4",
+    "H": "mistral-small",
+    "I": "claude-haiku-5-5",
+    "J": "deepseek-v4-1-flash",
+    "K": "grok-4.7",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Hùng] Sếp ơi, báo cáo tuần em gửi rồi ạ.\"]\nTEXT: \"Got it. Send me the Q3 numbers by 5pm, and don't forget the client deck.\"\nMust get right: Boss to junior staff: direct and short, calls the staff 'em'. Not stiff or overly polite ('vui lòng', 'xin hãy').\n\nCandidates:\nA: \"Được rồi. Vui lòng gửi cho tôi số liệu của quý 3 chậm nhất đến 5 giờ chiều, và đừng quên tài liệu trình bày cho khách hàng.\"\nB: \"Anh nhận được rồi. Gửi anh số liệu quý 3 trước 5 giờ chiều nhé, và đừng quên bộ slide thuyết trình cho khách hàng.\"\nC: \"Đã hiểu. Vui lòng gửi cho tôi các số liệu quý 3 trước 17:00, và đừng quên gửi kèm tài liệu trình bày cho khách hàng.\"\nD: \"Đã rõ. Gửi tôi số liệu quý 3 trước 5 giờ chiều nhé, và đừng quên bộ slide dành cho khách hàng.\"\nE: \"Được rồi. Gửi cho em số liệu Q3 trước 5 giờ chiều, và đừng quên bộ slide cho khách hàng.\"\nF: \"Em nhận được rồi. Gửi cho anh số liệu quý 3 trước 5 giờ chiều nhé, và đừng quên bản trình bày cho khách hàng.\"\nG: \"Được rồi. Gửi tôi số liệu quý 3 trước 5 giờ chiều, và đừng quên bản thuyết trình cho khách hàng.\"\nH: \"Tôi đã nhận được. Gửi tôi số liệu Q3 trước 5 giờ chiều nhé, và đừng quên deck khách hàng.\"\nI: \"Đã rõ. Gửi cho tôi số liệu Q3 trước 5 giờ chiều nhé, và đừng quên bộ slide cho khách hàng.\"\nJ: \"Rõ rồi. Gửi cho tôi số liệu quý 3 trước 5 giờ chiều, và đừng quên bộ tài liệu trình bày cho khách hàng.\"\nK: \"Rồi. Gửi tôi số liệu quý 3 trước 5 giờ chiều, và đừng quên bộ slide cho khách hàng.\"\nL: \"Đã rõ. Gửi cho tôi các số liệu quý 3 trước 5 giờ chiều, và đừng quên bộ slide thuyết trình cho khách hàng.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"'Vui lòng' and 'tôi' make the boss sound stiff and overly formal\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'bộ slide thuyết trình' is slightly wordy\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"'Vui lòng' plus 'tôi' and '17:00' read like an official notice, not a boss chatting\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is cold; a boss would say 'anh/chị' to a staff member who calls himself 'em'\"}, \"E\": {\"meaning\": 3, \"pronouns_tone\": 1, \"naturalness\": 3, \"worst_error\": \"Boss calls himself 'em', which reverses the hierarchy\"}, \"F\": {\"meaning\": 3, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"Boss's self-pronoun switches from 'em' to 'anh' in the same message\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is distant; 'anh/chị' would fit better\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'Tôi đã nhận được' is stiff and 'deck' is left untranslated\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' is cold for a boss talking to junior staff\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'tôi' plus 'bộ tài liệu trình bày' is wordy and formal\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'tôi' instead of 'anh/chị'\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'tôi' and 'các số liệu' with 'bộ slide thuyết trình' sound stiff\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "'Vui lòng' and 'tôi' make the boss sound stiff and overly formal"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'bộ slide thuyết trình' is slightly wordy"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "'Vui lòng' plus 'tôi' and '17:00' read like an official notice, not a boss chatting"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is cold; a boss would say 'anh/chị' to a staff member who calls himself 'em'"
+    },
+    "E": {
+      "meaning": 3,
+      "pronouns_tone": 1,
+      "naturalness": 3,
+      "worst_error": "Boss calls himself 'em', which reverses the hierarchy"
+    },
+    "F": {
+      "meaning": 3,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "Boss's self-pronoun switches from 'em' to 'anh' in the same message"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is distant; 'anh/chị' would fit better"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'Tôi đã nhận được' is stiff and 'deck' is left untranslated"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' is cold for a boss talking to junior staff"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'tôi' plus 'bộ tài liệu trình bày' is wordy and formal"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'tôi' instead of 'anh/chị'"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'tôi' and 'các số liệu' with 'bộ slide thuyết trình' sound stiff"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "E10",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-6-luna",
+    "B": "gpt-6.3-astra",
+    "C": "deepseek-v4-1-flash",
+    "D": "mistral-small",
+    "E": "local-12b",
+    "F": "claude-haiku-5-5",
+    "G": "claude-sonnet-5-5",
+    "H": "claude-haiku-4-5",
+    "I": "grok-4.7",
+    "J": "local-4b",
+    "K": "mistral-large-4",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Khôi] Anh ơi bug login fix xong chưa?\",\"[Khôi] Em đang chờ merge\"]\nTEXT: \"Can you review my PR before the standup? It's just a small hotfix.\"\nMust get right: Colleagues. Keep tech words that Vietnamese devs keep in English (PR, standup, hotfix) or use the common loan. Natural, not word-for-word.\n\nCandidates:\nA: \"Anh xem giúp PR của em trước buổi họp nhanh được không? Chỉ là một bản sửa lỗi nóng nhỏ thôi.\"\nB: \"Anh review PR của em trước buổi standup được không? Chỉ là một hotfix nhỏ thôi ạ.\"\nC: \"Anh có thể xem lại PR của em trước buổi standup không? Chỉ là một bản hotfix nhỏ thôi.\"\nD: \"[Khôi] Anh ơi đã fix xong bug login chưa?\\n[Khôi] Em đang chờ merge\"\nE: \"Anh ơi, anh có thể xem xét pull request của em trước cuộc họp sáng được không? Nó chỉ là một bản sửa lỗi nhỏ thôi.\"\nF: \"Bạn có thể xem giúp PR của mình trước buổi standup không? Đó chỉ là một bản hotfix nhỏ thôi.\"\nG: \"Anh có thể review PR của em trước buổi standup được không? Chỉ là một bản hotfix nhỏ thôi ạ.\"\nH: \"Anh có thể review PR của em trước standup được không? Nó chỉ là một hotfix nhỏ thôi.\"\nI: \"Anh review PR của em trước buổi standup được không? Chỉ là một hotfix nhỏ thôi.\"\nJ: \"Anh có thể xem xét PR của em trước buổi họp được không? Đây chỉ là một bản sửa lỗi nhỏ.\"\nK: \"Anh review giúp em PR này trước buổi standup được không ạ? Chỉ là một hotfix nhỏ thôi.\"\nL: \"Anh xem giúp PR của em trước buổi họp standup được không? Chỉ là một bản sửa lỗi nóng nhỏ thôi.\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 2, \"worst_error\": \"Calques 'standup' and 'hotfix' as 'buổi họp nhanh' and 'bản sửa lỗi nóng'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'có thể xem lại' is a bit stiff next to the dev term 'review'\"}, \"D\": {\"meaning\": 1, \"pronouns_tone\": 2, \"naturalness\": 1, \"worst_error\": \"Reproduces the context lines instead of translating TEXT\"}, \"E\": {\"meaning\": 3, \"pronouns_tone\": 5, \"naturalness\": 2, \"worst_error\": \"Assumes 'cuộc họp sáng', drops the hotfix nuance, and reads stiff ('xem xét', 'Nó')\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"Uses bạn/mình even though the context sets up anh/em\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'Nó chỉ là' is slightly stiff\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"J\": {\"meaning\": 3, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"Loses 'standup' and 'hotfix'; 'xem xét' is formal\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"L\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"'bản sửa lỗi nóng' is an awkward calque; 'họp standup' is redundant\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 2,
+      "worst_error": "Calques 'standup' and 'hotfix' as 'buổi họp nhanh' and 'bản sửa lỗi nóng'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'có thể xem lại' is a bit stiff next to the dev term 'review'"
+    },
+    "D": {
+      "meaning": 1,
+      "pronouns_tone": 2,
+      "naturalness": 1,
+      "worst_error": "Reproduces the context lines instead of translating TEXT"
+    },
+    "E": {
+      "meaning": 3,
+      "pronouns_tone": 5,
+      "naturalness": 2,
+      "worst_error": "Assumes 'cuộc họp sáng', drops the hotfix nuance, and reads stiff ('xem xét', 'Nó')"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "Uses bạn/mình even though the context sets up anh/em"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'Nó chỉ là' is slightly stiff"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "Loses 'standup' and 'hotfix'; 'xem xét' is formal"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "'bản sửa lỗi nóng' is an awkward calque; 'họp standup' is redundant"
+    }
+  }
+}

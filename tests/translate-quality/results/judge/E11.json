@@ -1,0 +1,94 @@
+{
+  "id": "E11",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-6-luna",
+    "B": "claude-haiku-5-5",
+    "C": "claude-sonnet-5-5",
+    "D": "local-12b",
+    "E": "mistral-small",
+    "F": "mistral-large-4",
+    "G": "claude-haiku-4-5",
+    "H": "deepseek-v4-1-flash",
+    "I": "grok-4.7",
+    "J": "gpt-6.3-astra",
+    "K": "local-4b",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Chú Ba] Cháu dạo này làm ở đâu rồi?\"]\nTEXT: \"I'm working at a software company in District 7 now. How about you, uncle? How's the family?\"\nMust get right: Nephew/niece to uncle: 'cháu' for I, 'chú' for you (and for uncle). Not 'tôi'/'bạn'/'anh'.\n\nCandidates:\nA: \"Dạo này cháu đang làm ở một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình mình dạo này thế nào rồi ạ?\"\nB: \"Cháu đang làm việc tại một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình chú dạo này thế nào rồi?\"\nC: \"Dạo này cháu đang làm ở một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình mình dạo này thế nào ạ?\"\nD: \"Bây giờ cháu đang làm việc tại một công ty phần mềm ở quận 7. Còn bác thì sao ạ? Gia đình bác khỏe không?\"\nE: \"\\\"Chú dạo này làm ở đâu rồi?\\\" \\\"Cháu bây giờ làm ở một công ty phần mềm ở Quận 7. Còn chú, khỏe không ạ? Gia đình chú thế nào?\\\"\"\nF: \"Dạo này cháu đang làm ở một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình chú dạo này thế nào rồi?\"\nG: \"Tôi đang làm việc tại một công ty phần mềm ở Quận 7 bây giờ. Còn chú thì sao? Gia đình chú khỏe không?\"\nH: \"Cháu hiện đang làm ở một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình chú thế nào ạ?\"\nI: \"Cháu đang làm ở một công ty phần mềm ở Quận 7. Còn chú thì sao? Gia đình chú thế nào rồi?\"\nJ: \"Giờ cháu đang làm ở một công ty phần mềm ở Quận 7 ạ. Còn chú Ba thì sao ạ? Cả nhà mình vẫn khỏe chứ ạ?\"\nK: \"Hiện tại, tôi đang làm việc tại một công ty phần mềm ở Quận 7. Còn bố, gia đình thì sao ạ?\"\nL: \"Hiện giờ cháu đang làm việc tại một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình mình dạo này thế nào rồi?\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'dạo này' repeated twice\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"last question drops 'ạ'; 'làm việc tại' slightly formal\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'dạo này' repeated twice\"}, \"D\": {\"meaning\": 4, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"addresses uncle as 'bác' instead of 'chú' (he is Chú Ba)\"}, \"E\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"adds a garbled version of the context question; 'How about you' becomes 'khỏe không'\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"repeated 'dạo này'; last question lacks 'ạ'\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 1, \"naturalness\": 3, \"worst_error\": \"uses 'tôi' to uncle; 'bây giờ' at the end is word-for-word\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"no 'ạ' anywhere, too casual to an uncle\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"K\": {\"meaning\": 2, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"'tôi' and 'bố' are wrong; 'How about you' merged with the family question\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"last question lacks 'ạ'; slightly formal 'làm việc tại'\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'dạo này' repeated twice"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "last question drops 'ạ'; 'làm việc tại' slightly formal"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'dạo này' repeated twice"
+    },
+    "D": {
+      "meaning": 4,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "addresses uncle as 'bác' instead of 'chú' (he is Chú Ba)"
+    },
+    "E": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "adds a garbled version of the context question; 'How about you' becomes 'khỏe không'"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "repeated 'dạo này'; last question lacks 'ạ'"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 1,
+      "naturalness": 3,
+      "worst_error": "uses 'tôi' to uncle; 'bây giờ' at the end is word-for-word"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "no 'ạ' anywhere, too casual to an uncle"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "K": {
+      "meaning": 2,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "'tôi' and 'bố' are wrong; 'How about you' merged with the family question"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "last question lacks 'ạ'; slightly formal 'làm việc tại'"
+    }
+  }
+}

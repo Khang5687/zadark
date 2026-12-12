@@ -1,0 +1,94 @@
+{
+  "id": "E13",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "claude-haiku-5-5",
+    "B": "deepseek-v4-1-flash",
+    "C": "local-4b",
+    "D": "gpt-6.3-astra",
+    "E": "grok-4.7",
+    "F": "claude-sonnet-5-5",
+    "G": "gpt-6-luna",
+    "H": "mistral-large-4",
+    "I": "mistral-small",
+    "J": "local-12b",
+    "K": "claude-haiku-4-5",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Khách] Shop ơi, đơn của mình bao giờ giao vậy?\"]\nTEXT: \"Hi! Your order will arrive tomorrow afternoon. Sorry for the wait!\"\nMust get right: Online seller to customer: polite 'dạ', 'shop/mình', 'bạn' or 'anh/chị'. Warm, not curt. Correct meaning: arrives tomorrow afternoon.\n\nCandidates:\nA: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai. Xin lỗi vì đã để bạn chờ lâu!\"\nB: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai nhé. Xin lỗi vì đã để bạn phải chờ!\"\nC: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào buổi chiều ngày mai. Xin lỗi vì sự chậm trễ!\"\nD: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai nhé. Shop xin lỗi vì đã để bạn chờ lâu!\"\nE: \"Chào bạn! Đơn của bạn sẽ được giao vào chiều mai. Xin lỗi vì đã để bạn chờ!\"\nF: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai. Xin lỗi bạn vì đã để bạn chờ lâu nhé!\"\nG: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai. Xin lỗi vì để bạn phải chờ nhé!\"\nH: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai. Xin lỗi vì đã để bạn chờ!\"\nI: \"Chào! Đơn của chị sẽ đến vào chiều mai ạ. Xin lỗi vì sự chờ đợi!\"\nJ: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều ngày mai. Rất xin lỗi vì sự chậm trễ!\"\nK: \"Xin chào! Đơn hàng của bạn sẽ giao vào chiều mai. Xin lỗi vì đã làm bạn chờ đợi!\"\nL: \"Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai. Xin lỗi bạn vì đã phải chờ đợi!\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Adds 'lâu' (long wait); no 'dạ' or 'shop', so the seller sounds less warm\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"No 'dạ' or 'shop' self-reference\"}, \"C\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"Stiff 'buổi chiều ngày mai' and 'sự chậm trễ' (delay instead of wait)\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"Minor: 'lâu' slightly intensifies 'the wait'\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Plain; lacks warm particles like 'dạ' or 'nhé'\"}, \"F\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"Awkward repetition 'Xin lỗi bạn vì đã để bạn'\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"No 'dạ' or 'shop' self-reference\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Plain; lacks warm particles like 'dạ' or 'nhé'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"Curt bare 'Chào!', assumes 'chị' with no basis, and translationese 'sự chờ đợi'\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"Stiff 'Rất xin lỗi vì sự chậm trễ' frames it as a delay\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Xin chào' is a bit formal; no 'dạ' or 'shop'\"}, \"L\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'Xin lỗi bạn vì đã phải chờ đợi' leaves unclear who did the waiting\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Adds 'lâu' (long wait); no 'dạ' or 'shop', so the seller sounds less warm"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "No 'dạ' or 'shop' self-reference"
+    },
+    "C": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "Stiff 'buổi chiều ngày mai' and 'sự chậm trễ' (delay instead of wait)"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "Minor: 'lâu' slightly intensifies 'the wait'"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Plain; lacks warm particles like 'dạ' or 'nhé'"
+    },
+    "F": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "Awkward repetition 'Xin lỗi bạn vì đã để bạn'"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "No 'dạ' or 'shop' self-reference"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Plain; lacks warm particles like 'dạ' or 'nhé'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "Curt bare 'Chào!', assumes 'chị' with no basis, and translationese 'sự chờ đợi'"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "Stiff 'Rất xin lỗi vì sự chậm trễ' frames it as a delay"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Xin chào' is a bit formal; no 'dạ' or 'shop'"
+    },
+    "L": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'Xin lỗi bạn vì đã phải chờ đợi' leaves unclear who did the waiting"
+    }
+  }
+}

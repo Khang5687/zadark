@@ -1,0 +1,217 @@
+{
+  "model": "mistral-small",
+  "label": "Mistral Small (latest)",
+  "kind": "omp",
+  "ompModel": "mistral/mistral-small-latest",
+  "thinking": "off",
+  "machine": "Apple M1 Pro, 32 GB RAM, darwin-arm64",
+  "ranAt": "2026-12-12T10:45:53.698Z",
+  "results": [
+    {
+      "id": "E01",
+      "dir": "en-vi",
+      "ms": 1667,
+      "output": "Con ăn khi nào về mẹ ạ, mẹ không cần chờ đâu ạ",
+      "raw": "```json\n{\n  \"vi\": \"Con ăn khi nào về mẹ ạ, mẹ không cần chờ đâu ạ\"\n}\n```"
+    },
+    {
+      "id": "E02",
+      "dir": "en-vi",
+      "ms": 1986,
+      "output": "Dạ, Tết này con về quê ạ. Cháu sẽ về vào ngày 27. Bà có cần cháu mang gì về không ạ?",
+      "raw": "```json\n\"Dạ, Tết này con về quê ạ. Cháu sẽ về vào ngày 27. Bà có cần cháu mang gì về không ạ?\"\n```"
+    },
+    {
+      "id": "E03",
+      "dir": "en-vi",
+      "ms": 1906,
+      "output": "Tôi đã nhận được. Gửi tôi số liệu Q3 trước 5 giờ chiều nhé, và đừng quên deck khách hàng.",
+      "raw": "```json\n{\n  \"vi\": \"Tôi đã nhận được. Gửi tôi số liệu Q3 trước 5 giờ chiều nhé, và đừng quên deck khách hàng.\"\n}\n```"
+    },
+    {
+      "id": "E04",
+      "dir": "en-vi",
+      "ms": 1764,
+      "output": "Tôi hiểu rồi, sếp. Tôi sẽ đến sớm 10 phút để chuẩn bị.",
+      "raw": "```json\n\"Tôi hiểu rồi, sếp. Tôi sẽ đến sớm 10 phút để chuẩn bị.\"\n```"
+    },
+    {
+      "id": "E05",
+      "dir": "en-vi",
+      "ms": 3195,
+      "output": "[\"[Linh] Anh ơi, cho em mượn xe tối nay được không?\"]\n\"Được, nhưng nhớ trả xe trước mười giờ tối và đổ đầy bình xăng nhé.\"]",
+      "raw": "```json\n[\"[Linh] Anh ơi, cho em mượn xe tối nay được không?\"]\n\"Được, nhưng nhớ trả xe trước mười giờ tối và đổ đầy bình xăng nhé.\"]\n```"
+    },
+    {
+      "id": "E06",
+      "dir": "en-vi",
+      "ms": 1533,
+      "output": "Tôi tham gia.",
+      "raw": "\"Tôi tham gia.\""
+    },
+    {
+      "id": "E07",
+      "dir": "en-vi",
+      "ms": 1560,
+      "output": "Chúc em cuối tuần vui vẻ!"
+    },
+    {
+      "id": "E08",
+      "dir": "en-vi",
+      "ms": 1619,
+      "output": "Mày xem bóng đá hôm qua chưa? Cú sút phút bù giờ kinh khủng luôn. Tôi vẫn còn run đây này.",
+      "raw": "```json\n{\n  \"vi\": \"Mày xem bóng đá hôm qua chưa? Cú sút phút bù giờ kinh khủng luôn. Tôi vẫn còn run đây này.\"\n}\n```"
+    },
+    {
+      "id": "E09",
+      "dir": "en-vi",
+      "ms": 1854,
+      "output": "Chắc rồi! ☕😍 Gặp lúc 3 giờ nhé, đừng trễ đó!!",
+      "raw": "```json\n\"Chắc rồi! ☕😍 Gặp lúc 3 giờ nhé, đừng trễ đó!!\"\n```"
+    },
+    {
+      "id": "E10",
+      "dir": "en-vi",
+      "ms": 1673,
+      "output": "[Khôi] Anh ơi đã fix xong bug login chưa?\n[Khôi] Em đang chờ merge",
+      "raw": "```json\n[\"[Khôi] Anh ơi đã fix xong bug login chưa?\",\"[Khôi] Em đang chờ merge\"]\n```"
+    },
+    {
+      "id": "E11",
+      "dir": "en-vi",
+      "ms": 2094,
+      "output": "\"Chú dạo này làm ở đâu rồi?\" \"Cháu bây giờ làm ở một công ty phần mềm ở Quận 7. Còn chú, khỏe không ạ? Gia đình chú thế nào?\"",
+      "raw": "```json\n\"Chú dạo này làm ở đâu rồi?\" \"Cháu bây giờ làm ở một công ty phần mềm ở Quận 7. Còn chú, khỏe không ạ? Gia đình chú thế nào?\"\n```"
+    },
+    {
+      "id": "E12",
+      "dir": "en-vi",
+      "ms": 1435,
+      "output": "Ôi, xin lỗi em yêu! Anh sẽ ghé cửa hàng trên đường về nhé 🥲",
+      "raw": "```json\n\"Ôi, xin lỗi em yêu! Anh sẽ ghé cửa hàng trên đường về nhé 🥲\"\n```"
+    },
+    {
+      "id": "E13",
+      "dir": "en-vi",
+      "ms": 2062,
+      "output": "Chào! Đơn của chị sẽ đến vào chiều mai ạ. Xin lỗi vì sự chờ đợi!",
+      "raw": "```json\n{\n  \"vi\": \"Chào! Đơn của chị sẽ đến vào chiều mai ạ. Xin lỗi vì sự chờ đợi!\"\n}\n```"
+    },
+    {
+      "id": "E14",
+      "dir": "en-vi",
+      "ms": 1566,
+      "output": "Vâng thưa cô, em sẽ nộp bài vào thứ Năm ạ. Xin lỗi cô vì lần trước em đến muộn.",
+      "raw": "```json\n\"Vâng thưa cô, em sẽ nộp bài vào thứ Năm ạ. Xin lỗi cô vì lần trước em đến muộn.\"\n```"
+    },
+    {
+      "id": "E15",
+      "dir": "en-vi",
+      "ms": 1467,
+      "output": "Chưa đâu. Tớ đã nhắn tin cho nó hai lần rồi.",
+      "raw": "```json\n\"Chưa đâu. Tớ đã nhắn tin cho nó hai lần rồi.\"\n```"
+    },
+    {
+      "id": "V01",
+      "dir": "vi-en",
+      "ms": 1683,
+      "output": "{\"en\": \"\\\"Sister, are you free this afternoon?\\\"\"}\n\n{\"en\": \"\\\"I'm free. Come over to my place, I'll cook rice for you.\\\"\"}"
+    },
+    {
+      "id": "V02",
+      "dir": "vi-en",
+      "ms": 1581,
+      "output": "{\"en\": \"Have you come home from work yet, dear?\" \"Remember to eat first before sleeping. I left some soup in the pot.\"}"
+    },
+    {
+      "id": "V03",
+      "dir": "vi-en",
+      "ms": 1645,
+      "output": "I'm on my way home, I'll be there in 15 minutes. Don't wait for me to eat.",
+      "raw": "{\"en\": \"I'm on my way home, I'll be there in 15 minutes. Don't wait for me to eat.\"}"
+    },
+    {
+      "id": "V04",
+      "dir": "vi-en",
+      "ms": 1699,
+      "output": "I asked if the contract we signed yesterday has been finalized yet.",
+      "raw": "\"I asked if the contract we signed yesterday has been finalized yet.\""
+    },
+    {
+      "id": "V05",
+      "dir": "vi-en",
+      "ms": 1314,
+      "output": "I don't know either, do whatever you want, I don't care :))",
+      "raw": "{\"en\": \"I don't know either, do whatever you want, I don't care :))\"}"
+    },
+    {
+      "id": "V06",
+      "dir": "vi-en",
+      "ms": 1584,
+      "output": "Got it, I'll come over tomorrow. Today was crazy busy though =))",
+      "raw": "{\"en\": \"Got it, I'll come over tomorrow. Today was crazy busy though =))\"}"
+    },
+    {
+      "id": "V07",
+      "dir": "vi-en",
+      "ms": 2094,
+      "output": "Oh my god, today's deadline is right around the corner, I'm about to pass out from hitting my KPIs 😭",
+      "raw": "\"Oh my god, today's deadline is right around the corner, I'm about to pass out from hitting my KPIs 😭\""
+    },
+    {
+      "id": "V08",
+      "dir": "vi-en",
+      "ms": 2226,
+      "output": "This afternoon by 5 PM it needs to be done. If it's not ready, then tomorrow's meeting is off.",
+      "raw": "{\"en\": \"This afternoon by 5 PM it needs to be done. If it's not ready, then tomorrow's meeting is off.\"}"
+    },
+    {
+      "id": "V09",
+      "dir": "vi-en",
+      "ms": 1411,
+      "output": "No, I'm still awake thinking about you. Go to sleep early; you have work tomorrow.",
+      "raw": "{\n  \"en\": \"No, I'm still awake thinking about you. Go to sleep early; you have work tomorrow.\"\n}"
+    },
+    {
+      "id": "V10",
+      "dir": "vi-en",
+      "ms": 1464,
+      "output": "Nah, I'm tired.",
+      "raw": "{\"en\": \"Nah, I'm tired.\"}"
+    },
+    {
+      "id": "V11",
+      "dir": "vi-en",
+      "ms": 1398,
+      "output": "It's cold out, remember to wear warm clothes, okay, dear.",
+      "raw": "{\"translation\": \"It's cold out, remember to wear warm clothes, okay, dear.\"}"
+    },
+    {
+      "id": "V12",
+      "dir": "vi-en",
+      "ms": 1224,
+      "output": "Boss Tâm, have you finished the deck for the client yet?",
+      "raw": "\"Boss Tâm, have you finished the deck for the client yet?\""
+    },
+    {
+      "id": "V13",
+      "dir": "vi-en",
+      "ms": 1572,
+      "output": "{\"en\": \"Where's Mr. Minh's car?\", \"response\": \"Yesterday he borrowed it to go to Vung Tau.\", \"additional\": \"But he still hasn't returned it yet.\"}"
+    },
+    {
+      "id": "V14",
+      "dir": "vi-en",
+      "ms": 1628,
+      "output": "Grandpa said to come over tonight, Grandma made sweet bean porridge.",
+      "raw": "{\"en\": \"Grandpa said to come over tonight, Grandma made sweet bean porridge.\"}"
+    },
+    {
+      "id": "V15",
+      "dir": "vi-en",
+      "ms": 1804,
+      "output": "Done with what? The client keeps changing requirements, I can't keep up.",
+      "raw": "{\n  \"en\": \"Done with what? The client keeps changing requirements, I can't keep up.\"\n}"
+    }
+  ]
+}

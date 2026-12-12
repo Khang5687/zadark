@@ -1,0 +1,94 @@
+{
+  "id": "E02",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "deepseek-v4-1-flash",
+    "B": "grok-4.7",
+    "C": "local-12b",
+    "D": "mistral-small",
+    "E": "claude-sonnet-5-5",
+    "F": "local-4b",
+    "G": "gpt-6-luna",
+    "H": "gpt-6.3-astra",
+    "I": "mistral-large-4",
+    "J": "claude-haiku-4-5",
+    "K": "claude-haiku-5-5",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Bà] Tết này con về quê không?\"]\nTEXT: \"Yes, Grandma, I'll come home on the 27th. Is there anything you want me to bring?\"\nMust get right: Grandchild to grandmother: 'cháu' for I, 'bà' for you, polite ('dạ', 'ạ'). Not 'tôi'/'bạn'/'em'.\n\nCandidates:\nA: \"Dạ có bà, con sẽ về quê ngày 27 ạ. Bà có muốn con mang gì về không ạ?\"\nB: \"Dạ có, bà ạ. Con về ngày 27. Bà có muốn con mang gì không ạ?\"\nC: \"Vâng, bà ơi, cháu sẽ về quê vào ngày 27. Có gì bà muốn cháu mang về không ạ?\"\nD: \"Dạ, Tết này con về quê ạ. Cháu sẽ về vào ngày 27. Bà có cần cháu mang gì về không ạ?\"\nE: \"Dạ có bà ạ, con sẽ về nhà vào ngày 27. Bà có muốn con mang gì về không ạ?\"\nF: \"Đúng rồi, à, mình sẽ về vào ngày 27. Mẹ có muốn mình mang gì về không?\"\nG: \"Dạ có, bà ạ. Tết này con sẽ về quê vào ngày 27. Bà có muốn con mang gì về không?\"\nH: \"Dạ có bà ạ, 27 Tết con về. Bà có muốn con mang gì về không ạ?\"\nI: \"Dạ, bà ạ, con sẽ về nhà vào ngày 27. Bà có muốn con mang gì về không ạ?\"\nJ: \"Vâng bà, con về quê ngày 27. Bà có muốn con mang gì không?\"\nK: \"Vâng bà, con sẽ về quê vào ngày 27. Bà có cần con mang theo gì không ạ?\"\nL: \"Vâng, bà ạ, Tết này con sẽ về vào ngày 27. Bà có muốn con mang gì về không?\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"uses 'con' instead of 'cháu', though it mirrors grandma's own 'con'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'con' instead of 'cháu'; drops 'về quê', which is implied\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'Có gì bà muốn cháu mang về' is slightly stiff word order\"}, \"D\": {\"meaning\": 4, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"mixes 'con' and 'cháu' and adds a redundant sentence\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'về nhà' is less natural than 'về quê' here; 'con' not 'cháu'\"}, \"F\": {\"meaning\": 2, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"addresses 'Mẹ' instead of grandma and uses 'mình', which is wrong and impolite\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"no 'ạ' on the question; 'con' not 'cháu'\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'con' instead of 'cháu'\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'về nhà' is slightly off; 'con' not 'cháu'\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"no 'ạ' anywhere, too casual for grandma\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'con' not 'cháu'; 'Vâng bà' is a bit flat\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"question lacks 'ạ'; 'con' not 'cháu'\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "uses 'con' instead of 'cháu', though it mirrors grandma's own 'con'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'con' instead of 'cháu'; drops 'về quê', which is implied"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'Có gì bà muốn cháu mang về' is slightly stiff word order"
+    },
+    "D": {
+      "meaning": 4,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "mixes 'con' and 'cháu' and adds a redundant sentence"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'về nhà' is less natural than 'về quê' here; 'con' not 'cháu'"
+    },
+    "F": {
+      "meaning": 2,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "addresses 'Mẹ' instead of grandma and uses 'mình', which is wrong and impolite"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "no 'ạ' on the question; 'con' not 'cháu'"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'con' instead of 'cháu'"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'về nhà' is slightly off; 'con' not 'cháu'"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "no 'ạ' anywhere, too casual for grandma"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'con' not 'cháu'; 'Vâng bà' is a bit flat"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "question lacks 'ạ'; 'con' not 'cháu'"
+    }
+  }
+}

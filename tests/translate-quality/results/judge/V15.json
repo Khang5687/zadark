@@ -1,0 +1,94 @@
+{
+  "id": "V15",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-6-luna",
+    "B": "gpt-5.6-luna",
+    "C": "mistral-large-4",
+    "D": "local-12b",
+    "E": "local-4b",
+    "F": "grok-4.7",
+    "G": "gpt-6.3-astra",
+    "H": "deepseek-v4-1-flash",
+    "I": "claude-haiku-5-5",
+    "J": "mistral-small",
+    "K": "claude-haiku-4-5",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Phong] Anh làm xong dự án chưa?\"]\nTEXT: \"Xong cái nỗi gì, khách đổi yêu cầu hoài, làm không kịp thở.\"\nMust get right: 'Xong cái nỗi gì' is sarcastic: 'Done? Hardly.' Client keeps changing requirements; no time to breathe. Keep the sarcasm.\n\nCandidates:\nA: \"Done? The client keeps changing the requirements. I can barely keep up.\"\nB: \"Done with what? The client keeps changing the requirements—I can barely keep up.\"\nC: \"Finished my ass. The client keeps changing the requirements—I can't even catch my breath.\"\nD: \"It's not finished yet, and the client keeps changing the requirements, so I'm working at a frantic pace.\"\nE: \"What's the point of finishing something if the client keeps changing their requirements and I can't even catch my breath?\"\nF: \"Finished? As if. The client keeps changing the requirements, and I’m working so hard I can barely breathe.\"\nG: \"Done? Yeah, right. The client keeps changing the requirements. I barely have time to breathe.\"\nH: \"Finished, my ass—the client keeps changing the requirements; I can barely catch my breath.\"\nI: \"Done what, the client keeps changing requirements, I can't catch my breath.\"\nJ: \"Done with what? The client keeps changing requirements, I can't keep up.\"\nK: \"Done with what? The client keeps changing requirements, I can barely keep up.\"\nL: \"Done? Hardly. The client keeps changing the requirements, and I can't even catch my breath.\"",
+  "raw": "{\"A\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"a bare 'Done?' loses the sarcastic denial, and 'no time to breathe' is softened to 'keep up'\"},\n\"B\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'Done with what?' reads as confusion, not a sarcastic 'hardly'\"},\n\"C\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'my ass' is a bit cruder than 'cái nỗi gì', but the sarcasm comes through\"},\n\"D\": {\"meaning\": 3, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"the sarcasm is flattened into a neutral 'not finished yet', and 'frantic pace' is stiff\"},\n\"E\": {\"meaning\": 1, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"mistranslated as 'what's the point of finishing', which changes the meaning\"},\n\"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'working so hard I can barely breathe' is slightly wordy\"},\n\"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"H\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'my ass' is cruder than the source, and the punctuation is heavy\"},\n\"I\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'Done what' is a word-for-word run-on that loses the sarcasm\"},\n\"J\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'Done with what?' misreads the sarcasm, and breathlessness becomes 'keep up'\"},\n\"K\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'Done with what?' misreads the sarcasm\"},\n\"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "a bare 'Done?' loses the sarcastic denial, and 'no time to breathe' is softened to 'keep up'"
+    },
+    "B": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'Done with what?' reads as confusion, not a sarcastic 'hardly'"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'my ass' is a bit cruder than 'cái nỗi gì', but the sarcasm comes through"
+    },
+    "D": {
+      "meaning": 3,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "the sarcasm is flattened into a neutral 'not finished yet', and 'frantic pace' is stiff"
+    },
+    "E": {
+      "meaning": 1,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "mistranslated as 'what's the point of finishing', which changes the meaning"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'working so hard I can barely breathe' is slightly wordy"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'my ass' is cruder than the source, and the punctuation is heavy"
+    },
+    "I": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'Done what' is a word-for-word run-on that loses the sarcasm"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'Done with what?' misreads the sarcasm, and breathlessness becomes 'keep up'"
+    },
+    "K": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'Done with what?' misreads the sarcasm"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

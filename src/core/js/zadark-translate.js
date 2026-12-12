@@ -5,6 +5,31 @@
   const ZADARK_TRANSLATE_FOOTNOTES_KEY = '@ZaDark:TRANSLATE_FOOTNOTES'
   const ZADARK_TRANSLATE_ENGINE_KEY = '@ZaDark:TRANSLATE_ENGINE'
 
+  // On PC the local backend wants the per-launch token that zadark-main.js injects into Zalo's window.
+  // It arrives after the page loads, so the first calls wait for it (at most 5 s, once).
+  // The web extension talks to the remote API and must not send it.
+  let localTokenReady = null
+  const waitForLocalToken = () => {
+    if (window.ZADARK_LOCAL_TRANSLATE_TOKEN) return Promise.resolve(window.ZADARK_LOCAL_TRANSLATE_TOKEN)
+    if (!localTokenReady) {
+      localTokenReady = new Promise((resolve) => {
+        const startedAt = Date.now()
+        const timer = setInterval(() => {
+          if (window.ZADARK_LOCAL_TRANSLATE_TOKEN || Date.now() - startedAt > 5000) {
+            clearInterval(timer)
+            resolve(window.ZADARK_LOCAL_TRANSLATE_TOKEN || '')
+          }
+        }, 50)
+      })
+    }
+    return localTokenReady
+  }
+  const translateFetch = async (url, options = {}) => {
+    const token = document.body.classList.contains('zadark-pc') ? await waitForLocalToken() : ''
+    if (!token) return fetch(url, options)
+    return fetch(url, { ...options, headers: { ...options.headers, 'x-zadark-token': token } })
+  }
+
   const getTranslateApiURL = () => {
     if (document.body.classList.contains('zadark-pc')) {
       return window.ZADARK_LOCAL_TRANSLATE_API_URL || 'http://127.0.0.1:5555/v1'
@@ -277,7 +302,7 @@
     if (variantId) params.set('variantId', variantId)
     params.set('accelerator', getLocalTranslateAccelerator())
     const query = params.toString() ? `?${params}` : ''
-    const res = await fetch(getTranslateApiURL() + '/local-translate/status' + query)
+    const res = await translateFetch(getTranslateApiURL() + '/local-translate/status' + query)
     const json = await res.json()
     if (!res.ok) {
       throw new Error(json.message || 'Không thể kiểm tra model AI')
@@ -286,7 +311,7 @@
   }
 
   const installLocalTranslateModel = async (variantId, acceptedGemmaTerms = false) => {
-    const res = await fetch(getTranslateApiURL() + '/local-translate/install', {
+    const res = await translateFetch(getTranslateApiURL() + '/local-translate/install', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -303,14 +328,14 @@
   const getLocalOcrStatus = async () => {
     const storagePath = getLocalTranslateStoragePath()
     const query = storagePath ? `?storagePath=${encodeURIComponent(storagePath)}` : ''
-    const res = await fetch(getTranslateApiURL() + '/local-ocr/status' + query)
+    const res = await translateFetch(getTranslateApiURL() + '/local-ocr/status' + query)
     const json = await res.json()
     if (!res.ok) throw new Error(json.message || 'Không thể kiểm tra OCR')
     return json
   }
 
   const installLocalOcr = async () => {
-    const res = await fetch(getTranslateApiURL() + '/local-ocr/install', {
+    const res = await translateFetch(getTranslateApiURL() + '/local-ocr/install', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -404,7 +429,7 @@
     const ready = await ensureLocalOcrReady()
     if (!ready) return null
 
-    const res = await fetch(getTranslateApiURL() + '/ocr', {
+    const res = await translateFetch(getTranslateApiURL() + '/ocr', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -667,7 +692,7 @@
       if (readiness !== true) return localTranslateNotReadyResult(readiness, localTranslateNotReadyMessage)
     }
 
-    const response = await fetch(getTranslateApiURL() + '/translate/stream', {
+    const response = await translateFetch(getTranslateApiURL() + '/translate/stream', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -723,7 +748,7 @@
         }
       }
 
-      const res = await fetch(getTranslateApiURL() + '/translate', {
+      const res = await translateFetch(getTranslateApiURL() + '/translate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -747,7 +772,7 @@
   }
 
   const getTranslationFootnotes = async (text, target, signal) => {
-    const res = await fetch(getTranslateApiURL() + '/footnotes', {
+    const res = await translateFetch(getTranslateApiURL() + '/footnotes', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

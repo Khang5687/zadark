@@ -1,0 +1,145 @@
+{
+  "version": 2,
+  "note": "Quality rating per model from our own Zalo chat test (docs/translate-quality.md): mean score 1-5 over 30 messages, both directions, judged blind. rating is null for every model we could not test on its own route (owner Q33, Q34: label stays \"Chưa kiểm chứng tiếng Việt\"), including all Mistral models. Keys: <provider>:<modelId> for cloud models (ChatGPT sign-in uses the openai: keys; route says which login the test used), local:<modelId> for models on this computer. A gap under about 0.3 is noise.",
+  "ratings": {
+    "anthropic:claude-sonnet-5-5": {
+      "rating": 4.56,
+      "scale": 5,
+      "route": "direct",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "anthropic:claude-haiku-5-5": {
+      "rating": 3.79,
+      "scale": 5,
+      "route": "direct",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "anthropic:claude-haiku-4-5": {
+      "rating": 3.58,
+      "scale": 5,
+      "route": "direct",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "anthropic:claude-sonnet-5": {
+      "rating": null
+    },
+    "anthropic:claude-sonnet-4-6": {
+      "rating": null
+    },
+    "google:gemini-3.8-flash": {
+      "rating": null
+    },
+    "google:gemini-3.5-flash": {
+      "rating": null
+    },
+    "google:gemini-3.5-flash-lite": {
+      "rating": null
+    },
+    "google:gemini-3.1-flash-lite": {
+      "rating": null
+    },
+    "openai:gpt-6-luna": {
+      "rating": 4.5,
+      "scale": 5,
+      "route": "chatgpt-signin",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "openai:gpt-6.3-astra": {
+      "rating": 4.86,
+      "scale": 5,
+      "route": "chatgpt-signin",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "openai:gpt-5.6-luna": {
+      "rating": 4.32,
+      "scale": 5,
+      "route": "chatgpt-signin",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "openai:gpt-4.1-mini": {
+      "rating": null
+    },
+    "openai:gpt-4.1": {
+      "rating": null
+    },
+    "deepseek:deepseek-flash": {
+      "rating": null
+    },
+    "deepseek:deepseek-v4-pro": {
+      "rating": null
+    },
+    "openrouter:openai/gpt-6-luna": {
+      "rating": null
+    },
+    "openrouter:google/gemini-3.8-flash": {
+      "rating": null
+    },
+    "openrouter:anthropic/claude-sonnet-5.5": {
+      "rating": null
+    },
+    "openrouter:deepseek/deepseek-v4-flash": {
+      "rating": null
+    },
+    "openrouter:google/gemma-4-31b-it:free": {
+      "rating": null
+    },
+    "groq:openai/gpt-oss-120b": {
+      "rating": null
+    },
+    "groq:openai/gpt-oss-20b": {
+      "rating": null
+    },
+    "xai:grok-4.7": {
+      "rating": null
+    },
+    "xai:grok-4.5": {
+      "rating": null
+    },
+    "xai:grok-4.3": {
+      "rating": null
+    },
+    "mistral:mistral-large-4": {
+      "rating": null
+    },
+    "mistral:mistral-small-latest": {
+      "rating": null
+    },
+    "mistral:mistral-medium-latest": {
+      "rating": null
+    },
+    "minimax:MiniMax-M3.1-Flash": {
+      "rating": null
+    },
+    "minimax:MiniMax-M3": {
+      "rating": null
+    },
+    "local:translategemma-4b-it": {
+      "rating": 2.91,
+      "scale": 5,
+      "route": "direct",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    },
+    "local:translategemma-12b-it": {
+      "rating": 3.64,
+      "scale": 5,
+      "route": "direct",
+      "testedOn": "2026-12-12",
+      "cases": 30,
+      "source": "docs/translate-quality.md"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+[
+  {
+    "id": "local-4b",
+    "label": "TranslateGemma 4B Q4 (on this computer)",
+    "kind": "local",
+    "variantId": "macos-arm64-llamacpp-translategemma-4b-q4"
+  },
+  {
+    "id": "local-12b",
+    "label": "TranslateGemma 12B Q4 (on this computer)",
+    "kind": "local",
+    "variantId": "macos-arm64-llamacpp-translategemma-12b-q4"
+  },
+  {
+    "id": "claude-haiku-4-5",
+    "label": "Claude Haiku 4.5",
+    "kind": "omp",
+    "model": "anthropic/claude-haiku-4-5",
+    "thinking": "off"
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "label": "Claude Haiku 5.5",
+    "kind": "omp",
+    "model": "anthropic/claude-haiku-5-5",
+    "thinking": "off"
+  },
+  {
+    "id": "gpt-5.6-luna",
+    "label": "GPT-5.6 Luna (ChatGPT sign-in / Codex)",
+    "kind": "omp",
+    "model": "openai-codex/gpt-5.6-luna",
+    "thinking": "low"
+  },
+  {
+    "id": "mistral-small",
+    "label": "Mistral Small (latest)",
+    "kind": "omp",
+    "model": "mistral/mistral-small-latest",
+    "thinking": "off"
+  },
+  {
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna (ChatGPT sign-in / Codex)",
+    "kind": "omp",
+    "model": "openai-codex/gpt-6-luna",
+    "thinking": "low"
+  },
+  {
+    "id": "gpt-6.3-astra",
+    "label": "GPT-6.3 Astra (ChatGPT sign-in / Codex)",
+    "kind": "omp",
+    "model": "openai-codex/gpt-6.3-astra",
+    "thinking": "low"
+  },
+  {
+    "id": "claude-sonnet-5-5",
+    "label": "Claude Sonnet 5.5",
+    "kind": "omp",
+    "model": "anthropic/claude-sonnet-5-5",
+    "thinking": "off"
+  },
+  {
+    "id": "deepseek-v4-1-flash",
+    "label": "DeepSeek V4.1 Flash (served by Mistral platform, stand-in for DeepSeek key path)",
+    "kind": "omp",
+    "model": "mistral/deepseek-v4-1-flash-1017",
+    "thinking": "off"
+  },
+  {
+    "id": "mistral-large-4",
+    "label": "Mistral Large 4",
+    "kind": "omp",
+    "model": "mistral/mistral-large-4",
+    "thinking": "off"
+  },
+  {
+    "id": "grok-4.7",
+    "label": "Grok 4.7 (via Kiro, stand-in for xAI key path)",
+    "kind": "omp",
+    "model": "kiro/grok-4.7",
+    "thinking": "off"
+  }
+]

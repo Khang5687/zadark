@@ -1,0 +1,94 @@
+{
+  "id": "V09",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "gpt-6-luna",
+    "C": "gpt-5.6-luna",
+    "D": "claude-haiku-4-5",
+    "E": "deepseek-v4-1-flash",
+    "F": "gpt-6.3-astra",
+    "G": "mistral-large-4",
+    "H": "mistral-small",
+    "I": "claude-haiku-5-5",
+    "J": "local-12b",
+    "K": "grok-4.7",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Lan] Anh ngủ chưa?\"]\nTEXT: \"Chưa, anh đang nhớ em nè. Em ngủ sớm đi, mai còn đi làm.\"\nMust get right: Boyfriend to girlfriend: 'anh' = I, 'em' = you. Not 'he'/'she', not 'brother'/'younger sister'. Affectionate.\n\nCandidates:\nA: \"No, I'm thinking of you. Go to sleep early, you have to go to work tomorrow.\"\nB: \"Not yet, I’m thinking about you. Go to bed early—you have work tomorrow.\"\nC: \"Not yet, I’m missing you. Go to bed early, you still have work tomorrow.\"\nD: \"Not yet, I'm thinking about you. You should go to bed early, you have work tomorrow.\"\nE: \"Not yet, I'm missing you. Go to bed early—you have work tomorrow.\"\nF: \"Not yet, I’m missing you. Go to bed early, you’ve got work tomorrow.\"\nG: \"Not yet, I'm missing you. Go to sleep early—you have work tomorrow.\"\nH: \"No, I'm still awake thinking about you. Go to sleep early; you have work tomorrow.\"\nI: \"Not yet, I'm thinking of you. Go to sleep early, you have work tomorrow.\"\nJ: \"No, I'm missing you. You should go to sleep early so you can go to work tomorrow.\"\nK: \"Not yet, I’m missing you. Go to sleep early—you still have work tomorrow.\"\nL: \"Not yet, I'm just here missing you. Go to bed early, you've got work tomorrow.\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'thinking of' weakens 'nhớ'; 'go to work tomorrow' slightly literal\"}, \"B\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'thinking about' is weaker than 'missing'\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'still have work' slightly literal\"}, \"D\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'thinking about' weakens 'nhớ'; 'You should' is a bit less warm\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"H\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"adds 'still awake'; 'thinking about' weaker than 'missing'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'thinking of' weaker than 'missing'\"}, \"J\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'so you can go to work' changes the logic and sounds stiff\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'still have work' slightly literal\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'thinking of' weakens 'nhớ'; 'go to work tomorrow' slightly literal"
+    },
+    "B": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'thinking about' is weaker than 'missing'"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'still have work' slightly literal"
+    },
+    "D": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'thinking about' weakens 'nhớ'; 'You should' is a bit less warm"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "H": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "adds 'still awake'; 'thinking about' weaker than 'missing'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'thinking of' weaker than 'missing'"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'so you can go to work' changes the logic and sounds stiff"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'still have work' slightly literal"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

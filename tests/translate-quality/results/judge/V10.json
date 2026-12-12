@@ -1,0 +1,94 @@
+{
+  "id": "V10",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "gpt-5.6-luna",
+    "C": "mistral-large-4",
+    "D": "gpt-6.3-astra",
+    "E": "mistral-small",
+    "F": "claude-haiku-4-5",
+    "G": "gpt-6-luna",
+    "H": "claude-haiku-5-5",
+    "I": "deepseek-v4-1-flash",
+    "J": "local-12b",
+    "K": "grok-4.7",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Đức] Mai đi đá bóng không?\"]\nTEXT: \"Thôi, mệt.\"\nMust get right: Short refusal: 'Nah, I'm tired.' Not 'stop, tired' or a long sentence.\n\nCandidates:\nA: \"Okay, I'm tired.\"\nB: \"No, I’m tired.\"\nC: \"Never mind, I'm tired.\"\nD: \"Nah, I'm tired.\"\nE: \"Nah, I'm tired.\"\nF: \"Never mind, I'm tired.\"\nG: \"Nah, I’m tired.\"\nH: \"Nope, I'm tired.\"\nI: \"Nah, I'm tired.\"\nJ: \"I'm tired, I'm going to stop.\"\nK: \"Nah, I'm tired.\"\nL: \"Nah, I'm tired.\"",
+  "raw": "{\"A\": {\"meaning\": 2, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'Okay' reads as agreeing, the opposite of the refusal\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'No' is slightly blunter and stiffer than casual 'Nah'\"}, \"C\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'Never mind' doesn't fit as a reply to an invitation; refusal unclear\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'Never mind' doesn't fit as a reply to an invitation; refusal unclear\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"J\": {\"meaning\": 1, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"Reads 'Thôi' as 'stop' and adds content; not a refusal\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 2,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'Okay' reads as agreeing, the opposite of the refusal"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'No' is slightly blunter and stiffer than casual 'Nah'"
+    },
+    "C": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'Never mind' doesn't fit as a reply to an invitation; refusal unclear"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'Never mind' doesn't fit as a reply to an invitation; refusal unclear"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 1,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "Reads 'Thôi' as 'stop' and adds content; not a refusal"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

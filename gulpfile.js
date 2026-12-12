@@ -40,6 +40,47 @@ const OCR_RUNTIME_PACKAGES = [
   'zlibjs'
 ]
 
+// The cloud AI client (pi-ai) and the runtime packages it needs, found by walking `dependencies`.
+// The AWS SDK is only used by the Bedrock provider, which ZaDark does not load, so it stays out.
+// Type declarations, source maps and unused `src` folders are dev-only weight.
+const PI_AI_SEEDS = ['@earendil-works/pi-ai']
+const PI_AI_SKIP = /^@aws-sdk\/|^@smithy\/|^@aws-crypto\/|^@types\//
+const PI_AI_EXCLUDE = [
+  '!./node_modules/**/*.map',
+  '!./node_modules/**/*.d.ts',
+  '!./node_modules/**/*.d.mts',
+  '!./node_modules/**/*.d.cts',
+  '!./node_modules/openai/src/**',
+  '!./node_modules/@anthropic-ai/sdk/src/**'
+]
+
+const piAiRuntimePackages = () => {
+  const modulesRoot = path.resolve('./node_modules')
+  const found = new Map()
+  const resolvePackage = (name, from) => {
+    for (let dir = from; dir.startsWith(path.dirname(modulesRoot)); dir = path.dirname(dir)) {
+      const candidate = path.join(dir, 'node_modules', name)
+      if (fs.existsSync(path.join(candidate, 'package.json'))) return candidate
+    }
+    throw new Error(`Cannot find ${name} (needed by pi-ai). Run yarn install.`)
+  }
+  const visit = (name, from) => {
+    if (PI_AI_SKIP.test(name)) return
+    const dir = resolvePackage(name, from)
+    if (found.has(dir)) return
+    found.set(dir, true)
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
+    Object.keys(manifest.dependencies || {}).forEach((dependency) => visit(dependency, dir))
+  }
+  PI_AI_SEEDS.forEach((name) => visit(name, path.dirname(modulesRoot)))
+  return Array.from(found.keys()).map((dir) => path.relative(modulesRoot, dir).split(path.sep).join('/'))
+}
+
+const piAiRuntimeGlobs = () => [
+  ...piAiRuntimePackages().map((name) => `./node_modules/${name}/**/*`),
+  ...PI_AI_EXCLUDE
+]
+
 const isDevelopment = process.env.NODE_ENV === 'development'
 
 const minifyOptions = {
@@ -215,6 +256,7 @@ const buildPC = () => {
 
     src(getCorePath('./fonts/**/*')).pipe(dest('./build/pc/assets/fonts')),
     src(getCorePath('./images/**/*')).pipe(dest('./build/pc/assets/images')),
+    src(piAiRuntimeGlobs(), { base: './node_modules' }).pipe(dest('./build/pc/local-translate/node_modules')),
     src([
       ...OCR_RUNTIME_PACKAGES.map((name) => `./node_modules/${name}/**/*`),
       './node_modules/tesseract.js-core/{LICENSE,index.js,package.json}',

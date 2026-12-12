@@ -1,0 +1,94 @@
+{
+  "id": "E12",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "mistral-large-4",
+    "B": "gpt-6.3-astra",
+    "C": "claude-haiku-5-5",
+    "D": "claude-sonnet-5-5",
+    "E": "gpt-6-luna",
+    "F": "claude-haiku-4-5",
+    "G": "local-4b",
+    "H": "mistral-small",
+    "I": "deepseek-v4-1-flash",
+    "J": "grok-4.7",
+    "K": "local-12b",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Vợ] Anh quên mua sữa rồi hả??\"]\nTEXT: \"Oops, sorry honey! I'll swing by the store on my way back 🥲\"\nMust get right: Husband to wife: 'anh' for I, 'em' for honey/you. Not 'tôi'/'bạn'. Keep the emoji. 'Honey' is a pet name, not 'mật ong'.\n\nCandidates:\nA: \"Ối, xin lỗi em nhé! Anh sẽ ghé cửa hàng trên đường về 🥲\"\nB: \"Ối, anh xin lỗi em yêu! Lát về anh sẽ ghé cửa hàng mua nhé 🥲\"\nC: \"Ôi, xin lỗi em yêu! Anh sẽ ghé siêu thị trên đường về nhé 🥲\"\nD: \"Úi, xin lỗi vợ nha! Anh ghé cửa hàng trên đường về nhé 🥲\"\nE: \"Ôi, xin lỗi em yêu! Trên đường về anh sẽ ghé qua cửa hàng mua nhé 🥲\"\nF: \"Ôi, xin lỗi em! Anh sẽ ghé vào cửa hàng trên đường về nhà 🥲\"\nG: \"Ôi, xin lỗi nha! Mình sẽ ghé qua cửa hàng trên đường về 🥲\"\nH: \"Ôi, xin lỗi em yêu! Anh sẽ ghé cửa hàng trên đường về nhé 🥲\"\nI: \"Ôi, xin lỗi em yêu! Anh sẽ ghé cửa hàng trên đường về 🥲\"\nJ: \"Ối, xin lỗi em! Anh sẽ ghé cửa hàng trên đường về nhé 🥲\"\nK: \"Ôi, em xin lỗi anh! Anh sẽ ghé cửa hàng trên đường về nhà nhé. 🥲\"\nL: \"Ôi, xin lỗi em yêu! Trên đường về anh sẽ ghé qua cửa hàng mua 🥲\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"pet name 'honey' softened to plain 'em'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'store' rendered as 'siêu thị' (supermarket), slight shift\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"slightly stiff with no softening particle; pet name dropped\"}, \"G\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"uses 'mình' instead of 'anh' and drops 'honey'/'em' entirely\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"a bit flat without a final particle\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"pet name softened to plain 'em'\"}, \"K\": {\"meaning\": 2, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"reverses roles: 'em xin lỗi anh' has the wife apologizing, contradicting 'Anh sẽ ghé'\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"ends abruptly on 'mua' with no particle\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "pet name 'honey' softened to plain 'em'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'store' rendered as 'siêu thị' (supermarket), slight shift"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "slightly stiff with no softening particle; pet name dropped"
+    },
+    "G": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "uses 'mình' instead of 'anh' and drops 'honey'/'em' entirely"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "a bit flat without a final particle"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "pet name softened to plain 'em'"
+    },
+    "K": {
+      "meaning": 2,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "reverses roles: 'em xin lỗi anh' has the wife apologizing, contradicting 'Anh sẽ ghé'"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "ends abruptly on 'mua' with no particle"
+    }
+  }
+}

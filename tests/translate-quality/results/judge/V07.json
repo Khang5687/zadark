@@ -1,0 +1,94 @@
+{
+  "id": "V07",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-12b",
+    "B": "deepseek-v4-1-flash",
+    "C": "mistral-small",
+    "D": "gpt-5.6-luna",
+    "E": "grok-4.7",
+    "F": "mistral-large-4",
+    "G": "local-4b",
+    "H": "claude-haiku-5-5",
+    "I": "claude-haiku-4-5",
+    "J": "gpt-6.3-astra",
+    "K": "gpt-6-luna",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Thu] Sao nay online hoài vậy bà?\"]\nTEXT: \"Trời ơi hôm nay deadline dí tới mông luôn, tui chạy KPI muốn xỉu 😭\"\nMust get right: Idiom: deadline 'dí tới mông' = deadline is breathing down my neck; 'muốn xỉu' = about to pass out. Keep 😭 and KPI.\n\nCandidates:\nA: \"Oh my god, the deadline is so tight today, I'm running to meet my KPIs and I feel like I'm going to faint 😭.\"\nB: \"Oh my god, the deadline is breathing down my neck today, I'm grinding KPI and about to pass out 😭\"\nC: \"Oh my god, today's deadline is right around the corner, I'm about to pass out from hitting my KPIs 😭\"\nD: \"Oh my gosh, today’s deadline is right on my heels—I’m racing to hit my KPIs and feel like I’m about to pass out 😭\"\nE: \"Oh my god, today's deadline is right on my ass, I'm grinding KPIs so hard I could pass out 😭\"\nF: \"Oh my god, the deadline is right up my ass today, I'm chasing KPIs and about to pass out 😭\"\nG: \"Ugh, I have so many deadlines today, I'm completely overwhelmed and stressed 😭\"\nH: \"Trời ơi, hôm nay deadline dí tới mông luôn, tui chạy KPI muốn xỉu 😭\"\nI: \"Oh my God, the deadline is right on top of me today, I'm so stressed chasing this KPI I could faint 😭\"\nJ: \"Oh my god, I’ve got deadlines breathing down my neck today, and I’m about to pass out trying to hit my targets 😭\"\nK: \"Oh my gosh, the deadline is right on my heels today. I’m chasing my KPIs so hard I could pass out 😭\"\nL: \"Oh my gosh, the deadline is right on my tail today, I'm racing to hit my KPIs and about to pass out 😭\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'so tight' flattens the idiom and 'running to meet my KPIs' is stiff and literal\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'grinding KPI' should be plural 'KPIs'\"}, \"C\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'right around the corner' means approaching, not breathing down my neck; the sense of chasing KPIs is lost\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"the em-dash structure is slightly writerly for a chat\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'on my ass' is a bit cruder than 'dí tới mông'\"}, \"F\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'right up my ass' is the wrong idiom and has an unintended crude meaning\"}, \"G\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"drops KPI, the idiom and 'pass out'; invents 'so many deadlines'\"}, \"H\": {\"meaning\": 1, \"pronouns_tone\": 1, \"naturalness\": 1, \"worst_error\": \"not translated, just copies the Vietnamese source\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"adds 'so stressed'; 'right on top of me' is a weaker idiom\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"replaces KPI with 'targets' even though KPI had to be kept\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'so tight' flattens the idiom and 'running to meet my KPIs' is stiff and literal"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'grinding KPI' should be plural 'KPIs'"
+    },
+    "C": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'right around the corner' means approaching, not breathing down my neck; the sense of chasing KPIs is lost"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "the em-dash structure is slightly writerly for a chat"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'on my ass' is a bit cruder than 'dí tới mông'"
+    },
+    "F": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'right up my ass' is the wrong idiom and has an unintended crude meaning"
+    },
+    "G": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "drops KPI, the idiom and 'pass out'; invents 'so many deadlines'"
+    },
+    "H": {
+      "meaning": 1,
+      "pronouns_tone": 1,
+      "naturalness": 1,
+      "worst_error": "not translated, just copies the Vietnamese source"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "adds 'so stressed'; 'right on top of me' is a weaker idiom"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "replaces KPI with 'targets' even though KPI had to be kept"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

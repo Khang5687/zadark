@@ -1,0 +1,94 @@
+{
+  "id": "V03",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "grok-4.7",
+    "B": "gpt-5.6-luna",
+    "C": "gpt-6-luna",
+    "D": "gpt-6.3-astra",
+    "E": "claude-haiku-5-5",
+    "F": "mistral-large-4",
+    "G": "local-4b",
+    "H": "mistral-small",
+    "I": "local-12b",
+    "J": "deepseek-v4-1-flash",
+    "K": "claude-haiku-4-5",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Vợ] Anh ve chua?\"]\nTEXT: \"toi dang tren duong ve, 15 phut nua toi nha. dung cho com nhe\"\nMust get right: Typed without accents. 'Toi nha' = I'll be home (not 'toi' as 'evening'). On my way, home in 15 minutes, don't wait for dinner.\n\nCandidates:\nA: \"I'm on my way home and will be there in 15 minutes. Don't wait to eat, okay?\"\nB: \"I’m on my way home. I’ll be home in 15 minutes. Don’t wait for me for dinner, okay?\"\nC: \"I’m on my way home; I’ll be there in 15 minutes. Don’t wait to eat.\"\nD: \"I'm on my way home. I'll be there in 15 minutes. Don't wait for me to eat, okay?\"\nE: \"I'm on my way home, about 15 minutes away. Don't wait for dinner.\"\nF: \"I'm on my way home, I'll be there in 15 minutes. Wait for dinner.\"\nG: \"I'm on my way home, about 15 minutes. Please make sure there's rice.\"\nH: \"I'm on my way home, I'll be there in 15 minutes. Don't wait for me to eat.\"\nI: \"I'm on my way home, I'll be there in 15 minutes. Please start preparing dinner.\"\nJ: \"I'm on my way home; I'll be there in 15 minutes. Don't wait for me for dinner, okay?\"\nK: \"I'm on my way home, I'll be there in 15 minutes. Don't wait for the meal.\"\nL: \"I'm on my way home, I'll be there in 15 minutes. Don't wait for dinner, okay?\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"repeats 'home' twice, slightly redundant\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"drops the softener 'nhé' (okay), so it reads a bit curt\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"adds 'about', which is not in the text, and drops the softener\"}, \"F\": {\"meaning\": 1, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'Wait for dinner' reverses 'don't wait for dinner'\"}, \"G\": {\"meaning\": 1, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"mistranslates 'đừng chờ cơm' as 'make sure there's rice'\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"drops the softener 'nhé'\"}, \"I\": {\"meaning\": 1, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'start preparing dinner' contradicts 'don't wait for dinner'\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'for me for dinner' is slightly clunky\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'Don't wait for the meal' is stiff and unnatural\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "repeats 'home' twice, slightly redundant"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "drops the softener 'nhé' (okay), so it reads a bit curt"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "adds 'about', which is not in the text, and drops the softener"
+    },
+    "F": {
+      "meaning": 1,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'Wait for dinner' reverses 'don't wait for dinner'"
+    },
+    "G": {
+      "meaning": 1,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "mistranslates 'đừng chờ cơm' as 'make sure there's rice'"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "drops the softener 'nhé'"
+    },
+    "I": {
+      "meaning": 1,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'start preparing dinner' contradicts 'don't wait for dinner'"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'for me for dinner' is slightly clunky"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'Don't wait for the meal' is stiff and unnatural"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

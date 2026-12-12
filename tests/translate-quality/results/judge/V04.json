@@ -1,0 +1,94 @@
+{
+  "id": "V04",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "claude-haiku-4-5",
+    "B": "grok-4.7",
+    "C": "deepseek-v4-1-flash",
+    "D": "local-4b",
+    "E": "gpt-6.3-astra",
+    "F": "gpt-5.6-luna",
+    "G": "mistral-small",
+    "H": "mistral-large-4",
+    "I": "local-12b",
+    "J": "gpt-6-luna",
+    "K": "claude-haiku-5-5",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: (none)\nTEXT: \"em oi cho anh hoi cai hop dong hom qua da ky chua?\"\nMust get right: No accents. Older male colleague to younger: 'anh' = I, 'em' = you. Has yesterday's contract been signed yet?\n\nCandidates:\nA: \"Hey, did you ask him about the contract we signed yesterday?\"\nB: \"Hey, can I ask if the contract was signed yesterday?\"\nC: \"Hey, can I ask if yesterday’s contract has been signed yet?\"\nD: \"Excuse me, did you manage to sign the contract yesterday?\"\nE: \"Hey, has yesterday’s contract been signed yet?\"\nF: \"Hey, can I ask whether the contract was signed yesterday?\"\nG: \"I asked if the contract we signed yesterday has been finalized yet.\"\nH: \"Hey, let me ask—was the contract signed yesterday?\"\nI: \"Hey, I wanted to ask if you've signed the contract from yesterday yet?\"\nJ: \"Hey, did you sign the contract yesterday?\"\nK: \"Hi, may I ask whether the contract was signed yesterday?\"\nL: \"Hi, may I ask — has the contract from yesterday been signed yet?\"",
+  "raw": "{\"A\": {\"meaning\": 1, \"pronouns_tone\": 1, \"naturalness\": 3, \"worst_error\": \"Mistranslates as 'did you ask him', inverting roles and adding 'we signed'\"}, \"B\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'was signed yesterday' shifts meaning from yesterday's contract and drops 'yet'\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'can I ask if' is slightly wordy for chat\"}, \"D\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'Excuse me' is too formal, and it shifts to 'did you sign yesterday'\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'was signed yesterday' shifts the time reference and drops 'yet'\"}, \"G\": {\"meaning\": 1, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"Turned into a past statement 'I asked', and adds 'we signed' and 'finalized'\"}, \"H\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'was signed yesterday' shifts meaning and drops 'yet'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Assumes the listener is the signer; question mark on a statement\"}, \"J\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"Shifts to 'did you sign yesterday' and loses 'yet'\"}, \"K\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'may I ask' is too formal for anh->em, and 'signed yesterday' shifts meaning\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'Hi, may I ask' is too formal for an older colleague to a junior\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 1,
+      "pronouns_tone": 1,
+      "naturalness": 3,
+      "worst_error": "Mistranslates as 'did you ask him', inverting roles and adding 'we signed'"
+    },
+    "B": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'was signed yesterday' shifts meaning from yesterday's contract and drops 'yet'"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'can I ask if' is slightly wordy for chat"
+    },
+    "D": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'Excuse me' is too formal, and it shifts to 'did you sign yesterday'"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'was signed yesterday' shifts the time reference and drops 'yet'"
+    },
+    "G": {
+      "meaning": 1,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "Turned into a past statement 'I asked', and adds 'we signed' and 'finalized'"
+    },
+    "H": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'was signed yesterday' shifts meaning and drops 'yet'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Assumes the listener is the signer; question mark on a statement"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "Shifts to 'did you sign yesterday' and loses 'yet'"
+    },
+    "K": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'may I ask' is too formal for anh->em, and 'signed yesterday' shifts meaning"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'Hi, may I ask' is too formal for an older colleague to a junior"
+    }
+  }
+}

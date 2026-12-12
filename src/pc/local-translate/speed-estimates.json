@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "source": "docs/translate-revamp-facts.md Part 3 section 5. Time per chat message (about 50 output tokens plus a 150 to 500 token prompt). Estimates, not measurements, until the speed test on this computer has run.",
+  "models": ["translategemma-4b-it", "translategemma-12b-it"],
+  "classes": {
+    "mac-m1": {
+      "name": "Mac M1",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 3, "maxSeconds": 5, "text": "3 đến 5 giây" },
+        "translategemma-12b-it": { "minSeconds": 9, "maxSeconds": 14, "text": "9 đến 14 giây", "note": "ZaDark chặn bản 12B khi máy dưới 24 GB RAM." }
+      }
+    },
+    "mac-m2-m3-base": {
+      "name": "Mac M2 hoặc M3 (bản thường), M4 trở lên (ước lượng theo M3)",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 2, "maxSeconds": 3, "text": "2 đến 3 giây" },
+        "translategemma-12b-it": { "minSeconds": 6, "maxSeconds": 9, "text": "6 đến 9 giây" }
+      }
+    },
+    "mac-pro-max": {
+      "name": "Mac M Pro, Max hoặc Ultra",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 1.2, "maxSeconds": 2, "text": "1,2 đến 2 giây", "note": "ZaDark đã đo trên Mac M Pro: 0,5 đến 0,9 giây." },
+        "translategemma-12b-it": { "minSeconds": 3.5, "maxSeconds": 6, "text": "3,5 đến 6 giây" }
+      }
+    },
+    "nvidia-12gb": {
+      "name": "Card NVIDIA từ 10 GB VRAM (như RTX 3060 12 GB)",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 0.5, "maxSeconds": 0.5, "text": "khoảng 0,5 giây" },
+        "translategemma-12b-it": { "minSeconds": 1.4, "maxSeconds": 1.7, "text": "1,4 đến 1,7 giây" }
+      }
+    },
+    "nvidia-8gb": {
+      "name": "Card NVIDIA 7 đến 10 GB VRAM (như RTX 4060 Ti 8 GB)",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 0.6, "maxSeconds": 0.6, "text": "khoảng 0,6 giây" },
+        "translategemma-12b-it": { "minSeconds": null, "maxSeconds": null, "fits": null, "text": "có thể không chạy được (chưa xác nhận)" }
+      }
+    },
+    "nvidia-6gb": {
+      "name": "Card NVIDIA dưới 7 GB VRAM (như GTX 1660 6 GB)",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 1.4, "maxSeconds": 2.7, "text": "1,4 đến 2,7 giây" },
+        "translategemma-12b-it": { "minSeconds": null, "maxSeconds": null, "fits": false, "text": "không chạy được (file 7,3 GB lớn hơn 6 GB VRAM)" }
+      }
+    },
+    "cpu-fast": {
+      "name": "Chỉ dùng CPU, máy mạnh (từ 8 luồng)",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 2.5, "maxSeconds": 4, "text": "2,5 đến 4 giây" },
+        "translategemma-12b-it": { "minSeconds": 7.5, "maxSeconds": 11, "text": "7,5 đến 11 giây" }
+      }
+    },
+    "cpu-old": {
+      "name": "Chỉ dùng CPU, máy cũ (từ 4 luồng trở xuống)",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": 20, "maxSeconds": 50, "text": "20 đến 50 giây" },
+        "translategemma-12b-it": { "minSeconds": 60, "maxSeconds": null, "text": "hơn 1 phút (ước lượng ngoại suy)" }
+      }
+    },
+    "unknown": {
+      "name": "Chưa có số liệu cho loại máy này",
+      "estimates": {
+        "translategemma-4b-it": { "minSeconds": null, "maxSeconds": null, "text": "chưa có số liệu" },
+        "translategemma-12b-it": { "minSeconds": null, "maxSeconds": null, "text": "chưa có số liệu" }
+      }
+    }
+  },
+  "labels": {
+    "translategemma-4b-it": "Nhanh, riêng tư; hay sai xưng hô và ngữ cảnh",
+    "translategemma-12b-it": "Dịch tốt hơn, vẫn riêng tư; cần máy mạnh"
+  }
+}

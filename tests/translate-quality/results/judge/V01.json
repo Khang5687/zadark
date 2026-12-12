@@ -1,0 +1,94 @@
+{
+  "id": "V01",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-12b",
+    "B": "grok-4.7",
+    "C": "mistral-small",
+    "D": "claude-haiku-4-5",
+    "E": "gpt-5.6-luna",
+    "F": "deepseek-v4-1-flash",
+    "G": "gpt-6.3-astra",
+    "H": "claude-haiku-5-5",
+    "I": "mistral-large-4",
+    "J": "gpt-6-luna",
+    "K": "local-4b",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Em Mai] Chị ơi chiều nay chị rảnh không?\"]\nTEXT: \"Chị rảnh, em qua nhà chị đi, chị nấu cơm cho.\"\nMust get right: 'Chị' = I (the older sister), 'em' = you. Meaning: I'm free, come over to my place, I'll cook.\n\nCandidates:\nA: \"I'm free. Come over to my place, and I'll cook dinner for you.\"\nB: \"I'm free. Come over to my place and I'll cook for you.\"\nC: \"{\\\"en\\\": \\\"\\\\\\\"Sister, are you free this afternoon?\\\\\\\"\\\"}\\n\\n{\\\"en\\\": \\\"\\\\\\\"I'm free. Come over to my place, I'll cook rice for you.\\\\\\\"\\\"}\"\nD: \"I'm free, come over to my house, I'll cook rice for you.\"\nE: \"I’m free. Come over to my place; I’ll cook for you.\"\nF: \"I’m free. Come over to my place and I’ll cook for you.\"\nG: \"I’m free. Come over to my place, I’ll cook for you.\"\nH: \"Sister, are you free this afternoon? Come over to my place, I'll cook for you.\"\nI: \"I'm free, come over to my place, I'll cook for you.\"\nJ: \"I’m free. Come over to my place this afternoon, and I’ll cook for you.\"\nK: \"If you're free, could you come over to my place? I'll cook dinner.\"\nL: \"I'm free. Come over to my place, I'll cook for you.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none ('dinner' is a reasonable reading of nấu cơm)\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 2, \"worst_error\": \"also translates the context line; literal 'cook rice'\"}, \"D\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"literal 'cook rice' instead of 'cook (a meal)'\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"semicolon is slightly formal for chat\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"H\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"puts the context question in place of 'I'm free' and confuses speaker roles\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"adds 'this afternoon', which is not in TEXT\"}, \"K\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"'If you're free' reverses who is free\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none ('dinner' is a reasonable reading of nấu cơm)"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 2,
+      "worst_error": "also translates the context line; literal 'cook rice'"
+    },
+    "D": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "literal 'cook rice' instead of 'cook (a meal)'"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "semicolon is slightly formal for chat"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "H": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "puts the context question in place of 'I'm free' and confuses speaker roles"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "adds 'this afternoon', which is not in TEXT"
+    },
+    "K": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "'If you're free' reverses who is free"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

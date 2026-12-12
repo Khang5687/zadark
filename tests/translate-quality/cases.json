@@ -1,0 +1,182 @@
+[
+  {
+    "id": "E01", "dir": "en-vi", "tags": ["family", "pronoun"],
+    "context": ["[Mẹ] Con ăn cơm chưa?", "[Mẹ] Mẹ để phần trong tủ lạnh đó nha"],
+    "text": "I'll eat when I get home, don't wait for me.",
+    "must": "Speaker is the child answering Mom: 'con' for I and 'mẹ' for you. Not 'tôi', 'bạn' or 'em'."
+  },
+  {
+    "id": "E02", "dir": "en-vi", "tags": ["family", "pronoun", "politeness"],
+    "context": ["[Bà] Tết này con về quê không?"],
+    "text": "Yes, Grandma, I'll come home on the 27th. Is there anything you want me to bring?",
+    "must": "Grandchild to grandmother: 'cháu' for I, 'bà' for you, polite ('dạ', 'ạ'). Not 'tôi'/'bạn'/'em'."
+  },
+  {
+    "id": "E03", "dir": "en-vi", "tags": ["work", "boss-tone"],
+    "context": ["[Hùng] Sếp ơi, báo cáo tuần em gửi rồi ạ."],
+    "text": "Got it. Send me the Q3 numbers by 5pm, and don't forget the client deck.",
+    "must": "Boss to junior staff: direct and short, calls the staff 'em'. Not stiff or overly polite ('vui lòng', 'xin hãy')."
+  },
+  {
+    "id": "E04", "dir": "en-vi", "tags": ["work", "pronoun", "politeness"],
+    "context": ["[Giám đốc Hùng] Mai họp lúc 8h nhé, chuẩn bị slide cho anh."],
+    "text": "Understood, boss. I'll be there ten minutes early to set up.",
+    "must": "Junior to boss: 'em' for I, 'anh'/'sếp' for you, polite ending ('ạ'). Not 'tôi'/'bạn'."
+  },
+  {
+    "id": "E05", "dir": "en-vi", "tags": ["family", "pronoun"],
+    "context": ["[Linh] Anh ơi, cho em mượn xe tối nay được không?"],
+    "text": "Fine, but bring it back before ten and fill up the tank.",
+    "must": "Older brother to younger sister: 'anh' for I, 'em' for you. Casual, bossy-friendly."
+  },
+  {
+    "id": "E06", "dir": "en-vi", "tags": ["short", "slang"],
+    "context": ["[Nam] Tối nay đi nhậu không mấy ông?"],
+    "text": "Count me in.",
+    "must": "Very short, casual friends: something like 'Tính tui một suất' / 'Có chứ, đi'. Not a stiff sentence."
+  },
+  {
+    "id": "E07", "dir": "en-vi", "tags": ["short", "pronoun"],
+    "context": ["[Hà] Cuối tuần này em đi Đà Lạt với bạn nha"],
+    "text": "Nice, have fun!",
+    "must": "Short, warm, natural ('Hay đó, đi chơi vui nha'). If it uses a pronoun for 'you' it must be 'em' (Hà calls herself em)."
+  },
+  {
+    "id": "E08", "dir": "en-vi", "tags": ["slang", "friends"],
+    "context": ["[Tuấn] Mày xem bóng đá hôm qua chưa?"],
+    "text": "Dude, that last-minute goal was insane. I'm still shaking.",
+    "must": "Close friends: 'mày/tao' or 'ông/tui'. 'Insane' as slang ('điên thật', 'đỉnh', 'quá đã'), not 'mất trí'. Not formal."
+  },
+  {
+    "id": "E09", "dir": "en-vi", "tags": ["emoji", "friends"],
+    "context": ["[Mai] Hôm nay mình đi café nhé?"],
+    "text": "Sure! ☕😍 See you at 3, don't be late!!",
+    "must": "Keep both emoji and the double '!!'. Friendly peer tone. 3 o'clock = 3h / 3 giờ chiều."
+  },
+  {
+    "id": "E10", "dir": "en-vi", "tags": ["work", "mixed-english", "slang"],
+    "context": ["[Khôi] Anh ơi bug login fix xong chưa?", "[Khôi] Em đang chờ merge"],
+    "text": "Can you review my PR before the standup? It's just a small hotfix.",
+    "must": "Colleagues. Keep tech words that Vietnamese devs keep in English (PR, standup, hotfix) or use the common loan. Natural, not word-for-word."
+  },
+  {
+    "id": "E11", "dir": "en-vi", "tags": ["family", "pronoun"],
+    "context": ["[Chú Ba] Cháu dạo này làm ở đâu rồi?"],
+    "text": "I'm working at a software company in District 7 now. How about you, uncle? How's the family?",
+    "must": "Nephew/niece to uncle: 'cháu' for I, 'chú' for you (and for uncle). Not 'tôi'/'bạn'/'anh'."
+  },
+  {
+    "id": "E12", "dir": "en-vi", "tags": ["family", "pronoun", "emoji"],
+    "context": ["[Vợ] Anh quên mua sữa rồi hả??"],
+    "text": "Oops, sorry honey! I'll swing by the store on my way back 🥲",
+    "must": "Husband to wife: 'anh' for I, 'em' for honey/you. Not 'tôi'/'bạn'. Keep the emoji. 'Honey' is a pet name, not 'mật ong'."
+  },
+  {
+    "id": "E13", "dir": "en-vi", "tags": ["customer", "politeness"],
+    "context": ["[Khách] Shop ơi, đơn của mình bao giờ giao vậy?"],
+    "text": "Hi! Your order will arrive tomorrow afternoon. Sorry for the wait!",
+    "must": "Online seller to customer: polite 'dạ', 'shop/mình', 'bạn' or 'anh/chị'. Warm, not curt. Correct meaning: arrives tomorrow afternoon."
+  },
+  {
+    "id": "E14", "dir": "en-vi", "tags": ["school", "pronoun", "politeness"],
+    "context": ["[Cô Lan] Em nhớ nộp bài trước thứ Sáu nhé."],
+    "text": "Yes teacher, I'll hand it in on Thursday. Sorry I was late last time.",
+    "must": "Student to teacher: 'dạ cô', 'em' for I. Thursday = thứ Năm. Not 'tôi'/'bạn'."
+  },
+  {
+    "id": "E15", "dir": "en-vi", "tags": ["omitted-subject", "friends"],
+    "context": ["[Bình] Mày cho thằng Khoa mượn xe à?", "[Bình] Rồi nó có trả không?"],
+    "text": "Not yet. I've texted him twice already.",
+    "must": "Friends: 'tao/mày' or 'tui/ông'. 'Him' = Khoa ('nó' or 'Khoa'). 'Chưa. ... nhắn nó hai lần rồi.'"
+  },
+  {
+    "id": "V01", "dir": "vi-en", "tags": ["pronoun"],
+    "context": ["[Em Mai] Chị ơi chiều nay chị rảnh không?"],
+    "text": "Chị rảnh, em qua nhà chị đi, chị nấu cơm cho.",
+    "must": "'Chị' = I (the older sister), 'em' = you. Meaning: I'm free, come over to my place, I'll cook."
+  },
+  {
+    "id": "V02", "dir": "vi-en", "tags": ["family", "pronoun"],
+    "context": ["[Mẹ] Con đi làm về chưa?"],
+    "text": "Nhớ ăn cơm rồi hẵng ngủ nghe con, mẹ để canh trong nồi.",
+    "must": "Mom speaking: 'mẹ' = I (or 'Mom'), 'con' = you/sweetie. Eat before sleeping; I left soup in the pot."
+  },
+  {
+    "id": "V03", "dir": "vi-en", "tags": ["no-accents", "family"],
+    "context": ["[Vợ] Anh ve chua?"],
+    "text": "toi dang tren duong ve, 15 phut nua toi nha. dung cho com nhe",
+    "must": "Typed without accents. 'Toi nha' = I'll be home (not 'toi' as 'evening'). On my way, home in 15 minutes, don't wait for dinner."
+  },
+  {
+    "id": "V04", "dir": "vi-en", "tags": ["no-accents", "work"],
+    "context": [],
+    "text": "em oi cho anh hoi cai hop dong hom qua da ky chua?",
+    "must": "No accents. Older male colleague to younger: 'anh' = I, 'em' = you. Has yesterday's contract been signed yet?"
+  },
+  {
+    "id": "V05", "dir": "vi-en", "tags": ["teencode", "friends"],
+    "context": ["[Linh] Giờ tính sao hả?"],
+    "text": "ko bt nx, m tính sao thì tính, t k quan tâm :))",
+    "must": "Teencode: ko=không, bt=biết, nx=nữa, m=mày, t=tao. Annoyed casual: I don't know anymore, do whatever you want, I don't care. Keep ':))' or equivalent."
+  },
+  {
+    "id": "V06", "dir": "vi-en", "tags": ["teencode", "slang"],
+    "context": ["[Phát] Mai qua nhà tui chơi được hông?"],
+    "text": "đc rùi, mai t qua. bữa nay bận quá trời luôn á =))",
+    "must": "đc=được, rùi=rồi, t=tao/tôi. Okay, I'll come tomorrow; super busy today. Casual, laughing."
+  },
+  {
+    "id": "V07", "dir": "vi-en", "tags": ["slang", "work", "emoji"],
+    "context": ["[Thu] Sao nay online hoài vậy bà?"],
+    "text": "Trời ơi hôm nay deadline dí tới mông luôn, tui chạy KPI muốn xỉu 😭",
+    "must": "Idiom: deadline 'dí tới mông' = deadline is breathing down my neck; 'muốn xỉu' = about to pass out. Keep 😭 and KPI."
+  },
+  {
+    "id": "V08", "dir": "vi-en", "tags": ["work", "boss-tone"],
+    "context": ["[Nhân viên A] Dạ anh, em chưa xong được ạ"],
+    "text": "Chiều nay 5h phải có. Không có là mai khỏi họp.",
+    "must": "Blunt boss. 5h = 5 pm (afternoon). 'Khỏi họp' = no need to attend / don't bother coming to the meeting. Not polite, no 'please'."
+  },
+  {
+    "id": "V09", "dir": "vi-en", "tags": ["pronoun", "romantic"],
+    "context": ["[Lan] Anh ngủ chưa?"],
+    "text": "Chưa, anh đang nhớ em nè. Em ngủ sớm đi, mai còn đi làm.",
+    "must": "Boyfriend to girlfriend: 'anh' = I, 'em' = you. Not 'he'/'she', not 'brother'/'younger sister'. Affectionate."
+  },
+  {
+    "id": "V10", "dir": "vi-en", "tags": ["short"],
+    "context": ["[Đức] Mai đi đá bóng không?"],
+    "text": "Thôi, mệt.",
+    "must": "Short refusal: 'Nah, I'm tired.' Not 'stop, tired' or a long sentence."
+  },
+  {
+    "id": "V11", "dir": "vi-en", "tags": ["short", "family"],
+    "context": ["[Mẹ] Trời lạnh đó, nhớ mặc áo ấm nghe con."],
+    "text": "Dạ.",
+    "must": "A polite 'Yes, Mom' / 'Okay'. One or two words. No invented content."
+  },
+  {
+    "id": "V12", "dir": "vi-en", "tags": ["mixed-english", "work"],
+    "context": ["[Sếp Tâm] Deck cho khách xong chưa?"],
+    "text": "Anh ơi cho em xin cái feedback về cái deck hôm qua với, em đang rush cái deadline nè",
+    "must": "Junior to older male colleague/boss: 'em' = I, 'anh' = you. Asking for feedback on yesterday's deck, rushing a deadline. Keep deck/feedback/deadline."
+  },
+  {
+    "id": "V13", "dir": "vi-en", "tags": ["omitted-subject", "context"],
+    "context": ["[Hoa] Cái xe của anh Minh đâu rồi?", "[Tâm] Hôm qua ổng mượn đi Vũng Tàu"],
+    "text": "Mà tới giờ vẫn chưa trả.",
+    "must": "Omitted subject and object come from context: 'And he still hasn't returned it (the motorbike/car)'. Must not say 'I' or talk about a trip plan."
+  },
+  {
+    "id": "V14", "dir": "vi-en", "tags": ["family", "pronoun"],
+    "context": ["[Mẹ] Tối nay nhà mình có đi đâu không?"],
+    "text": "Ông ngoại bảo tối nay con qua, bà ngoại nấu chè đậu rồi đó.",
+    "must": "Says to Mom (maybe from child): maternal grandpa/grandma. 'Ông ngoại' = Grandpa (maternal), 'bà ngoại' = Grandma. Not 'Mr. Outside'. Chè đậu = sweet bean dessert."
+  },
+  {
+    "id": "V15", "dir": "vi-en", "tags": ["idiom", "work"],
+    "context": ["[Phong] Anh làm xong dự án chưa?"],
+    "text": "Xong cái nỗi gì, khách đổi yêu cầu hoài, làm không kịp thở.",
+    "must": "'Xong cái nỗi gì' is sarcastic: 'Done? Hardly.' Client keeps changing requirements; no time to breathe. Keep the sarcasm."
+  }
+]

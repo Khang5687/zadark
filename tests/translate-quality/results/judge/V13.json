@@ -1,0 +1,94 @@
+{
+  "id": "V13",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-6.3-astra",
+    "B": "mistral-small",
+    "C": "grok-4.7",
+    "D": "gpt-6-luna",
+    "E": "mistral-large-4",
+    "F": "gpt-5.6-luna",
+    "G": "local-12b",
+    "H": "claude-haiku-5-5",
+    "I": "deepseek-v4-1-flash",
+    "J": "claude-haiku-4-5",
+    "K": "local-4b",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Hoa] Cái xe của anh Minh đâu rồi?\",\"[Tâm] Hôm qua ổng mượn đi Vũng Tàu\"]\nTEXT: \"Mà tới giờ vẫn chưa trả.\"\nMust get right: Omitted subject and object come from context: 'And he still hasn't returned it (the motorbike/car)'. Must not say 'I' or talk about a trip plan.\n\nCandidates:\nA: \"But he still hasn’t returned it.\"\nB: \"{\\\"en\\\": \\\"Where's Mr. Minh's car?\\\", \\\"response\\\": \\\"Yesterday he borrowed it to go to Vung Tau.\\\", \\\"additional\\\": \\\"But he still hasn't returned it yet.\\\"}\"\nC: \"But he still hasn't returned it yet.\"\nD: \"But he still hasn’t returned it.\"\nE: \"But he still hasn't returned it yet.\"\nF: \"But he still hasn’t returned it.\"\nG: \"But he still hasn't returned it yet.\"\nH: \"But it still hasn't been returned yet.\"\nI: \"But he still hasn't returned it yet.\"\nJ: \"But until now he still hasn't returned it.\"\nK: \"But he hasn't returned it yet.\"\nL: \"But he still hasn't returned it.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"B\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 2, \"worst_error\": \"Also translates the context lines as extra content\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'still ... yet' is slightly redundant\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'still ... yet' is slightly redundant\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'still ... yet' is slightly redundant\"}, \"H\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Passive voice drops the borrower 'he'\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'still ... yet' is slightly redundant\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"'until now he still' is a stiff word-for-word rendering\"}, \"K\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"Drops 'still' (vẫn), which softens the emphasis\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "B": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 2,
+      "worst_error": "Also translates the context lines as extra content"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'still ... yet' is slightly redundant"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'still ... yet' is slightly redundant"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'still ... yet' is slightly redundant"
+    },
+    "H": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Passive voice drops the borrower 'he'"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'still ... yet' is slightly redundant"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "'until now he still' is a stiff word-for-word rendering"
+    },
+    "K": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "Drops 'still' (vẫn), which softens the emphasis"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

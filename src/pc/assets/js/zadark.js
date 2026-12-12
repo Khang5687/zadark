@@ -103,6 +103,29 @@
   const ZADARK_TRANSLATE_ENGINE_KEY = '@ZaDark:TRANSLATE_ENGINE'
   const ZADARK_THREAD_CHAT_BG_KEY = 'THREAD_CHAT_BG' // localforage key
   const getLocalTranslateApiUrl = () => window.ZADARK_LOCAL_TRANSLATE_API_URL || 'http://127.0.0.1:5555/v1'
+  // Every call to the local backend carries the per-launch token that zadark-main.js injects into Zalo's window.
+  // The token arrives after the page loads, so the first calls wait for it (at most 5 s, once).
+  let localTranslateTokenReady = null
+  const waitForLocalTranslateToken = () => {
+    if (window.ZADARK_LOCAL_TRANSLATE_TOKEN) return Promise.resolve(window.ZADARK_LOCAL_TRANSLATE_TOKEN)
+    if (!localTranslateTokenReady) {
+      localTranslateTokenReady = new Promise((resolve) => {
+        const startedAt = Date.now()
+        const timer = setInterval(() => {
+          if (window.ZADARK_LOCAL_TRANSLATE_TOKEN || Date.now() - startedAt > 5000) {
+            clearInterval(timer)
+            resolve(window.ZADARK_LOCAL_TRANSLATE_TOKEN || '')
+          }
+        }, 50)
+      })
+    }
+    return localTranslateTokenReady
+  }
+  const localTranslateFetch = async (url, options = {}) => {
+    const token = await waitForLocalTranslateToken()
+    if (!token) return fetch(url, options)
+    return fetch(url, { ...options, headers: { ...options.headers, 'x-zadark-token': token } })
+  }
 
   const ZADARK_ENABLED_HIDE_LATEST_MESSAGE_KEY = '@ZaDark:ENABLED_HIDE_LATEST_MESSAGE'
   const ZADARK_ENABLED_HIDE_CONV_AVATAR_KEY = '@ZaDark:ENABLED_HIDE_CONV_AVATAR'
@@ -1534,7 +1557,7 @@
     const url = `${getLocalTranslateApiUrl()}/local-translate/status${query}`
     if (localTranslateStatusRequest && localTranslateStatusRequest.url === url) return localTranslateStatusRequest.promise
 
-    const request = fetch(url).then(async (res) => {
+    const request = localTranslateFetch(url).then(async (res) => {
       const json = await res.json()
       if (!res.ok) throw new Error(json.message || 'Không thể kiểm tra model dịch')
       return json
@@ -1548,7 +1571,7 @@
   }
 
   const deleteLocalTranslateModel = async (variantId) => {
-    const res = await fetch(`${getLocalTranslateApiUrl()}/local-translate/delete-model`, {
+    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}/local-translate/delete-model`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -1566,11 +1589,11 @@
   }
 
   const stopLocalTranslateRuntime = async () => {
-    await fetch(`${getLocalTranslateApiUrl()}/local-translate/stop`, { method: 'POST' })
+    await localTranslateFetch(`${getLocalTranslateApiUrl()}/local-translate/stop`, { method: 'POST' })
   }
 
   const localTranslateRuntimeAction = async (pathname) => {
-    const res = await fetch(`${getLocalTranslateApiUrl()}${pathname}`, {
+    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}${pathname}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ variantId: ZaDarkStorage.getLocalTranslateVariant() })
@@ -1644,7 +1667,7 @@
   let cloudProviders = []
 
   const cloudTranslateRequest = async (pathname, options = {}) => {
-    const res = await fetch(`${getLocalTranslateApiUrl()}${pathname}`, options)
+    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}${pathname}`, options)
     const json = await res.json()
     if (!res.ok) throw new Error(json.message || 'Không thể kết nối dịch vụ dịch')
     return json
@@ -1703,14 +1726,14 @@
   const getLocalOcrStatus = async () => {
     const storagePath = ZaDarkStorage.getLocalTranslateStoragePath()
     const query = storagePath ? `?storagePath=${encodeURIComponent(storagePath)}` : ''
-    const res = await fetch(`${getLocalTranslateApiUrl()}/local-ocr/status${query}`)
+    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}/local-ocr/status${query}`)
     const json = await res.json()
     if (!res.ok) throw new Error(json.message || 'Không thể kiểm tra OCR')
     return json
   }
 
   const deleteLocalOcr = async () => {
-    const res = await fetch(`${getLocalTranslateApiUrl()}/local-ocr/delete`, {
+    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}/local-ocr/delete`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

@@ -12,10 +12,14 @@ const path = require('path')
 
 const LOCAL_TRANSLATE_PORT = 5555
 let localTranslateApiUrl = `http://127.0.0.1:${LOCAL_TRANSLATE_PORT}/v1`
+let localTranslateToken = ''
 
+// The API address and the per-launch token go only into Zalo's own pages (file://), never into a web page.
 function injectLocalTranslateApiUrl (window) {
   if (!window || window.isDestroyed()) return
-  window.webContents.executeJavaScript(`window.ZADARK_LOCAL_TRANSLATE_API_URL=${JSON.stringify(localTranslateApiUrl)};`).catch(() => {})
+  if (!window.webContents.getURL().startsWith('file://')) return
+  const token = localTranslateToken ? `window.ZADARK_LOCAL_TRANSLATE_TOKEN=${JSON.stringify(localTranslateToken)};` : ''
+  window.webContents.executeJavaScript(`window.ZADARK_LOCAL_TRANSLATE_API_URL=${JSON.stringify(localTranslateApiUrl)};${token}`).catch(() => {})
 }
 
 // Load the backend from app.asar.unpacked when present: the external programs it starts
@@ -32,6 +36,7 @@ function startLocalTranslateBackend () {
 
   try {
     localTranslate = require(path.join(resolveLocalTranslateDir(), 'backend'))
+    localTranslateToken = localTranslate.token || ''
     const server = http.createServer(localTranslate.route)
 
     server.on('error', (error) => {

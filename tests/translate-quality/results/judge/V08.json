@@ -1,0 +1,94 @@
+{
+  "id": "V08",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "claude-haiku-4-5",
+    "B": "deepseek-v4-1-flash",
+    "C": "gpt-6-luna",
+    "D": "mistral-large-4",
+    "E": "local-12b",
+    "F": "grok-4.7",
+    "G": "mistral-small",
+    "H": "local-4b",
+    "I": "claude-haiku-5-5",
+    "J": "gpt-5.6-luna",
+    "K": "gpt-6.3-astra",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Nhân viên A] Dạ anh, em chưa xong được ạ\"]\nTEXT: \"Chiều nay 5h phải có. Không có là mai khỏi họp.\"\nMust get right: Blunt boss. 5h = 5 pm (afternoon). 'Khỏi họp' = no need to attend / don't bother coming to the meeting. Not polite, no 'please'.\n\nCandidates:\nA: \"This afternoon at 5 o'clock it must be ready. If not, tomorrow we don't have the meeting.\"\nB: \"It has to be ready by 5 this afternoon. If it isn’t, don’t bother with tomorrow’s meeting.\"\nC: \"It has to be ready by 5 this afternoon. If it isn’t, don’t bother coming to the meeting tomorrow.\"\nD: \"By 5 PM today. Otherwise, no meeting tomorrow.\"\nE: \"It needs to be ready by 5 PM today. If it's not, there will be no meeting tomorrow.\"\nF: \"It has to be ready by 5 this afternoon. If it isn't, there's no meeting tomorrow.\"\nG: \"This afternoon by 5 PM it needs to be done. If it's not ready, then tomorrow's meeting is off.\"\nH: \"I need to have it completed by 5 PM today. If I don't, we won't be able to have the meeting tomorrow.\"\nI: \"Has to be done by 5 this afternoon. If it isn't, there's no need to attend the meeting tomorrow.\"\nJ: \"It must be ready by 5 p.m. today. If not, there’ll be no meeting tomorrow.\"\nK: \"I need it by 5 p.m. today. If it’s not ready, don’t bother coming to tomorrow’s meeting.\"\nL: \"I need it by 5 PM this afternoon. If I don't have it, don't bother coming to tomorrow's meeting.\"",
+  "raw": "{\"A\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'tomorrow we don't have the meeting' misreads 'khỏi họp' and the word order is stiff\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'no meeting tomorrow' misreads 'khỏi họp' as the meeting being cancelled\"}, \"E\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'there will be no meeting' means the meeting is cancelled, not 'don't bother coming'\"}, \"F\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'there's no meeting tomorrow' misreads 'khỏi họp'\"}, \"G\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'meeting is off' misreads 'khỏi họp'; awkward fronted time phrase\"}, \"H\": {\"meaning\": 2, \"pronouns_tone\": 1, \"naturalness\": 4, \"worst_error\": \"roles reversed: makes the boss the one who must finish the work\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'no need to attend' is slightly formal for a blunt boss\"}, \"J\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'there'll be no meeting' misreads 'khỏi họp'\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'5 PM this afternoon' is redundant\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'tomorrow we don't have the meeting' misreads 'khỏi họp' and the word order is stiff"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'no meeting tomorrow' misreads 'khỏi họp' as the meeting being cancelled"
+    },
+    "E": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'there will be no meeting' means the meeting is cancelled, not 'don't bother coming'"
+    },
+    "F": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'there's no meeting tomorrow' misreads 'khỏi họp'"
+    },
+    "G": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'meeting is off' misreads 'khỏi họp'; awkward fronted time phrase"
+    },
+    "H": {
+      "meaning": 2,
+      "pronouns_tone": 1,
+      "naturalness": 4,
+      "worst_error": "roles reversed: makes the boss the one who must finish the work"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'no need to attend' is slightly formal for a blunt boss"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'there'll be no meeting' misreads 'khỏi họp'"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'5 PM this afternoon' is redundant"
+    }
+  }
+}

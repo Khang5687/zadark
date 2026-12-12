@@ -1,0 +1,94 @@
+{
+  "id": "E08",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "mistral-large-4",
+    "B": "claude-sonnet-5-5",
+    "C": "gpt-6-luna",
+    "D": "local-12b",
+    "E": "local-4b",
+    "F": "grok-4.7",
+    "G": "claude-haiku-4-5",
+    "H": "gpt-6.3-astra",
+    "I": "mistral-small",
+    "J": "claude-haiku-5-5",
+    "K": "deepseek-v4-1-flash",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Tuấn] Mày xem bóng đá hôm qua chưa?\"]\nTEXT: \"Dude, that last-minute goal was insane. I'm still shaking.\"\nMust get right: Close friends: 'mày/tao' or 'ông/tui'. 'Insane' as slang ('điên thật', 'đỉnh', 'quá đã'), not 'mất trí'. Not formal.\n\nCandidates:\nA: \"Ê mày, bàn thắng ở phút chót đó kinh khủng quá. Tao vẫn còn run đây.\"\nB: \"Trời ơi, cú ghi bàn phút chót đó điên thật sự. Tao vẫn còn run đây này.\"\nC: \"Trời, bàn thắng phút chót đó điên thật. Tao vẫn còn run đây.\"\nD: \"Ôi bạn, bàn thắng ở phút cuối đó thật điên rồ. Tôi vẫn còn run.\"\nE: \"Thôi, bàn thắng cuối cùng đó thật điên rồ. Mình vẫn còn run.\"\nF: \"Ê, bàn thắng phút cuối điên thật. Tao vẫn còn run.\"\nG: \"Anh chàng, bàn thắng phút cuối cùng đó điên rồ. Tôi vẫn còn run rẩy.\"\nH: \"Mày ơi, quả ghi bàn phút cuối đấy điên thật. Tao vẫn còn run đây.\"\nI: \"Mày xem bóng đá hôm qua chưa? Cú sút phút bù giờ kinh khủng luôn. Tôi vẫn còn run đây này.\"\nJ: \"Trời ơi, bàn thắng phút cuối hôm qua điên rồ thật sự. Tao vẫn còn run đây này.\"\nK: \"Ông ơi, bàn thắng phút cuối đó điên thật. Tôi vẫn còn run đây.\"\nL: \"Mày ơi, bàn thắng phút chót đó điên thật. Tao vẫn còn run đây.\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'kinh khủng' can read as 'awful' rather than 'insane'\"}, \"B\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'cú ghi bàn' is a slightly awkward phrasing\"}, \"C\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'dude' is softened to 'Trời'\"}, \"D\": {\"meaning\": 4, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"'bạn/tôi' is formal and wrong for close friends; 'thật điên rồ' is too literal\"}, \"E\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"'Thôi' is the wrong opener, and 'cuối cùng' loses 'last-minute'\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 3, \"pronouns_tone\": 1, \"naturalness\": 1, \"worst_error\": \"'Anh chàng' is a literal rendering of 'dude', paired with formal 'tôi'\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'quả ghi bàn' is slightly odd ('pha ghi bàn' is more natural)\"}, \"I\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"Adds the context question, and uses 'tôi' where 'tao' fits\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Adds 'hôm qua'; 'điên rồ thật sự' is a bit stiff\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'Ông' is paired with 'tôi' instead of 'tui'\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'kinh khủng' can read as 'awful' rather than 'insane'"
+    },
+    "B": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'cú ghi bàn' is a slightly awkward phrasing"
+    },
+    "C": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'dude' is softened to 'Trời'"
+    },
+    "D": {
+      "meaning": 4,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "'bạn/tôi' is formal and wrong for close friends; 'thật điên rồ' is too literal"
+    },
+    "E": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "'Thôi' is the wrong opener, and 'cuối cùng' loses 'last-minute'"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 3,
+      "pronouns_tone": 1,
+      "naturalness": 1,
+      "worst_error": "'Anh chàng' is a literal rendering of 'dude', paired with formal 'tôi'"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'quả ghi bàn' is slightly odd ('pha ghi bàn' is more natural)"
+    },
+    "I": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "Adds the context question, and uses 'tôi' where 'tao' fits"
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Adds 'hôm qua'; 'điên rồ thật sự' is a bit stiff"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'Ông' is paired with 'tôi' instead of 'tui'"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

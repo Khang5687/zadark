@@ -1,0 +1,94 @@
+{
+  "id": "E15",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "claude-haiku-5-5",
+    "C": "local-12b",
+    "D": "gpt-6-luna",
+    "E": "gpt-6.3-astra",
+    "F": "mistral-large-4",
+    "G": "claude-haiku-4-5",
+    "H": "claude-sonnet-5-5",
+    "I": "deepseek-v4-1-flash",
+    "J": "mistral-small",
+    "K": "grok-4.7",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Bình] Mày cho thằng Khoa mượn xe à?\",\"[Bình] Rồi nó có trả không?\"]\nTEXT: \"Not yet. I've texted him twice already.\"\nMust get right: Friends: 'tao/mày' or 'tui/ông'. 'Him' = Khoa ('nó' or 'Khoa'). 'Chưa. ... nhắn nó hai lần rồi.'\n\nCandidates:\nA: \"Chưa. Tôi đã nhắn tin cho anh ấy hai lần rồi.\"\nB: \"Chưa. Tôi đã nhắn tin cho nó hai lần rồi.\"\nC: \"Chưa. Tôi đã nhắn tin cho cậu ấy hai lần rồi.\"\nD: \"Chưa. Tao nhắn cho nó hai lần rồi.\"\nE: \"Chưa. Tao nhắn nó hai lần rồi.\"\nF: \"Chưa. Tao nhắn tin cho nó hai lần rồi.\"\nG: \"Chưa đâu. Tôi đã nhắn tin cho nó hai lần rồi.\"\nH: \"Chưa. Tao nhắn cho nó hai lần rồi.\"\nI: \"Chưa. Tao nhắn cho nó hai lần rồi.\"\nJ: \"Chưa đâu. Tớ đã nhắn tin cho nó hai lần rồi.\"\nK: \"Chưa. Tao nhắn nó hai lần rồi.\"\nL: \"Chưa. Tao đã nhắn cho nó hai lần rồi.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"'Tôi' and 'anh ấy' are far too formal for friends talking tao/mày about Khoa\"},\n\"B\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'Tôi' clashes with the tao/mày register; 'đã nhắn tin cho' is stiff\"},\n\"C\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"'Tôi' plus 'cậu ấy' is stiff and wrong for blunt friend talk\"},\n\"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"G\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'Tôi' clashes with the tao/mày register\"},\n\"H\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"J\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'Tớ' is softer than the tao/mày register Bình uses\"},\n\"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"},\n\"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'đã' is slightly redundant next to 'rồi' in casual chat\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "'Tôi' and 'anh ấy' are far too formal for friends talking tao/mày about Khoa"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'Tôi' clashes with the tao/mày register; 'đã nhắn tin cho' is stiff"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "'Tôi' plus 'cậu ấy' is stiff and wrong for blunt friend talk"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'Tôi' clashes with the tao/mày register"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'Tớ' is softer than the tao/mày register Bình uses"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'đã' is slightly redundant next to 'rồi' in casual chat"
+    }
+  }
+}

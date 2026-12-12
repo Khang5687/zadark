@@ -1,0 +1,94 @@
+{
+  "id": "V02",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "deepseek-v4-1-flash",
+    "B": "grok-4.7",
+    "C": "gpt-6-luna",
+    "D": "gpt-6.3-astra",
+    "E": "gpt-5.6-luna",
+    "F": "mistral-small",
+    "G": "claude-haiku-4-5",
+    "H": "local-4b",
+    "I": "mistral-large-4",
+    "J": "claude-haiku-5-5",
+    "K": "local-12b",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Mẹ] Con đi làm về chưa?\"]\nTEXT: \"Nhớ ăn cơm rồi hẵng ngủ nghe con, mẹ để canh trong nồi.\"\nMust get right: Mom speaking: 'mẹ' = I (or 'Mom'), 'con' = you/sweetie. Eat before sleeping; I left soup in the pot.\n\nCandidates:\nA: \"Remember to eat before you go to sleep, dear—I left the soup in the pot.\"\nB: \"Remember to eat before you go to sleep, okay dear. Mom left soup in the pot.\"\nC: \"Remember to eat before you go to sleep, okay, sweetheart? I left soup in the pot.\"\nD: \"Remember to eat before you go to bed, sweetie. I left some soup in the pot.\"\nE: \"Remember to eat before you go to sleep, dear. I left soup in the pot.\"\nF: \"{\\\"en\\\": \\\"Have you come home from work yet, dear?\\\" \\\"Remember to eat first before sleeping. I left some soup in the pot.\\\"}\"\nG: \"Remember to eat rice first before sleeping, dear. Mom left soup in the pot for you.\"\nH: \"Make sure you eat dinner first, then you can go to sleep. I'll keep an eye on the pot.\"\nI: \"Remember to eat your rice before you go to sleep, dear — Mom left the soup in the pot.\"\nJ: \"Remember to eat dinner before sleeping, okay? I left soup in the pot for you.\"\nK: \"Remember to eat dinner before you go to bed, okay? I've left some soup in the pot for you.\"\nL: \"Remember to eat dinner before you go to sleep, okay sweetheart? I left some soup in the pot for you.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'okay dear.' needs a comma and a question mark\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 2, \"pronouns_tone\": 3, \"naturalness\": 2, \"worst_error\": \"translates the context line too and drops the 'dear' term of address\"}, \"G\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"'eat rice' is a literal rendering of 'ăn cơm' (means eat a meal)\"}, \"H\": {\"meaning\": 2, \"pronouns_tone\": 3, \"naturalness\": 4, \"worst_error\": \"'I'll keep an eye on the pot' mistranslates 'I left soup in the pot'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"'eat your rice' is a literal rendering of 'ăn cơm'\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"drops the affectionate 'con' (dear/sweetie)\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"drops the affectionate 'con' (dear/sweetie)\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'okay dear.' needs a comma and a question mark"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 2,
+      "pronouns_tone": 3,
+      "naturalness": 2,
+      "worst_error": "translates the context line too and drops the 'dear' term of address"
+    },
+    "G": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "'eat rice' is a literal rendering of 'ăn cơm' (means eat a meal)"
+    },
+    "H": {
+      "meaning": 2,
+      "pronouns_tone": 3,
+      "naturalness": 4,
+      "worst_error": "'I'll keep an eye on the pot' mistranslates 'I left soup in the pot'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "'eat your rice' is a literal rendering of 'ăn cơm'"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "drops the affectionate 'con' (dear/sweetie)"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "drops the affectionate 'con' (dear/sweetie)"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    }
+  }
+}

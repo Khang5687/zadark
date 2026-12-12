@@ -1,0 +1,94 @@
+{
+  "id": "E07",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "deepseek-v4-1-flash",
+    "C": "gpt-6.3-astra",
+    "D": "claude-haiku-5-5",
+    "E": "mistral-large-4",
+    "F": "local-12b",
+    "G": "grok-4.7",
+    "H": "claude-haiku-4-5",
+    "I": "mistral-small",
+    "J": "gpt-6-luna",
+    "K": "claude-sonnet-5-5",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Hà] Cuối tuần này em đi Đà Lạt với bạn nha\"]\nTEXT: \"Nice, have fun!\"\nMust get right: Short, warm, natural ('Hay đó, đi chơi vui nha'). If it uses a pronoun for 'you' it must be 'em' (Hà calls herself em).\n\nCandidates:\nA: \"Chúc bạn vui vẻ!\"\nB: \"Tuyệt, chúc vui vẻ nhé!\"\nC: \"Thích thế, đi chơi vui nha em!\"\nD: \"Tuyệt vời, chúc bạn vui vẻ nhé!\"\nE: \"Tuyệt quá, đi chơi vui nhé!\"\nF: \"Tuyệt vời, chúc bạn có một chuyến đi vui vẻ!\"\nG: \"Hay quá, vui vẻ nhé!\"\nH: \"Vui quá, chúc em vui vẻ!\"\nI: \"Chúc em cuối tuần vui vẻ!\"\nJ: \"Hay quá, chúc em đi chơi vui nhé!\"\nK: \"Tuyệt, đi chơi vui nhé!\"\nL: \"Hay quá, chúc em vui vẻ nhé!\"",
+  "raw": "{\"A\": {\"meaning\": 3, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"Uses 'bạn' instead of 'em' and drops 'Nice'\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Tuyệt, chúc vui vẻ' is slightly flat and translationese\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"Uses 'bạn' for Hà, who calls herself em\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 4, \"pronouns_tone\": 2, \"naturalness\": 2, \"worst_error\": \"Uses 'bạn' and the stiff, word-for-word 'có một chuyến đi vui vẻ'\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'vui vẻ nhé' alone is a bit bare\"}, \"H\": {\"meaning\": 3, \"pronouns_tone\": 5, \"naturalness\": 3, \"worst_error\": \"'Vui quá' reads as 'I'm so happy', a mistranslation of 'Nice'\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"Drops 'Nice'\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"Bare 'Tuyệt' is slightly translationese\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'chúc em vui vẻ' is a bit generic for a trip\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 3,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "Uses 'bạn' instead of 'em' and drops 'Nice'"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Tuyệt, chúc vui vẻ' is slightly flat and translationese"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "Uses 'bạn' for Hà, who calls herself em"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 4,
+      "pronouns_tone": 2,
+      "naturalness": 2,
+      "worst_error": "Uses 'bạn' and the stiff, word-for-word 'có một chuyến đi vui vẻ'"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'vui vẻ nhé' alone is a bit bare"
+    },
+    "H": {
+      "meaning": 3,
+      "pronouns_tone": 5,
+      "naturalness": 3,
+      "worst_error": "'Vui quá' reads as 'I'm so happy', a mistranslation of 'Nice'"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "Drops 'Nice'"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "Bare 'Tuyệt' is slightly translationese"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'chúc em vui vẻ' is a bit generic for a trip"
+    }
+  }
+}

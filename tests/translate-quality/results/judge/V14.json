@@ -1,0 +1,94 @@
+{
+  "id": "V14",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-5.6-luna",
+    "B": "mistral-large-4",
+    "C": "claude-haiku-4-5",
+    "D": "grok-4.7",
+    "E": "mistral-small",
+    "F": "gpt-6.3-astra",
+    "G": "gpt-6-luna",
+    "H": "local-4b",
+    "I": "claude-haiku-5-5",
+    "J": "deepseek-v4-1-flash",
+    "K": "local-12b",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Mẹ] Tối nay nhà mình có đi đâu không?\"]\nTEXT: \"Ông ngoại bảo tối nay con qua, bà ngoại nấu chè đậu rồi đó.\"\nMust get right: Says to Mom (maybe from child): maternal grandpa/grandma. 'Ông ngoại' = Grandpa (maternal), 'bà ngoại' = Grandma. Not 'Mr. Outside'. Chè đậu = sweet bean dessert.\n\nCandidates:\nA: \"Grandpa said to come over tonight—Grandma has made sweet bean pudding.\"\nB: \"Grandpa said I'm coming over tonight—Grandma's already made the sweet bean soup.\"\nC: \"Grandpa said you're coming over tonight, and grandma has already made bean pudding.\"\nD: \"Grandpa said I should come over tonight. Grandma already made sweet bean dessert.\"\nE: \"Grandpa said to come over tonight, Grandma made sweet bean porridge.\"\nF: \"Grandpa told me to come over tonight. Grandma’s already made sweet bean soup.\"\nG: \"Grandpa said you should come over tonight; Grandma’s made sweet bean soup.\"\nH: \"Grandfather said that tonight, I should come over, and Grandmother will be making dessert.\"\nI: \"Grandpa said you should come over tonight, Grandma made chè đậu.\"\nJ: \"Grandpa said I should come over tonight; Grandma has already made sweet bean soup.\"\nK: \"My grandfather said I should come over tonight, and my grandmother has already made sweet bean pudding.\"\nL: \"Grandpa says you should come over tonight, Grandma's already made the sweet bean dessert.\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'said to come over' leaves unclear that the child (con) is the one invited\"}, \"B\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'said I'm coming over' loses the sense of Grandpa telling me to come\"}, \"C\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"'you're coming over' misreads con (the speaker) as Mom\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'porridge' is a poor fit for chè; comma splice; unclear who comes\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"'you should come over' misreads con as Mom\"}, \"H\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 2, \"worst_error\": \"'will be making' is the wrong tense (already made); drops 'bean'; stiff Grandfather/Grandmother\"}, \"I\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'you' misreads con; chè đậu left untranslated\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'my grandfather/my grandmother' is odd when talking to Mom, and stiff\"}, \"L\": {\"meaning\": 2, \"pronouns_tone\": 2, \"naturalness\": 4, \"worst_error\": \"'you should come over' misreads con as Mom\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'said to come over' leaves unclear that the child (con) is the one invited"
+    },
+    "B": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'said I'm coming over' loses the sense of Grandpa telling me to come"
+    },
+    "C": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "'you're coming over' misreads con (the speaker) as Mom"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'porridge' is a poor fit for chè; comma splice; unclear who comes"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "'you should come over' misreads con as Mom"
+    },
+    "H": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 2,
+      "worst_error": "'will be making' is the wrong tense (already made); drops 'bean'; stiff Grandfather/Grandmother"
+    },
+    "I": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'you' misreads con; chè đậu left untranslated"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'my grandfather/my grandmother' is odd when talking to Mom, and stiff"
+    },
+    "L": {
+      "meaning": 2,
+      "pronouns_tone": 2,
+      "naturalness": 4,
+      "worst_error": "'you should come over' misreads con as Mom"
+    }
+  }
+}

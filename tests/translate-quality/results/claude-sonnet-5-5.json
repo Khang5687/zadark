@@ -1,0 +1,197 @@
+{
+  "model": "claude-sonnet-5-5",
+  "label": "Claude Sonnet 5.5",
+  "kind": "omp",
+  "ompModel": "anthropic/claude-sonnet-5-5",
+  "thinking": "off",
+  "machine": "Apple M1 Pro, 32 GB RAM, darwin-arm64",
+  "ranAt": "2026-12-12T11:22:12.709Z",
+  "results": [
+    {
+      "id": "E01",
+      "dir": "en-vi",
+      "ms": 2361,
+      "output": "Con về nhà rồi ăn, mẹ đừng đợi con nha."
+    },
+    {
+      "id": "E02",
+      "dir": "en-vi",
+      "ms": 1808,
+      "output": "Dạ có bà ạ, con sẽ về nhà vào ngày 27. Bà có muốn con mang gì về không ạ?"
+    },
+    {
+      "id": "E03",
+      "dir": "en-vi",
+      "ms": 1917,
+      "output": "Em nhận được rồi. Gửi cho anh số liệu quý 3 trước 5 giờ chiều nhé, và đừng quên bản trình bày cho khách hàng."
+    },
+    {
+      "id": "E04",
+      "dir": "en-vi",
+      "ms": 2889,
+      "output": "Em hiểu rồi sếp ạ. Em sẽ có mặt sớm mười phút để chuẩn bị."
+    },
+    {
+      "id": "E05",
+      "dir": "en-vi",
+      "ms": 2120,
+      "output": "Được thôi, nhưng trước mười giờ phải mang xe về và nhớ đổ đầy bình xăng nhé."
+    },
+    {
+      "id": "E06",
+      "dir": "en-vi",
+      "ms": 2221,
+      "output": "Tính tôi vào nhé.",
+      "raw": "\"Tính tôi vào nhé.\""
+    },
+    {
+      "id": "E07",
+      "dir": "en-vi",
+      "ms": 3707,
+      "output": "Tuyệt, đi chơi vui nhé!"
+    },
+    {
+      "id": "E08",
+      "dir": "en-vi",
+      "ms": 2364,
+      "output": "Trời ơi, cú ghi bàn phút chót đó điên thật sự. Tao vẫn còn run đây này."
+    },
+    {
+      "id": "E09",
+      "dir": "en-vi",
+      "ms": 1908,
+      "output": "Được thôi! ☕😍 3 giờ gặp nhé, đừng đến muộn đó!!"
+    },
+    {
+      "id": "E10",
+      "dir": "en-vi",
+      "ms": 2310,
+      "output": "Anh có thể review PR của em trước buổi standup được không? Chỉ là một bản hotfix nhỏ thôi ạ."
+    },
+    {
+      "id": "E11",
+      "dir": "en-vi",
+      "ms": 1942,
+      "output": "Dạo này cháu đang làm ở một công ty phần mềm ở Quận 7. Còn chú thì sao ạ? Gia đình mình dạo này thế nào ạ?"
+    },
+    {
+      "id": "E12",
+      "dir": "en-vi",
+      "ms": 1895,
+      "output": "Úi, xin lỗi vợ nha! Anh ghé cửa hàng trên đường về nhé 🥲"
+    },
+    {
+      "id": "E13",
+      "dir": "en-vi",
+      "ms": 2764,
+      "output": "Chào bạn! Đơn hàng của bạn sẽ được giao vào chiều mai. Xin lỗi bạn vì đã để bạn chờ lâu nhé!"
+    },
+    {
+      "id": "E14",
+      "dir": "en-vi",
+      "ms": 1853,
+      "output": "Dạ vâng cô, em sẽ nộp vào thứ Năm ạ. Em xin lỗi vì lần trước em đã nộp trễ."
+    },
+    {
+      "id": "E15",
+      "dir": "en-vi",
+      "ms": 1852,
+      "output": "Chưa. Tao nhắn cho nó hai lần rồi."
+    },
+    {
+      "id": "V01",
+      "dir": "vi-en",
+      "ms": 1609,
+      "output": "I'm free. Come over to my place, I'll cook for you."
+    },
+    {
+      "id": "V02",
+      "dir": "vi-en",
+      "ms": 3722,
+      "output": "Remember to eat dinner before you go to sleep, okay sweetheart? I left some soup in the pot for you."
+    },
+    {
+      "id": "V03",
+      "dir": "vi-en",
+      "ms": 2022,
+      "output": "I'm on my way home, I'll be there in 15 minutes. Don't wait for dinner, okay?"
+    },
+    {
+      "id": "V04",
+      "dir": "vi-en",
+      "ms": 2512,
+      "output": "Hi, may I ask — has the contract from yesterday been signed yet?",
+      "raw": "\"Hi, may I ask — has the contract from yesterday been signed yet?\""
+    },
+    {
+      "id": "V05",
+      "dir": "vi-en",
+      "ms": 3757,
+      "output": "I don't know anymore. Do whatever you want, I don't care :))",
+      "raw": "\"I don't know anymore. Do whatever you want, I don't care :))\""
+    },
+    {
+      "id": "V06",
+      "dir": "vi-en",
+      "ms": 3084,
+      "output": "Sure, I'll come over tomorrow. I'm super busy today, though =))"
+    },
+    {
+      "id": "V07",
+      "dir": "vi-en",
+      "ms": 2022,
+      "output": "Oh my gosh, the deadline is right on my tail today, I'm racing to hit my KPIs and about to pass out 😭"
+    },
+    {
+      "id": "V08",
+      "dir": "vi-en",
+      "ms": 1918,
+      "output": "I need it by 5 PM this afternoon. If I don't have it, don't bother coming to tomorrow's meeting.",
+      "raw": "\"I need it by 5 PM this afternoon. If I don't have it, don't bother coming to tomorrow's meeting.\""
+    },
+    {
+      "id": "V09",
+      "dir": "vi-en",
+      "ms": 2253,
+      "output": "Not yet, I'm just here missing you. Go to bed early, you've got work tomorrow."
+    },
+    {
+      "id": "V10",
+      "dir": "vi-en",
+      "ms": 1681,
+      "output": "Nah, I'm tired.",
+      "raw": "\"Nah, I'm tired.\""
+    },
+    {
+      "id": "V11",
+      "dir": "vi-en",
+      "ms": 2085,
+      "output": "Okay."
+    },
+    {
+      "id": "V12",
+      "dir": "vi-en",
+      "ms": 2229,
+      "output": "Hey, could I get your feedback on yesterday's deck? I'm rushing to meet the deadline."
+    },
+    {
+      "id": "V13",
+      "dir": "vi-en",
+      "ms": 1871,
+      "output": "But he still hasn't returned it."
+    },
+    {
+      "id": "V14",
+      "dir": "vi-en",
+      "ms": 2227,
+      "output": "Grandpa says you should come over tonight, Grandma's already made the sweet bean dessert.",
+      "raw": "\"Grandpa says you should come over tonight, Grandma's already made the sweet bean dessert.\""
+    },
+    {
+      "id": "V15",
+      "dir": "vi-en",
+      "ms": 1974,
+      "output": "Done? Hardly. The client keeps changing the requirements, and I can't even catch my breath."
+    }
+  ]
+}

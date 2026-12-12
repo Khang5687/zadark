@@ -1,0 +1,94 @@
+{
+  "id": "E14",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "deepseek-v4-1-flash",
+    "B": "claude-haiku-4-5",
+    "C": "mistral-large-4",
+    "D": "local-4b",
+    "E": "gpt-6-luna",
+    "F": "local-12b",
+    "G": "grok-4.7",
+    "H": "gpt-6.3-astra",
+    "I": "mistral-small",
+    "J": "claude-sonnet-5-5",
+    "K": "claude-haiku-5-5",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Cô Lan] Em nhớ nộp bài trước thứ Sáu nhé.\"]\nTEXT: \"Yes teacher, I'll hand it in on Thursday. Sorry I was late last time.\"\nMust get right: Student to teacher: 'dạ cô', 'em' for I. Thursday = thứ Năm. Not 'tôi'/'bạn'.\n\nCandidates:\nA: \"Vâng cô, em sẽ nộp vào thứ Năm. Xin lỗi lần trước em đã nộp muộn.\"\nB: \"Vâng cô, em sẽ nộp bài vào thứ Năm. Em xin lỗi vì lần trước em đã đến muộn.\"\nC: \"Dạ cô, em sẽ nộp bài vào thứ Năm ạ. Xin lỗi cô vì lần trước em đến muộn.\"\nD: \"Vâng, thầy, em sẽ nộp bài vào thứ Sáu. Em xin lỗi vì đã nộp bài muộn lần trước.\"\nE: \"Dạ vâng cô, em sẽ nộp bài vào thứ Năm. Em xin lỗi vì lần trước nộp muộn.\"\nF: \"Vâng, cô giáo ạ, em sẽ nộp bài vào thứ Năm. Em xin lỗi vì lần trước đã nộp muộn.\"\nG: \"Dạ cô, em sẽ nộp bài vào thứ Năm. Em xin lỗi lần trước em nộp muộn.\"\nH: \"Vâng ạ, thứ Năm em sẽ nộp bài. Em xin lỗi cô vì lần trước em nộp muộn ạ.\"\nI: \"Vâng thưa cô, em sẽ nộp bài vào thứ Năm ạ. Xin lỗi cô vì lần trước em đến muộn.\"\nJ: \"Dạ vâng cô, em sẽ nộp vào thứ Năm ạ. Em xin lỗi vì lần trước em đã nộp trễ.\"\nK: \"Vâng cô ạ, em sẽ nộp bài vào thứ Năm. Em xin lỗi vì lần trước đã nộp muộn ạ.\"\nL: \"Vâng cô, em sẽ nộp bài vào thứ Năm. Xin lỗi cô vì lần trước em nộp muộn.\"",
+  "raw": "{\"A\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Xin lỗi' with no subject sounds a bit curt to a teacher, and 'nộp muộn' narrows 'late'.\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Has 'Vâng cô' with no 'dạ' or 'ạ', so it's slightly less polite than ideal.\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 1, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"Uses Friday instead of Thursday and calls the teacher 'thầy' when she is Cô Lan.\"}, \"E\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'nộp muộn' reads 'late' as late submission, a slight inference.\"}, \"F\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'Vâng, cô giáo ạ' is a stiff, unnatural way to address the teacher.\"}, \"G\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'Em xin lỗi lần trước em nộp muộn' is slightly choppy, and 'nộp muộn' is an inference.\"}, \"H\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"Drops the opening 'teacher' vocative, and 'nộp muộn' is an inference.\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"'Vâng thưa cô' is a little formal for chat.\"}, \"J\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'nộp trễ' is an inference about what 'late' means.\"}, \"K\": {\"meaning\": 4, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"'nộp muộn' is an inference about what 'late' means.\"}, \"L\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Has 'Vâng cô' with no 'dạ' or 'ạ', and 'nộp muộn' is an inference.\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Xin lỗi' with no subject sounds a bit curt to a teacher, and 'nộp muộn' narrows 'late'."
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Has 'Vâng cô' with no 'dạ' or 'ạ', so it's slightly less polite than ideal."
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 1,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "Uses Friday instead of Thursday and calls the teacher 'thầy' when she is Cô Lan."
+    },
+    "E": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'nộp muộn' reads 'late' as late submission, a slight inference."
+    },
+    "F": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'Vâng, cô giáo ạ' is a stiff, unnatural way to address the teacher."
+    },
+    "G": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'Em xin lỗi lần trước em nộp muộn' is slightly choppy, and 'nộp muộn' is an inference."
+    },
+    "H": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "Drops the opening 'teacher' vocative, and 'nộp muộn' is an inference."
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "'Vâng thưa cô' is a little formal for chat."
+    },
+    "J": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'nộp trễ' is an inference about what 'late' means."
+    },
+    "K": {
+      "meaning": 4,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "'nộp muộn' is an inference about what 'late' means."
+    },
+    "L": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Has 'Vâng cô' with no 'dạ' or 'ạ', and 'nộp muộn' is an inference."
+    }
+  }
+}

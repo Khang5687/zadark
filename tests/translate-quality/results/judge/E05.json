@@ -1,0 +1,94 @@
+{
+  "id": "E05",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "local-4b",
+    "B": "claude-sonnet-5-5",
+    "C": "mistral-large-4",
+    "D": "claude-haiku-5-5",
+    "E": "mistral-small",
+    "F": "deepseek-v4-1-flash",
+    "G": "local-12b",
+    "H": "gpt-6.3-astra",
+    "I": "grok-4.7",
+    "J": "claude-haiku-4-5",
+    "K": "gpt-6-luna",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Linh] Anh ơi, cho em mượn xe tối nay được không?\"]\nTEXT: \"Fine, but bring it back before ten and fill up the tank.\"\nMust get right: Older brother to younger sister: 'anh' for I, 'em' for you. Casual, bossy-friendly.\n\nCandidates:\nA: \"Được, nhưng hãy trả lại xe trước 10 giờ và đổ đầy bình xăng.\"\nB: \"Được thôi, nhưng trước mười giờ phải mang xe về và nhớ đổ đầy bình xăng nhé.\"\nC: \"Được thôi, nhưng trả lại trước mười giờ và đổ đầy bình xăng nhé.\"\nD: \"Được thôi, nhưng nhớ trả xe trước mười giờ và đổ đầy xăng nhé.\"\nE: \"[\\\"[Linh] Anh ơi, cho em mượn xe tối nay được không?\\\"]\\n\\\"Được, nhưng nhớ trả xe trước mười giờ tối và đổ đầy bình xăng nhé.\\\"]\"\nF: \"Được, nhưng phải mang xe về trước mười giờ và đổ đầy bình đấy.\"\nG: \"Được thôi, nhưng bạn phải trả xe trước mười giờ và nhớ đổ đầy xăng nhé.\"\nH: \"Được thôi, nhưng nhớ mang xe về trước 10 giờ tối và đổ đầy bình xăng nhé.\"\nI: \"Được, nhưng em trả xe trước mười giờ và đổ đầy bình xăng nhé.\"\nJ: \"Được thôi, nhưng anh phải trả xe trước mười giờ tối và đổ đầy bình xăng.\"\nK: \"Được, nhưng nhớ trả xe trước mười giờ và đổ đầy bình nhé.\"\nL: \"Được, nhưng em phải mang xe về trước mười giờ và đổ đầy bình.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"'hãy' sounds stiff and formal for a brother talking to his sister\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"no anh/em, but dropping them is acceptable; slightly long\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'trả lại' without 'xe' is a bit bare\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 2, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"repeats the context line as extra content\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 5, \"pronouns_tone\": 2, \"naturalness\": 3, \"worst_error\": \"'bạn' is wrong for a brother addressing his younger sister\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"none\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"slightly flat without 'nhớ'\"}, \"J\": {\"meaning\": 2, \"pronouns_tone\": 1, \"naturalness\": 3, \"worst_error\": \"'anh phải trả xe' flips the roles, so the brother returns the car\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"none\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 4, \"worst_error\": \"a little blunt without a softening particle\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "'hãy' sounds stiff and formal for a brother talking to his sister"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "no anh/em, but dropping them is acceptable; slightly long"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'trả lại' without 'xe' is a bit bare"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 2,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "repeats the context line as extra content"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 5,
+      "pronouns_tone": 2,
+      "naturalness": 3,
+      "worst_error": "'bạn' is wrong for a brother addressing his younger sister"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "none"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "slightly flat without 'nhớ'"
+    },
+    "J": {
+      "meaning": 2,
+      "pronouns_tone": 1,
+      "naturalness": 3,
+      "worst_error": "'anh phải trả xe' flips the roles, so the brother returns the car"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 4,
+      "worst_error": "a little blunt without a softening particle"
+    }
+  }
+}

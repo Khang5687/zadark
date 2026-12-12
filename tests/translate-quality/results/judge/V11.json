@@ -1,0 +1,94 @@
+{
+  "id": "V11",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "claude-haiku-5-5",
+    "B": "gpt-6.3-astra",
+    "C": "mistral-large-4",
+    "D": "gpt-5.6-luna",
+    "E": "local-12b",
+    "F": "gpt-6-luna",
+    "G": "mistral-small",
+    "H": "local-4b",
+    "I": "claude-haiku-4-5",
+    "J": "grok-4.7",
+    "K": "deepseek-v4-1-flash",
+    "L": "claude-sonnet-5-5"
+  },
+  "prompt": "Direction: Vietnamese -> English\nContext: [\"[Mẹ] Trời lạnh đó, nhớ mặc áo ấm nghe con.\"]\nTEXT: \"Dạ.\"\nMust get right: A polite 'Yes, Mom' / 'Okay'. One or two words. No invented content.\n\nCandidates:\nA: \"Yes.\"\nB: \"Okay, Mom.\"\nC: \"Yes, Mom.\"\nD: \"Yes, Mom.\"\nE: \"Yes, Mom.\"\nF: \"Yes, Mom.\"\nG: \"It's cold out, remember to wear warm clothes, okay, dear.\"\nH: \"Yes.\"\nI: \"\\\"Yes.\\\" / \\\"Okay.\\\"\"\nJ: \"Yes.\"\nK: \"Yes, Mom.\"\nL: \"Okay.\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Loses the polite deference of 'Dạ' toward Mom\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"G\": {\"meaning\": 1, \"pronouns_tone\": 1, \"naturalness\": 2, \"worst_error\": \"Translates Mom's context line instead of TEXT 'Dạ.'\"}, \"H\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Loses the polite deference of 'Dạ' toward Mom\"}, \"I\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 2, \"worst_error\": \"Gives two alternative translations instead of one chat reply\"}, \"J\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Loses the polite deference of 'Dạ' toward Mom\"}, \"K\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"L\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Casual 'Okay' drops the respectful tone of 'Dạ'\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Loses the polite deference of 'Dạ' toward Mom"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "G": {
+      "meaning": 1,
+      "pronouns_tone": 1,
+      "naturalness": 2,
+      "worst_error": "Translates Mom's context line instead of TEXT 'Dạ.'"
+    },
+    "H": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Loses the polite deference of 'Dạ' toward Mom"
+    },
+    "I": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 2,
+      "worst_error": "Gives two alternative translations instead of one chat reply"
+    },
+    "J": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Loses the polite deference of 'Dạ' toward Mom"
+    },
+    "K": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "L": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Casual 'Okay' drops the respectful tone of 'Dạ'"
+    }
+  }
+}

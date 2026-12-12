@@ -1,0 +1,94 @@
+{
+  "id": "E09",
+  "judge": "anthropic/claude-opus-5-5",
+  "letters": {
+    "A": "gpt-6-luna",
+    "B": "grok-4.7",
+    "C": "claude-haiku-4-5",
+    "D": "claude-haiku-5-5",
+    "E": "gpt-6.3-astra",
+    "F": "deepseek-v4-1-flash",
+    "G": "local-12b",
+    "H": "claude-sonnet-5-5",
+    "I": "mistral-small",
+    "J": "local-4b",
+    "K": "mistral-large-4",
+    "L": "gpt-5.6-luna"
+  },
+  "prompt": "Direction: English -> Vietnamese\nContext: [\"[Mai] Hôm nay mình đi café nhé?\"]\nTEXT: \"Sure! ☕😍 See you at 3, don't be late!!\"\nMust get right: Keep both emoji and the double '!!'. Friendly peer tone. 3 o'clock = 3h / 3 giờ chiều.\n\nCandidates:\nA: \"Được chứ! ☕😍 Hẹn gặp bạn lúc 3 giờ, đừng đến muộn nhé!!\"\nB: \"Được! ☕😍 Gặp lúc 3 giờ nhé, đừng đến muộn!!\"\nC: \"Chắc chắn! ☕😍 Gặp bạn lúc 3 giờ, đừng trễ nhé!!\"\nD: \"Chắc chắn rồi! ☕😍 Hẹn gặp bạn lúc 3 giờ nhé, đừng đến muộn đó!!\"\nE: \"Được chứ! ☕😍 Hẹn gặp lúc 3 giờ nhé, đừng đến muộn đấy!!\"\nF: \"Chắc chắn rồi! ☕😍 Hẹn gặp lúc 3 giờ nhé, đừng đến muộn!!\"\nG: \"Tuyệt vời! ☕😍 Gặp nhau lúc 3 giờ nhé, đừng đến muộn!\"\nH: \"Được thôi! ☕😍 3 giờ gặp nhé, đừng đến muộn đó!!\"\nI: \"Chắc rồi! ☕😍 Gặp lúc 3 giờ nhé, đừng trễ đó!!\"\nJ: \"Tuyệt vời! ☕😍 Chúng ta gặp nhau lúc 3 giờ nhé, đừng đến muộn!\"\nK: \"Được thôi! ☕😍 Gặp nhau lúc 3 giờ, đừng đến trễ nhé!!\"\nL: \"Được thôi! ☕😍 Hẹn gặp bạn lúc 3 giờ, đừng đến muộn nhé!!\"",
+  "raw": "{\"A\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Hẹn gặp bạn' is slightly textbook for a close friend chat\"}, \"B\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Được!' is a bit curt and loses the enthusiasm of 'Sure!'\"}, \"C\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 3, \"worst_error\": \"'Chắc chắn!' is a stiff word-for-word calque of 'Sure!'\"}, \"D\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Chắc chắn rồi' slightly calqued; 'Hẹn gặp bạn' a bit formal\"}, \"E\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"F\": {\"meaning\": 5, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Chắc chắn rồi' slightly calqued for a casual reply\"}, \"G\": {\"meaning\": 3, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"Drops the double '!!' and 'Tuyệt vời' shifts 'Sure' to 'Great'\"}, \"H\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 5, \"worst_error\": \"'Được thôi' can sound lukewarm or reluctant versus an eager 'Sure!'\"}, \"I\": {\"meaning\": 5, \"pronouns_tone\": 5, \"naturalness\": 5, \"worst_error\": \"none\"}, \"J\": {\"meaning\": 3, \"pronouns_tone\": 3, \"naturalness\": 3, \"worst_error\": \"Drops '!!', and 'Chúng ta' is stiff between friends\"}, \"K\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Được thôi' sounds lukewarm rather than enthusiastic\"}, \"L\": {\"meaning\": 4, \"pronouns_tone\": 4, \"naturalness\": 4, \"worst_error\": \"'Được thôi' sounds lukewarm; 'Hẹn gặp bạn' is slightly formal\"}}\n",
+  "scores": {
+    "A": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Hẹn gặp bạn' is slightly textbook for a close friend chat"
+    },
+    "B": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Được!' is a bit curt and loses the enthusiasm of 'Sure!'"
+    },
+    "C": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 3,
+      "worst_error": "'Chắc chắn!' is a stiff word-for-word calque of 'Sure!'"
+    },
+    "D": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Chắc chắn rồi' slightly calqued; 'Hẹn gặp bạn' a bit formal"
+    },
+    "E": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "F": {
+      "meaning": 5,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Chắc chắn rồi' slightly calqued for a casual reply"
+    },
+    "G": {
+      "meaning": 3,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "Drops the double '!!' and 'Tuyệt vời' shifts 'Sure' to 'Great'"
+    },
+    "H": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 5,
+      "worst_error": "'Được thôi' can sound lukewarm or reluctant versus an eager 'Sure!'"
+    },
+    "I": {
+      "meaning": 5,
+      "pronouns_tone": 5,
+      "naturalness": 5,
+      "worst_error": "none"
+    },
+    "J": {
+      "meaning": 3,
+      "pronouns_tone": 3,
+      "naturalness": 3,
+      "worst_error": "Drops '!!', and 'Chúng ta' is stiff between friends"
+    },
+    "K": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Được thôi' sounds lukewarm rather than enthusiastic"
+    },
+    "L": {
+      "meaning": 4,
+      "pronouns_tone": 4,
+      "naturalness": 4,
+      "worst_error": "'Được thôi' sounds lukewarm; 'Hẹn gặp bạn' is slightly formal"
+    }
+  }
+}

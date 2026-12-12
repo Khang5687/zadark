@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global AbortController */
 
 const assert = require('assert')
 const childProcess = require('child_process')
@@ -10,7 +11,13 @@ const os = require('os')
 const path = require('path')
 const { StringDecoder } = require('string_decoder')
 const cloudProvider = require('./cloud-provider')
+const cloudCredentials = require('./cloud-credentials')
+const cloudAi = require('./cloud-ai')
+const speedStats = require('./speed-stats')
+const speedEstimates = require('./speed-estimates.json')
 
+// Per launch secret: only ZaDark's own windows get it, so a random web page cannot call the API.
+const API_TOKEN = crypto.randomBytes(32).toString('hex')
 const PORT = Number(process.env.ZADARK_LOCAL_TRANSLATE_PORT || 5555)
 const RUNTIME_PORT = Number(process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_PORT || crypto.randomInt(30000, 50000))
 const DATA_DIR = process.env.ZADARK_LOCAL_TRANSLATE_DIR || path.join(os.homedir(), '.zadark', 'local-translate')
@@ -33,6 +40,8 @@ const HF_DEFAULT_ENDPOINT = 'https://huggingface.co'
 const RUNTIME_DIR = process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_DIR || path.join(DATA_DIR, 'runtimes')
 const RUNTIME_STATUS_TTL_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_STATUS_TTL_MS || 30 * 1000)
 const HARDWARE_STATUS_TTL_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_HARDWARE_STATUS_TTL_MS || 5 * 60 * 1000)
+const WINDOWS_GPU_QUERY_TIMEOUT_MS = 20000
+const RUNTIME_DEVICE_CHECK_TIMEOUT_MS = 30000
 const GEMMA_NOTICE_PATH = path.join(__dirname, 'GEMMA_NOTICE.txt')
 const OCR_NOTICE_PATH = path.join(__dirname, 'OCR_NOTICE.txt')
 const ZALO_DATA_DIR = process.env.ZADARK_ZALO_DATA_DIR || (
@@ -98,7 +107,7 @@ function corsHeaders (req) {
   return {
     'Content-Type': 'application/json',
     ...(origin && isAllowedOrigin(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
-    'Access-Control-Allow-Headers': 'content-type',
+    'Access-Control-Allow-Headers': 'content-type, x-zadark-token',
     'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS'
   }
 }
@@ -608,7 +617,41 @@ function ensureWindowsVcRuntime (command) {
   }
 }
 
-function checkRuntimeStatus (variant) {
+// Probes run inside Zalo's main process, so they use async child processes and never block it.
+// At most one probe runs at a time; callers asking for the same probe share one promise.
+let probeQueue = Promise.resolve()
+const probeFlights = new Map()
+
+function singleFlightProbe (key, task) {
+  const existing = probeFlights.get(key)
+  if (existing) return existing
+  const run = probeQueue.then(task)
+  probeQueue = run.catch(() => {})
+  const flight = run.finally(() => probeFlights.delete(key))
+  probeFlights.set(key, flight)
+  return flight
+}
+
+function execFileAsync (command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    childProcess.execFile(command, args, { windowsHide: true, encoding: 'utf8', maxBuffer: 1024 * 1024, ...options }, (error, stdout) => {
+      if (error) return reject(error)
+      resolve(String(stdout || ''))
+    })
+  })
+}
+
+async function commandExistsAsync (command) {
+  if (command.includes(path.sep)) return fs.existsSync(command)
+  try {
+    await execFileAsync(os.platform() === 'win32' ? 'where' : 'which', [command], { timeout: 5000 })
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
+async function checkRuntimeStatus (variant) {
   if (!variant.serverCommand && (!variant.runtimeCandidates || !variant.runtimeCandidates.length)) {
     return { available: false, message: 'Runtime command is not configured' }
   }
@@ -616,36 +659,36 @@ function checkRuntimeStatus (variant) {
   const candidates = (variant.runtimeCandidates && variant.runtimeCandidates.length)
     ? variant.runtimeCandidates
     : [variant.serverCommand]
-  const commands = candidates.map(replaceRuntimeTokens).filter(commandExists)
+  const commands = []
+  for (const candidate of candidates.map(replaceRuntimeTokens)) {
+    if (await commandExistsAsync(candidate)) commands.push(candidate)
+  }
   if (!commands.length) {
     return { available: false, message: `Runtime command not found: ${variant.serverCommand || variant.runtimeCandidates[0]}` }
   }
 
   if (variant.runtime === 'mlx') {
     try {
-      childProcess.execFileSync(commands[0], ['-c', 'import mlx_lm.server'], { stdio: 'ignore' })
+      await execFileAsync(commands[0], ['-c', 'import mlx_lm.server'], { timeout: RUNTIME_DEVICE_CHECK_TIMEOUT_MS })
     } catch (error) {
       return { available: false, message: 'MLX runtime is not installed' }
     }
   }
 
   if (String(variant.runtime || '').startsWith('llama.cpp')) {
-    const command = commands.find((candidate) => {
+    let command = ''
+    for (const candidate of commands) {
       try {
         ensureWindowsVcRuntime(candidate)
         const extension = path.extname(candidate)
         const probe = path.join(path.dirname(candidate), `llama-cli${extension}`)
-        childProcess.execFileSync(commandExists(probe) ? probe : candidate, commandExists(probe) ? ['--list-devices'] : ['--version'], {
-          // A freshly downloaded runtime can take >10s on its first run while macOS scans it
-          timeout: 30000,
-          windowsHide: true,
-          stdio: 'ignore'
-        })
-        return true
-      } catch (error) {
-        return false
-      }
-    })
+        const hasProbe = await commandExistsAsync(probe)
+        // A freshly downloaded runtime can take >10s on its first run while macOS scans it
+        await execFileAsync(hasProbe ? probe : candidate, hasProbe ? ['--list-devices'] : ['--version'], { timeout: RUNTIME_DEVICE_CHECK_TIMEOUT_MS })
+        command = candidate
+        break
+      } catch (error) {}
+    }
     if (!command) return { available: false, message: 'No local AI runtime passed the device check' }
     return { available: true, command, fallback: command !== commands[0], message: '' }
   }
@@ -653,24 +696,29 @@ function checkRuntimeStatus (variant) {
   return { available: true, command: commands[0], message: '' }
 }
 
-function runtimeStatus (variant) {
+// Runs the device check once per TTL, off the main thread. Call before anything that reads
+// runtimeStatus() for this variant.
+function probeRuntime (variant) {
   const key = runtimeStatusCacheKey(variant)
   const cached = runtimeStatusCache.get(key)
-  if (cached && Date.now() - cached.checkedAt < RUNTIME_STATUS_TTL_MS) return cached.value
-
-  const value = checkRuntimeStatus(variant)
-  runtimeStatusCache.set(key, { checkedAt: Date.now(), value })
-  return value
+  if (cached && Date.now() - cached.checkedAt < RUNTIME_STATUS_TTL_MS) return Promise.resolve(cached.value)
+  return singleFlightProbe(`runtime:${key}`, async () => {
+    const value = await checkRuntimeStatus(variant)
+    runtimeStatusCache.set(key, { checkedAt: Date.now(), value })
+    return value
+  })
 }
 
-function safeCommandOutput (command, args) {
+// What the last probe found. Never starts a process: a variant nobody probed yet reads as
+// "not checked", so request handlers must await probeRuntime() first.
+function runtimeStatus (variant) {
+  const cached = runtimeStatusCache.get(runtimeStatusCacheKey(variant))
+  return cached ? cached.value : { available: false, pending: true, message: 'Runtime check has not run yet' }
+}
+
+async function safeCommandOutput (command, args, timeout = 5000) {
   try {
-    return childProcess.execFileSync(command, args, {
-      encoding: 'utf8',
-      windowsHide: true,
-      timeout: 5000,
-      stdio: ['ignore', 'pipe', 'pipe']
-    }).trim()
+    return (await execFileAsync(command, args, { timeout })).trim()
   } catch (error) {
     return ''
   }
@@ -696,11 +744,7 @@ function systemArch () {
   return os.arch()
 }
 
-function detectHardware () {
-  if (hardwareStatusCache && Date.now() - hardwareStatusCache.checkedAt < HARDWARE_STATUS_TTL_MS) {
-    return hardwareStatusCache.value
-  }
-
+async function queryHardware () {
   const platform = os.platform()
   const arch = systemArch()
   let gpuNames = []
@@ -708,22 +752,23 @@ function detectHardware () {
   let gpuMemoryGb = 0
 
   if (platform === 'win32') {
-    const adapters = safeCommandOutput('powershell.exe', [
+    // Right after boot this WMI query can take well over 5 s; a timeout here sends a GPU PC to the slow CPU engine.
+    const adapters = (await safeCommandOutput('powershell.exe', [
       '-NoProfile',
       '-Command',
       'Get-CimInstance Win32_VideoController | ForEach-Object { "$($_.Name)|$($_.AdapterRAM)" }'
-    ]).split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    ], WINDOWS_GPU_QUERY_TIMEOUT_MS)).split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
     gpuNames = adapters.map((line) => line.split('|')[0]).filter(Boolean)
     gpuMemoryGb = adapters.reduce((maximum, line) => {
       const bytes = Number(line.split('|')[1]) || 0
       return Math.max(maximum, bytes / 1024 / 1024 / 1024)
     }, 0)
   } else if (platform === 'linux') {
-    gpuNames = safeCommandOutput('sh', ['-c', "lspci 2>/dev/null | grep -Ei 'vga|3d|display'"])
+    gpuNames = (await safeCommandOutput('sh', ['-c', "lspci 2>/dev/null | grep -Ei 'vga|3d|display'"]))
       .split(/\r?\n/).map((name) => name.trim()).filter(Boolean)
   }
 
-  const nvidiaOutput = safeCommandOutput('nvidia-smi', [
+  const nvidiaOutput = await safeCommandOutput('nvidia-smi', [
     '--query-gpu=name,driver_version,memory.total',
     '--format=csv,noheader'
   ])
@@ -736,21 +781,39 @@ function detectHardware () {
 
   const vulkanAvailable = platform === 'win32'
     ? gpuNames.length > 0
-    : !!safeCommandOutput('vulkaninfo', ['--summary'])
-  const accelerator = chooseAccelerator({ platform, arch, gpuNames, nvidiaDriverVersion, vulkanAvailable })
+    : !!(await safeCommandOutput('vulkaninfo', ['--summary']))
+  return hardwareFacts({ platform, arch, gpuNames, gpuMemoryGb, nvidiaDriverVersion, vulkanAvailable })
+}
 
-  const hardware = {
+function hardwareFacts ({ platform, arch, gpuNames = [], gpuMemoryGb = 0, nvidiaDriverVersion = '', vulkanAvailable = false }) {
+  return {
     platform,
     arch,
-    accelerator,
+    accelerator: chooseAccelerator({ platform, arch, gpuNames, nvidiaDriverVersion, vulkanAvailable }),
     totalMemGb: Math.round(os.totalmem() / 1024 / 1024 / 1024),
     gpuNames,
     gpuMemoryGb: Number(gpuMemoryGb.toFixed(1)),
     nvidiaDriverVersion,
     vulkanAvailable
   }
-  hardwareStatusCache = { checkedAt: Date.now(), value: hardware }
-  return hardware
+}
+
+function probeHardware () {
+  if (hardwareStatusCache && Date.now() - hardwareStatusCache.checkedAt < HARDWARE_STATUS_TTL_MS) {
+    return Promise.resolve(hardwareStatusCache.value)
+  }
+  return singleFlightProbe('hardware', async () => {
+    const value = await queryHardware()
+    hardwareStatusCache = { checkedAt: Date.now(), value }
+    return value
+  })
+}
+
+// What the last probe found, without starting a process. Before the first probe it is a
+// provisional answer with no GPU information (not cached); request handlers await probeHardware() first.
+function detectHardware () {
+  if (hardwareStatusCache) return hardwareStatusCache.value
+  return { ...hardwareFacts({ platform: os.platform(), arch: systemArch() }), provisional: true }
 }
 
 function scoreVariant (variant, hardware) {
@@ -804,7 +867,7 @@ function compatibleVariants (manifest, hardware = detectHardware(), acceleratorM
   for (const variant of ranked) {
     if (seen.has(variant.model)) continue
     const choices = ranked.filter((candidate) => candidate.model === variant.model)
-    models.push(choices.find((candidate) => runtimeStatus(candidate).available || isRuntimeDownloadable(candidate)) || choices[0])
+    models.push(choices.find((candidate) => isRuntimeDownloadable(candidate) || runtimeStatus(candidate).available) || choices[0])
     seen.add(variant.model)
   }
   return models
@@ -833,6 +896,22 @@ function selectVariant (manifest, requestedId, acceleratorMode = '', hardware = 
 
   const compatible = compatibleVariants(manifest, hardware, acceleratorMode || 'auto')
   return compatible.find((variant) => variant.model === manifest.defaultModel) || compatible[0] || manifest.variants[0]
+}
+
+// selectVariant() for request handlers: runs the hardware and runtime probes it depends on
+// (async, cached, one at a time) before choosing.
+async function resolveVariant (manifest, requestedId, acceleratorMode = '') {
+  const hardware = await probeHardware()
+  const mode = acceleratorMode || 'auto'
+  const candidates = manifest.variants
+    .filter((variant) => isCompatibleVariant(variant, hardware))
+    .filter((variant) => mode === 'auto' || variant.accelerator === mode)
+  for (const candidate of candidates) {
+    if (!isRuntimeDownloadable(candidate)) await probeRuntime(candidate)
+  }
+  const variant = selectVariant(manifest, requestedId, acceleratorMode, hardware)
+  await probeRuntime(variant)
+  return variant
 }
 
 function storageRoot (storagePath) {
@@ -1163,7 +1242,7 @@ async function runInstallVariant (variant, storagePath, onProgress) {
 }
 
 async function installRuntimeVariant (variant, onProgress) {
-  const runtime = runtimeStatus(variant)
+  const runtime = await probeRuntime(variant)
   if (runtime.available && !runtime.fallback) return { path: runtime.command, alreadyInstalled: true }
 
   if (Array.isArray(variant.runtimeArchives) && variant.runtimeArchives.length) {
@@ -1287,7 +1366,7 @@ async function startRuntime (variant, storagePath) {
   await stopRuntime()
   if (state.child) return startRuntime(variant, storagePath)
 
-  const runtime = runtimeStatus(variant)
+  const runtime = await probeRuntime(variant)
   if (!runtime.available) throw new Error(runtime.message)
 
   const args = (variant.serverArgs || []).map((arg) => replaceArgTokens(arg, variant, storagePath))
@@ -1444,15 +1523,22 @@ function parseFootnotes (raw, sourceText) {
   }, [])
 }
 
-function buildFootnotePrompt (body) {
+function footnoteSource (body) {
+  return JSON.stringify(String(body.text || '').slice(0, MAX_CONTEXT_CHARS)).replace(/</g, '\\u003c')
+}
+
+function footnoteInstructions (body) {
   const target = body.target || 'vi'
   const targetLanguage = languageName(target)
-  const source = JSON.stringify(String(body.text || '').slice(0, MAX_CONTEXT_CHARS)).replace(/</g, '\\u003c')
-  return `<start_of_turn>user
-Task: create optional cultural footnotes for a reader of ${targetLanguage} (${target}). A footnote is allowed ONLY for a culture-specific named event, idiom, acronym, wordplay, institution, or specialized term whose meaning is not clear from translation. Do NOT translate or explain ordinary sentences, names, dates, or common words. For cultural events, state the country and what the event commemorates, not only its date. Each TERM must be copied exactly from SOURCE_JSON. Output NONE when no footnote is necessary. Otherwise output at most 2 lines exactly as TERM || ${targetLanguage} explanation in 8-25 words.
+  return `Task: create optional cultural footnotes for a reader of ${targetLanguage} (${target}). A footnote is allowed ONLY for a culture-specific named event, idiom, acronym, wordplay, institution, or specialized term whose meaning is not clear from translation. Do NOT translate or explain ordinary sentences, names, dates, or common words. For cultural events, state the country and what the event commemorates, not only its date. Each TERM must be copied exactly from SOURCE_JSON. Output NONE when no footnote is necessary. Otherwise output at most 2 lines exactly as TERM || ${targetLanguage} explanation in 8-25 words.
 Example: SOURCE_JSON: "I will send the invoice tomorrow." OUTPUT: NONE
-Example: SOURCE_JSON: "It is a Fourth of July weekend." OUTPUT: Fourth of July || A United States holiday celebrating independence on July 4.
-SOURCE_JSON: ${source}
+Example: SOURCE_JSON: "It is a Fourth of July weekend." OUTPUT: Fourth of July || A United States holiday celebrating independence on July 4.`
+}
+
+function buildFootnotePrompt (body) {
+  return `<start_of_turn>user
+${footnoteInstructions(body)}
+SOURCE_JSON: ${footnoteSource(body)}
 OUTPUT:<end_of_turn>
 <start_of_turn>model
 `
@@ -1466,12 +1552,29 @@ function setCachedFootnotes (key, value) {
   }
 }
 
+async function cloudFootnotes (body, text) {
+  let choice = null
+  try {
+    choice = activeCloudChoice().choice
+    const key = JSON.stringify({ variant: cloudCacheVariant(choice).id, target: body.target || 'vi', text })
+    const cached = footnoteCache.get(key)
+    if (cached) return { success: true, notes: cached, cached: true, supported: true, engine: 'cloud' }
+    const result = await runCloudChat(buildCloudFootnoteRequest({ ...body, text }), { record: false })
+    const notes = parseFootnotes(result.text, text)
+    setCachedFootnotes(key, notes)
+    return { success: true, notes, supported: true, engine: 'cloud' }
+  } catch (error) {
+    throw await cloudFailure(error, body, choice)
+  }
+}
+
 async function generateFootnotes (body) {
   const text = String(body.text || '').trim().slice(0, MAX_CONTEXT_CHARS)
   if (!text) throw new Error('Missing text')
+  if (body.engine === 'cloud') return cloudFootnotes(body, text)
 
   const manifest = loadManifest()
-  const variant = selectVariant(manifest, body.variantId)
+  const variant = await resolveVariant(manifest, body.variantId)
   const key = JSON.stringify({ variant: variant.id, target: body.target || 'vi', text })
   const cached = footnoteCache.get(key)
   if (cached) return { success: true, notes: cached, cached: true }
@@ -1533,7 +1636,8 @@ function buildTranslationRequest (variant, body) {
   return request
 }
 
-function buildCloudTranslationRequest (config, body) {
+// Prompt for cloud AI: the same wording and context as ever, as a system text and a user text.
+function buildCloudTranslationRequest (body) {
   const source = body.source || 'auto'
   const target = body.target || 'vi'
   const context = normalizeContext(body.context)
@@ -1550,7 +1654,6 @@ function buildCloudTranslationRequest (config, body) {
     `TEXT_JSON: ${JSON.stringify(String(body.text || ''))}`
   ].join('\n')
   return {
-    model: config.model,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content }
@@ -1560,8 +1663,77 @@ function buildCloudTranslationRequest (config, body) {
   }
 }
 
-function cloudCacheVariant (config) {
-  return { id: `cloud:${config.provider}:${config.model}` }
+function buildCloudFootnoteRequest (body) {
+  return {
+    messages: [
+      { role: 'system', content: footnoteInstructions(body) },
+      { role: 'user', content: `SOURCE_JSON: ${footnoteSource(body)}\nOUTPUT:` }
+    ],
+    temperature: 0,
+    max_tokens: 220
+  }
+}
+
+function cloudCacheVariant (choice) {
+  return { id: `cloud:${choice.method}:${choice.provider}:${choice.model || 'default'}` }
+}
+
+// Speed is tracked per way of reaching a model: a ChatGPT plan and an OpenAI key answer differently.
+function cloudSpeedKey (choice, model) {
+  return `${choice.method === 'chatgpt' ? 'chatgpt' : choice.provider}:${model}`
+}
+
+// The AI the user picked in settings. Never falls back to another one.
+function activeCloudChoice () {
+  const config = cloudProvider.readConfig()
+  if (!config.active) throw new cloudAi.CloudError('not_configured')
+  return { choice: config.active, openrouterZdr: config.openrouterZdr }
+}
+
+// True when a local translation model is already on this computer, so the UI can offer
+// "Dịch bằng AI trên máy" after a cloud failure.
+function localModelInstalled (body) {
+  try {
+    const manifest = loadManifest()
+    const root = storageRoot(body && body.storagePath)
+    // Cached or provisional hardware is enough: only platform and CPU type matter here, and
+    // this must answer at once, never wait for a device probe.
+    const hardware = detectHardware()
+    return manifest.variants
+      .filter((variant) => isCompatibleVariant(variant, hardware))
+      .some((variant) => {
+        migrateLegacyModel(variant, root)
+        return variant.downloadKind === 'hf-snapshot'
+          ? snapshotInstalled(variant, root)
+          : !!variant.modelUrl && fs.existsSync(modelPathFor(variant, root))
+      })
+  } catch (error) {
+    return false
+  }
+}
+
+// Wrap any failure of a cloud call into a CloudError that says if the local model is installed.
+async function cloudFailure (error, body, choice) {
+  const failure = cloudAi.toCloudError(error, { method: choice && choice.method })
+  failure.localModelInstalled = localModelInstalled(body)
+  return failure
+}
+
+// One cloud chat call with speed recording. `request` is { messages, temperature, max_tokens }.
+async function runCloudChat (request, options = {}) {
+  const { choice, openrouterZdr } = activeCloudChoice()
+  const startedAt = Date.now()
+  const result = await cloudAi.chat(choice, {
+    system: request.messages[0].content,
+    user: request.messages[1].content,
+    maxTokens: request.max_tokens,
+    temperature: request.temperature,
+    onDelta: options.onDelta,
+    signal: options.signal,
+    openrouterZdr
+  })
+  if (options.record !== false) speedStats.recordSpeed(cloudSpeedKey(choice, result.model), Date.now() - startedAt)
+  return { ...result, choice }
 }
 
 function translationCacheKey (variant, body) {
@@ -1791,7 +1963,7 @@ function runtimeRetryAllowed (error, startedAt) {
   return ['ECONNREFUSED', 'ECONNRESET'].includes(error.code) && waited < RUNTIME_CONNECT_TIMEOUT_MS
 }
 
-async function streamRuntimeWithRetry (url, body, token, onDelta, extraHeaders = {}) {
+async function streamRuntimeWithRetry (url, body, token, onDelta, extraHeaders = {}, info = {}) {
   let lastError
   const startedAt = Date.now()
   while (!token.cancelled) {
@@ -1800,6 +1972,7 @@ async function streamRuntimeWithRetry (url, body, token, onDelta, extraHeaders =
     } catch (error) {
       lastError = error
       if (!runtimeRetryAllowed(error, startedAt)) break
+      info.retried = true
       await sleep(1000)
     }
   }
@@ -1836,52 +2009,52 @@ function writeStreamEvent (res, event) {
 }
 
 async function streamCloudTranslate (req, res, body) {
-  const config = cloudProvider.configuredProvider()
-  const cacheKey = translationCacheKey(cloudCacheVariant(config), body)
+  const { choice } = activeCloudChoice()
+  const cacheKey = translationCacheKey(cloudCacheVariant(choice), body)
   const cached = getCachedTranslation(cacheKey)
   res.writeHead(200, streamHeaders(req))
 
   if (cached) {
-    writeStreamEvent(res, { type: 'meta', languageName: cached.languageName, model: cached.model, cached: true, engine: 'cloud' })
+    writeStreamEvent(res, { type: 'meta', languageName: cached.languageName, model: cached.model, provider: cached.provider, cached: true, engine: 'cloud' })
     writeStreamEvent(res, { type: 'done', ...cached, cached: true, engine: 'cloud' })
     return res.end()
   }
   if (streamQueueDepth >= STREAM_QUEUE_LIMIT) {
-    writeStreamEvent(res, { type: 'error', message: 'Too many translation requests', retryable: true })
+    writeStreamEvent(res, { type: 'error', message: 'Too many translation requests', code: 'busy', retryable: true })
     return res.end()
   }
 
-  const token = { cancelled: res.destroyed, request: null, downstream: res }
+  const controller = new AbortController()
+  let cancelled = res.destroyed
   res.on('close', () => {
     if (res.writableEnded) return
-    token.cancelled = true
-    if (token.request) token.request.destroy(new Error('Translation cancelled'))
+    cancelled = true
+    controller.abort()
   })
 
   await enqueueStream(async () => {
     let translation = ''
     try {
+      if (cancelled) return
       writeStreamEvent(res, { type: 'state', state: 'starting' })
-      writeStreamEvent(res, { type: 'meta', languageName: body.source || 'Auto', model: config.model, provider: config.provider, cached: false, engine: 'cloud' })
-      await streamRuntimeOnce(
-        cloudProvider.completionUrl(config),
-        buildCloudTranslationRequest(config, body),
-        token,
-        (delta) => {
+      writeStreamEvent(res, { type: 'meta', languageName: body.source || 'Auto', model: choice.model, provider: choice.provider, cached: false, engine: 'cloud' })
+      const result = await runCloudChat(buildCloudTranslationRequest(body), {
+        signal: controller.signal,
+        onDelta: (delta) => {
           translation += delta
           if (translation.length > 16000) throw new Error('Translation output is too large')
-          return writeStreamEvent(res, { type: 'delta', text: delta })
-        },
-        cloudProvider.requestHeaders(config),
-        'Cloud provider'
-      )
-      translation = translation.trim()
-      if (!translation) throw new Error('Cloud provider did not include translated text')
-      const result = { success: true, languageName: body.source || 'Auto', translation, model: config.model, provider: config.provider }
-      setCachedTranslation(cacheKey, result)
-      writeStreamEvent(res, { type: 'done', ...result, engine: 'cloud' })
+          writeStreamEvent(res, { type: 'delta', text: delta })
+        }
+      })
+      const done = { success: true, languageName: body.source || 'Auto', translation: result.text, model: result.model, provider: choice.provider }
+      setCachedTranslation(cacheKey, done)
+      writeStreamEvent(res, { type: 'done', ...done, engine: 'cloud' })
     } catch (error) {
-      if (!token.cancelled) writeStreamEvent(res, { type: 'error', message: error.message, retryable: true, partial: translation })
+      if (!cancelled) {
+        const failure = await cloudFailure(error, body, choice)
+        const { success, ...event } = failure.payload()
+        writeStreamEvent(res, { type: 'error', ...event, partial: translation })
+      }
     } finally {
       if (!res.writableEnded) res.end()
     }
@@ -1894,7 +2067,7 @@ async function streamTranslate (req, res, body) {
   if (body.engine === 'cloud') return streamCloudTranslate(req, res, body)
 
   const manifest = loadManifest()
-  const variant = selectVariant(manifest, body.variantId)
+  const variant = await resolveVariant(manifest, body.variantId)
   const cacheKey = translationCacheKey(variant, body)
   const cached = getCachedTranslation(cacheKey)
   const isMock = process.env.ZADARK_LOCAL_TRANSLATE_MOCK === '1'
@@ -1903,7 +2076,7 @@ async function streamTranslate (req, res, body) {
   if (!isMock) {
     assertModelInstalled(variant, root)
     if (!cached) {
-      const runtime = runtimeStatus(variant)
+      const runtime = await probeRuntime(variant)
       if (!state.child && !runtime.available) throw new Error(runtime.message)
       if (streamQueueDepth >= STREAM_QUEUE_LIMIT) {
         const error = new Error('Too many translation requests')
@@ -1951,6 +2124,8 @@ async function streamTranslate (req, res, body) {
       const upstream = process.env.ZADARK_LOCAL_TRANSLATE_UPSTREAM || runtimeBaseUrl(variant, root)
       writeStreamEvent(res, { type: 'meta', languageName: body.source || 'Auto', model: variant.id, cached: false })
 
+      const requestStartedAt = Date.now()
+      const retryInfo = {}
       await streamRuntimeWithRetry(
         `${upstream}/chat/completions`,
         buildTranslationRequest(variant, body),
@@ -1959,10 +2134,13 @@ async function streamTranslate (req, res, body) {
           translation += delta
           if (translation.length > 16000) throw new Error('Translation output is too large')
           return writeStreamEvent(res, { type: 'delta', text: delta })
-        }
+        },
+        {},
+        retryInfo
       )
 
       if (token.cancelled) return
+      if (!retryInfo.retried) speedStats.recordSpeed(`local:${variant.model}`, Date.now() - requestStartedAt)
       translation = translation.trim()
       if (!translation) throw new Error('Runtime response did not include translated text')
 
@@ -1987,13 +2165,15 @@ function sleep (ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function postJsonWithRetry (url, body) {
+// `info.retried` tells the caller that a retry happened, so its timing is not a clean sample.
+async function postJsonWithRetry (url, body, info = {}) {
   const startedAt = Date.now()
   for (;;) {
     try {
       return await postJson(url, body)
     } catch (error) {
       if (!runtimeRetryAllowed(error, startedAt)) throw error
+      info.retried = true
       await sleep(1000)
     }
   }
@@ -2004,32 +2184,30 @@ async function translate (body) {
   if (!body.target) throw new Error('Missing target')
 
   if (body.engine === 'cloud') {
-    const config = cloudProvider.configuredProvider()
-    const cacheKey = translationCacheKey(cloudCacheVariant(config), body)
-    const cached = getCachedTranslation(cacheKey)
-    if (cached) return { ...cached, cached: true, engine: 'cloud' }
-    const response = await postJson(
-      cloudProvider.completionUrl(config),
-      buildCloudTranslationRequest(config, body),
-      cloudProvider.requestHeaders(config),
-      'Cloud provider'
-    )
-    const translation = response && response.choices && response.choices[0] && response.choices[0].message && response.choices[0].message.content
-    if (!translation) throw new Error('Cloud provider did not include translated text')
-    const result = {
-      success: true,
-      languageName: body.source || 'Auto',
-      translation: String(translation).trim(),
-      model: config.model,
-      provider: config.provider,
-      engine: 'cloud'
+    let choice = null
+    try {
+      choice = activeCloudChoice().choice
+      const cacheKey = translationCacheKey(cloudCacheVariant(choice), body)
+      const cached = getCachedTranslation(cacheKey)
+      if (cached) return { ...cached, cached: true, engine: 'cloud' }
+      const response = await runCloudChat(buildCloudTranslationRequest(body))
+      const result = {
+        success: true,
+        languageName: body.source || 'Auto',
+        translation: response.text,
+        model: response.model,
+        provider: choice.provider,
+        engine: 'cloud'
+      }
+      setCachedTranslation(cacheKey, result)
+      return result
+    } catch (error) {
+      throw await cloudFailure(error, body, choice)
     }
-    setCachedTranslation(cacheKey, result)
-    return result
   }
 
   const manifest = loadManifest()
-  const variant = selectVariant(manifest, body.variantId)
+  const variant = await resolveVariant(manifest, body.variantId)
   const cacheKey = translationCacheKey(variant, body)
 
   if (process.env.ZADARK_LOCAL_TRANSLATE_MOCK === '1') {
@@ -2055,7 +2233,10 @@ async function translate (body) {
   await startRuntime(variant, root)
 
   const upstream = process.env.ZADARK_LOCAL_TRANSLATE_UPSTREAM || runtimeBaseUrl(variant, root)
-  const runtimeResponse = await postJsonWithRetry(`${upstream}/chat/completions`, buildTranslationRequest(variant, body))
+  const requestStartedAt = Date.now()
+  const retryInfo = {}
+  const runtimeResponse = await postJsonWithRetry(`${upstream}/chat/completions`, buildTranslationRequest(variant, body), retryInfo)
+  if (!retryInfo.retried) speedStats.recordSpeed(`local:${variant.model}`, Date.now() - requestStartedAt)
 
   const translation = runtimeResponse &&
     runtimeResponse.choices &&
@@ -2077,11 +2258,238 @@ async function translate (body) {
   return result
 }
 
+function cloudMethodList () {
+  return Object.entries(cloudProvider.METHODS).map(([id, method]) => ({ id, name: method.name, provider: method.provider }))
+}
+
+function describeActiveChoice (active) {
+  if (!active) return null
+  const provider = cloudProvider.API_KEY_PROVIDERS[active.provider]
+  const server = cloudProvider.LOCAL_SERVERS[active.provider]
+  return {
+    ...active,
+    methodName: cloudProvider.METHODS[active.method].name,
+    providerName: active.method === 'chatgpt' ? 'ChatGPT' : (provider ? provider.name : (server ? server.name : active.provider)),
+    privacyKey: cloudProvider.privacyKey(active.method, active.provider),
+    quality: cloudProvider.qualityFor(active.provider, active.model),
+    speed: speedStats.speedFor(cloudSpeedKey(active, active.model))
+  }
+}
+
+function cloudCredentialPresent (choice) {
+  if (choice.method === 'apikey') return cloudCredentials.hasApiKey(choice.provider)
+  if (choice.method === 'localserver') return true
+  return !!cloudCredentials.oauthInfo(choice.provider)
+}
+
+function requireString (body, name, max = 200) {
+  const value = body[name]
+  if (typeof value !== 'string' || !value.trim() || value.length > max) throw cloudProvider.validationError(`Missing ${name}`)
+  return value.trim()
+}
+
+function cloudStatus () {
+  const config = cloudProvider.readConfig()
+  const apiKeys = {}
+  cloudCredentials.listApiKeyProviders().forEach((id) => { apiKeys[id] = true })
+  return {
+    success: true,
+    active: describeActiveChoice(config.active),
+    ready: !!config.active && cloudCredentialPresent(config.active),
+    signIn: {
+      chatgpt: cloudCredentials.oauthInfo('openai') || { signedIn: false, expires: null },
+      'openrouter-signin': cloudCredentials.oauthInfo('openrouter') || { signedIn: false, expires: null }
+    },
+    apiKeys,
+    settings: { openrouterZdr: config.openrouterZdr }
+  }
+}
+
+function cloudProviderCatalog () {
+  return {
+    success: true,
+    methods: cloudMethodList(),
+    apiKeyProviders: Object.entries(cloudProvider.API_KEY_PROVIDERS).map(([id, provider]) => ({
+      id,
+      name: provider.name,
+      company: provider.company,
+      keyUrl: provider.keyUrl,
+      keyHint: provider.keyHint,
+      defaultModel: cloudProvider.defaultModel('apikey', id),
+      privacyKey: id,
+      models: provider.models.map((model) => ({ ...model, default: !!model.default, free: !!model.free, quality: cloudProvider.qualityFor(id, model.id) }))
+    })),
+    localServers: Object.entries(cloudProvider.LOCAL_SERVERS).map(([id, server]) => ({
+      id,
+      name: server.name,
+      baseUrl: cloudProvider.localServerUrl(id),
+      installUrl: server.installUrl,
+      privacyKey: id
+    })),
+    localModels: Object.keys(speedEstimates.labels).map((id) => ({
+      id,
+      label: speedEstimates.labels[id],
+      quality: cloudProvider.qualityFor('local', id),
+      speed: speedStats.speedFor(`local:${id}`)
+    })),
+    privacy: cloudProvider.loadPrivacy()
+  }
+}
+
+async function cloudSpeed () {
+  const hardware = await probeHardware()
+  const estimate = speedStats.localEstimates(hardware)
+  return {
+    success: true,
+    computer: { class: estimate.class, name: estimate.className },
+    local: Object.fromEntries(Object.entries(estimate.models).map(([model, entry]) => [model, {
+      estimate: entry,
+      measured: speedStats.speedFor(`local:${model}`)
+    }])),
+    measured: speedStats.allSpeeds()
+  }
+}
+
+async function saveApiKey (body) {
+  const provider = requireString(body, 'provider', 40)
+  if (!Object.prototype.hasOwnProperty.call(cloudProvider.API_KEY_PROVIDERS, provider)) throw cloudProvider.validationError('Unknown provider')
+  const key = requireString(body, 'key', 512)
+  if (key.length < 8 || !/^[\x21-\x7e]+$/.test(key)) throw cloudProvider.validationError('Invalid API key')
+  const check = await cloudAi.checkApiKey(provider, key)
+  if (check.rejected) {
+    const rejected = new cloudAi.CloudError('invalid_key', check.detail)
+    rejected.statusCode = 400
+    throw rejected
+  }
+  cloudCredentials.setApiKey(provider, key)
+  const { detail, rejected, ...publicCheck } = check
+  let active = null
+  if (body.select !== false) active = describeActiveChoice(cloudProvider.saveSelection({ method: 'apikey', provider }))
+  return { success: true, provider, saved: true, check: publicCheck, active }
+}
+
+async function selectCloudChoice (body) {
+  const method = requireString(body, 'method', 40)
+  const provider = cloudProvider.providerFor(method, typeof body.provider === 'string' ? body.provider : '')
+  let model = body.model === undefined || body.model === null ? undefined : cloudProvider.validateModelId(body.model)
+  if (!cloudCredentialPresent({ method, provider })) {
+    throw new cloudAi.CloudError(method === 'apikey' ? 'invalid_key' : 'signin_expired')
+  }
+  if (method === 'localserver' && model !== undefined && cloudAi.isHostedLocalModel(model)) {
+    throw cloudProvider.validationError('This model runs on the provider\'s servers, not on this computer')
+  }
+  if (method === 'localserver' && model === undefined) {
+    const remembered = cloudProvider.modelFor(cloudProvider.readConfig(), method, provider)
+    const probe = await cloudAi.probeLocalServer(provider)
+    if (!probe.running) throw new cloudAi.CloudError('local_server_down')
+    model = remembered && probe.models.includes(remembered) ? remembered : probe.models[0]
+    if (!model) throw cloudProvider.validationError('The local AI server has no model installed')
+  }
+  return describeActiveChoice(cloudProvider.saveSelection({ method, provider, model }))
+}
+
+// Everything under /v1/cloud-translate plus /v1/translate/speed. Returns true when it answered.
+async function routeCloud (req, res, url) {
+  const { pathname } = url
+  const method = req.method
+  const prefix = '/v1/cloud-translate'
+
+  if (method === 'GET' && pathname === '/v1/translate/speed') {
+    json(req, res, 200, await cloudSpeed())
+    return true
+  }
+  if (!pathname.startsWith(`${prefix}/`)) return false
+  const name = pathname.slice(prefix.length)
+
+  if (method === 'GET' && name === '/providers') {
+    json(req, res, 200, cloudProviderCatalog())
+  } else if (method === 'GET' && name === '/status') {
+    json(req, res, 200, { ...cloudStatus(), localModelInstalled: localModelInstalled({ storagePath: url.searchParams.get('storagePath') || '' }) })
+  } else if (method === 'GET' && name === '/models') {
+    const choiceMethod = requireString(Object.fromEntries(url.searchParams), 'method', 40)
+    const provider = cloudProvider.providerFor(choiceMethod, url.searchParams.get('provider') || '')
+    const all = url.searchParams.get('all') === '1'
+    const models = await cloudAi.listModels(choiceMethod, provider, { all })
+    json(req, res, 200, { success: true, method: choiceMethod, provider, all, models })
+  } else if (method === 'GET' && name === '/local-servers') {
+    json(req, res, 200, { success: true, servers: await cloudAi.probeLocalServers() })
+  } else if (method === 'POST' && name === '/api-key') {
+    json(req, res, 200, await saveApiKey(await readJsonBody(req)))
+  } else if (method === 'DELETE' && name === '/api-key') {
+    const provider = url.searchParams.get('provider') || ''
+    if (!Object.prototype.hasOwnProperty.call(cloudProvider.API_KEY_PROVIDERS, provider)) throw cloudProvider.validationError('Unknown provider')
+    cloudCredentials.deleteApiKey(provider)
+    cloudProvider.dropSelectionIf((active) => active.method === 'apikey' && active.provider === provider)
+    json(req, res, 200, { success: true, provider, deleted: true })
+  } else if (method === 'POST' && name === '/signin/start') {
+    const body = await readJsonBody(req)
+    const login = await cloudAi.startSignin(requireString(body, 'method', 40), {
+      onSignedIn: async (signedInMethod) => { cloudProvider.saveSelection({ method: signedInMethod }) }
+    })
+    json(req, res, 200, { success: true, ...login })
+  } else if (method === 'GET' && name === '/signin/status') {
+    json(req, res, 200, { success: true, ...cloudAi.signinStatus(url.searchParams.get('loginId') || ''), active: describeActiveChoice(cloudProvider.readConfig().active) })
+  } else if (method === 'POST' && name === '/signin/paste') {
+    const body = await readJsonBody(req)
+    json(req, res, 200, { success: true, ...cloudAi.signinPaste(requireString(body, 'loginId', 80), body.text) })
+  } else if (method === 'POST' && name === '/signin/cancel') {
+    const body = await readJsonBody(req)
+    json(req, res, 200, { success: true, ...cloudAi.signinCancel(requireString(body, 'loginId', 80)) })
+  } else if (method === 'POST' && name === '/signout') {
+    const body = await readJsonBody(req)
+    const signOutMethod = requireString(body, 'method', 40)
+    const result = await cloudAi.signOut(signOutMethod)
+    cloudProvider.dropSelectionIf((active) => active.method === signOutMethod)
+    json(req, res, 200, { success: true, method: signOutMethod, ...result })
+  } else if (method === 'POST' && name === '/select') {
+    json(req, res, 200, { success: true, active: await selectCloudChoice(await readJsonBody(req)) })
+  } else if (method === 'DELETE' && name === '/select') {
+    cloudProvider.clearSelection()
+    json(req, res, 200, { success: true, active: null })
+  } else if (method === 'POST' && name === '/settings') {
+    json(req, res, 200, { success: true, ...cloudProvider.saveSettings(await readJsonBody(req)) })
+  } else if (method === 'POST' && name === '/test') {
+    const body = await readJsonBody(req)
+    let choice = null
+    try {
+      choice = activeCloudChoice().choice
+      const startedAt = Date.now()
+      const result = await runCloudChat({ messages: [{ role: 'system', content: 'Reply with the single word OK.' }, { role: 'user', content: 'ping' }], temperature: 0, max_tokens: 16 }, { record: false })
+      json(req, res, 200, { success: true, latencyMs: Date.now() - startedAt, model: result.model, provider: choice.provider })
+    } catch (error) {
+      throw await cloudFailure(error, body, choice)
+    }
+  } else {
+    return false
+  }
+  return true
+}
+
+function hostIsAllowed (req) {
+  const host = String(req.headers.host || '').toLowerCase()
+  const port = req.socket && req.socket.localPort
+  return host === `127.0.0.1:${port}` || host === `localhost:${port}`
+}
+
+function tokenIsValid (req) {
+  const given = req.headers['x-zadark-token']
+  if (typeof given !== 'string') return false
+  const a = Buffer.from(given)
+  const b = Buffer.from(API_TOKEN)
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 async function route (req, res) {
+  // Stops DNS rebinding: a page on another name that resolves to 127.0.0.1 sends its own Host.
+  if (!hostIsAllowed(req)) {
+    return json(req, res, 403, { success: false, code: 'bad_host', message: 'Host is not allowed' })
+  }
+
   if (!isAllowedOrigin(req.headers.origin)) {
     return json(req, res, 403, { success: false, message: 'Origin is not allowed' })
   }
 
+  // A preflight never carries custom headers, so it is answered before the token check.
   if (req.method === 'OPTIONS') return json(req, res, 204, {})
 
   try {
@@ -2092,44 +2500,29 @@ async function route (req, res) {
       return json(req, res, 200, { ok: true })
     }
 
+    // Any web page can reach 127.0.0.1, so every other route needs the per-launch token
+    // that only ZaDark's own windows receive (zadark-main.js).
+    if (!tokenIsValid(req)) {
+      return json(req, res, 401, { success: false, code: 'unauthorized', message: 'Thiếu hoặc sai mã truy cập của ZaDark.' })
+    }
+
     if (req.method === 'GET' && url.pathname === '/v1/local-translate/status') {
       const storagePath = url.searchParams.get('storagePath') || DEFAULT_STORAGE_DIR
       const acceleratorMode = url.searchParams.get('accelerator') || ''
-      const hardware = detectHardware()
-      const variant = selectVariant(manifest, url.searchParams.get('variantId'), acceleratorMode, hardware)
+      const hardware = await probeHardware()
+      const variant = await resolveVariant(manifest, url.searchParams.get('variantId'), acceleratorMode)
+      const listed = compatibleVariants(manifest, hardware, acceleratorMode || 'auto')
+      for (const item of listed) await probeRuntime(item)
       return json(req, res, 200, {
         hardware,
         acceleratorMode: acceleratorMode || 'auto',
         accelerators: availableAccelerators(manifest, hardware),
         selected: variantStatus(variant, storagePath),
-        variants: compatibleVariants(manifest, hardware, acceleratorMode || 'auto').map((variant) => variantStatus(variant, storagePath))
+        variants: listed.map((item) => variantStatus(item, storagePath))
       })
     }
 
-    if (req.method === 'GET' && url.pathname === '/v1/cloud-translate/config') {
-      return json(req, res, 200, cloudProvider.publicConfig())
-    }
-
-    if (req.method === 'POST' && url.pathname === '/v1/cloud-translate/config') {
-      const body = await readJsonBody(req)
-      return json(req, res, 200, { success: true, ...cloudProvider.saveConfig(body) })
-    }
-
-    if (req.method === 'DELETE' && url.pathname === '/v1/cloud-translate/config') {
-      return json(req, res, 200, { success: true, ...cloudProvider.deleteConfig() })
-    }
-
-    if (req.method === 'POST' && url.pathname === '/v1/cloud-translate/test') {
-      const config = cloudProvider.configuredProvider()
-      const startedAt = Date.now()
-      await postJson(cloudProvider.completionUrl(config), {
-        model: config.model,
-        messages: [{ role: 'user', content: 'Reply with exactly OK.' }],
-        temperature: 0,
-        max_tokens: 4
-      }, cloudProvider.requestHeaders(config), 'Cloud provider')
-      return json(req, res, 200, { success: true, latencyMs: Date.now() - startedAt })
-    }
+    if (await routeCloud(req, res, url)) return
 
     if (req.method === 'POST' && url.pathname === '/v1/local-media/resolve') {
       const body = await readJsonBody(req)
@@ -2163,7 +2556,7 @@ async function route (req, res) {
 
     if (req.method === 'POST' && url.pathname === '/v1/local-translate/install') {
       const body = await readJsonBody(req)
-      const variant = selectVariant(manifest, body.variantId)
+      const variant = await resolveVariant(manifest, body.variantId)
       if (usesGemmaTerms(variant) && body.acceptedGemmaTerms !== true) {
         return json(req, res, 400, { success: false, message: 'Gemma terms must be accepted before download' })
       }
@@ -2174,7 +2567,7 @@ async function route (req, res) {
 
     if (req.method === 'POST' && url.pathname === '/v1/local-translate/start') {
       const body = await readJsonBody(req)
-      const variant = selectVariant(manifest, body.variantId)
+      const variant = await resolveVariant(manifest, body.variantId)
       const root = storageRoot(body.storagePath)
       assertModelInstalled(variant, root)
       await startRuntime(variant, root)
@@ -2189,7 +2582,7 @@ async function route (req, res) {
 
     if (req.method === 'POST' && url.pathname === '/v1/local-translate/delete-model') {
       const body = await readJsonBody(req)
-      const variant = selectVariant(manifest, body.variantId)
+      const variant = await resolveVariant(manifest, body.variantId)
       if (installProgressFor(variant, body.storagePath)) {
         return json(req, res, 409, { success: false, message: 'Model is still downloading' })
       }
@@ -2198,7 +2591,7 @@ async function route (req, res) {
 
     if (req.method === 'POST' && url.pathname === '/v1/local-translate/delete-accelerator') {
       const body = await readJsonBody(req)
-      const variant = selectVariant(manifest, body.variantId)
+      const variant = await resolveVariant(manifest, body.variantId)
       return json(req, res, 200, { success: true, variant: variant.id, ...deleteVariantAccelerator(variant) })
     }
 
@@ -2220,11 +2613,12 @@ async function route (req, res) {
 
     return json(req, res, 404, { success: false, message: 'Not found' })
   } catch (error) {
+    if (error instanceof cloudAi.CloudError) return json(req, res, error.statusCode, error.payload())
     return json(req, res, error.statusCode || 500, { success: false, message: error.message })
   }
 }
 
-function selfCheck () {
+async function selfCheck () {
   const manifest = loadManifest()
   const llamaVariant = selectVariant(manifest, 'desktop-llamacpp-translategemma-4b-q4')
   assert(llamaVariant.id === 'desktop-llamacpp-translategemma-4b-q4')
@@ -2246,7 +2640,7 @@ function selfCheck () {
   const mlxVariant = manifest.variants.find((item) => item.id === 'macos-arm64-mlx-translategemma-4b-q4')
   assert(mlxVariant && variantStatus(mlxVariant, os.tmpdir()).downloadable)
   assert(variantStatus(selectVariant(manifest, 'desktop-llamacpp-translategemma-4b-q4'), os.tmpdir()).downloadable)
-  assert(!runtimeStatus({ serverCommand: '__zadark_missing_runtime__' }).available)
+  assert(!(await probeRuntime({ serverCommand: '__zadark_missing_runtime__' })).available)
   assert(resolveRuntimeCommand({ runtimeCandidates: [process.execPath] }) === process.execPath)
   assert.throws(() => validateArchiveEntries(['../escape']), /Refusing unsafe runtime archive path/)
   assert(translationCacheKey({ id: 'v' }, { text: 'hello', target: 'vi', context: ['a'] }).includes('"context":["a"]'))
@@ -2259,10 +2653,14 @@ function selfCheck () {
 
 if (require.main === module) {
   if (process.argv.includes('--self-check')) {
-    selfCheck()
+    selfCheck().catch((error) => {
+      console.error(error)
+      process.exit(1)
+    })
   } else {
     http.createServer(route).listen(PORT, '127.0.0.1', () => {
       console.log(`ZaDark local translation backend listening on http://127.0.0.1:${PORT}`)
+      console.log(`Standalone dev run: send header "x-zadark-token: ${API_TOKEN}" with every request except /health`)
     })
     process.on('exit', stopRuntime)
     process.on('SIGINT', () => {
@@ -2279,12 +2677,17 @@ if (require.main === module) {
 module.exports = {
   availableAccelerators,
   assessVariant,
+  buildCloudFootnoteRequest,
   buildCloudTranslationRequest,
+  cloudFailure,
   buildTranslationRequest,
   buildFootnotePrompt,
   compatibleVariants,
   chooseAccelerator,
   detectHardware,
+  probeHardware,
+  probeRuntime,
+  resolveVariant,
   deleteVariantAccelerator,
   getDiskInfo,
   installVariant,
@@ -2304,6 +2707,7 @@ module.exports = {
   selectVariant,
   startRuntime,
   stopRuntime,
+  token: API_TOKEN,
   validateArchiveEntries,
   variantStatus
 }

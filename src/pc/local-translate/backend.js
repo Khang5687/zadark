@@ -615,7 +615,8 @@ function checkRuntimeStatus (variant) {
         const extension = path.extname(candidate)
         const probe = path.join(path.dirname(candidate), `llama-cli${extension}`)
         childProcess.execFileSync(commandExists(probe) ? probe : candidate, commandExists(probe) ? ['--list-devices'] : ['--version'], {
-          timeout: 10000,
+          // A freshly downloaded runtime can take >10s on its first run while macOS scans it
+          timeout: 30000,
           windowsHide: true,
           stdio: 'ignore'
         })

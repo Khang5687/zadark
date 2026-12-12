@@ -432,10 +432,11 @@ const copyZaDarkAssets = (zaloDir) => {
  *
  * @param {string} archivePath - The path to the original `app.asar` file.
  * @param {string} srcDir - The directory the archive was extracted to (and will be packed from).
+ * @param {string[][]} [extraPatterns] - Extra path segment lists (relative to `srcDir`) to keep unpacked.
  *
- * @returns {string|undefined} The glob pattern, or `undefined` if the archive has no unpacked files.
+ * @returns {string|undefined} The glob pattern, or `undefined` if nothing needs to be unpacked.
  */
-const getUnpackPattern = (archivePath, srcDir) => {
+const getUnpackPattern = (archivePath, srcDir, extraPatterns = []) => {
   const { header } = asar.getRawHeader(archivePath)
 
   // Collapse directories whose files are all unpacked into a single "dir/**" pattern.
@@ -456,7 +457,7 @@ const getUnpackPattern = (archivePath, srcDir) => {
     return { isAllUnpacked, patterns: [[...segments, '**'], ...dotPatterns], dotPatterns }
   }
 
-  const { patterns } = collect(header, [])
+  const patterns = [...collect(header, []).patterns, ...extraPatterns]
   if (!patterns.length) {
     return undefined
   }
@@ -471,6 +472,28 @@ const getUnpackPattern = (archivePath, srcDir) => {
   })
 
   return globs.length === 1 ? globs[0] : `{${globs.join(',')}}`
+}
+
+// The local translation backend starts external programs (llama-server, OCR workers) that read its
+// files by path. They cannot read inside a packed app.asar, so this folder stays in app.asar.unpacked.
+const LOCAL_TRANSLATE_ASAR_SEGMENTS = ['pc-dist', 'zadark', 'local-translate']
+
+/**
+ * Removes ZaDark files that a previous install left in `app.asar.unpacked`.
+ *
+ * @param {string} zaloDir - The Zalo "resources" directory.
+ */
+const removeUnpackedZaDarkFiles = (zaloDir) => {
+  const unpackedZaDarkDir = path.join(zaloDir, 'app.asar.unpacked', 'pc-dist', 'zadark')
+  if (!fs.existsSync(unpackedZaDarkDir)) return
+
+  printDebug('- deleteDir:', unpackedZaDarkDir)
+  fs.rmSync(unpackedZaDarkDir, { recursive: true })
+
+  const unpackedPcDistDir = path.dirname(unpackedZaDarkDir)
+  if (!fs.readdirSync(unpackedPcDistDir).length) {
+    fs.rmdirSync(unpackedPcDistDir)
+  }
 }
 
 // Electron stores the state of its "fuses" as a wire of bytes that follows a fixed
@@ -709,7 +732,7 @@ const installZaDark = async (zaloDir) => {
   asar.uncacheAll()
   asar.extractAll(appAsarPath, appDirTmpPath)
 
-  const unpackPattern = getUnpackPattern(appAsarPath, appDirTmpPath)
+  const unpackPattern = getUnpackPattern(appAsarPath, appDirTmpPath, [[...LOCAL_TRANSLATE_ASAR_SEGMENTS, '**']])
 
   copyZaDarkAssets(ZADARK_TMP_PATH)
   writeIndexFile(ZADARK_TMP_PATH)
@@ -731,6 +754,7 @@ const installZaDark = async (zaloDir) => {
     printDebug('- deleteFile:', appAsarPath)
     fs.rmSync(appAsarPath)
   }
+  removeUnpackedZaDarkFiles(zaloDir)
   printDebug('- createAsar:', appDirTmpPath, '>', appAsarPath)
   printDebug('- unpackPattern:', unpackPattern)
   await asar.createPackageWithOptions(appDirTmpPath, appAsarPath, { unpack: unpackPattern })
@@ -766,6 +790,7 @@ const uninstallZaDark = (zaloDir) => {
 
   printDebug('- renameFile:', appAsarBakPath, '>', appAsarPath)
   fs.renameSync(appAsarBakPath, appAsarPath)
+  removeUnpackedZaDarkFiles(zaloDir)
 
   // Restore Zalo's protection if we disabled it during install (the original `app.asar` is back,
   // so integrity validation will pass again).

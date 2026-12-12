@@ -6,7 +6,9 @@
 /* eslint-disable node/no-callback-literal  */
 
 const { app, BrowserWindow, session } = require('electron')
+const fs = require('fs')
 const http = require('http')
+const path = require('path')
 
 const LOCAL_TRANSLATE_PORT = 5555
 let localTranslateApiUrl = `http://127.0.0.1:${LOCAL_TRANSLATE_PORT}/v1`
@@ -16,12 +18,20 @@ function injectLocalTranslateApiUrl (window) {
   window.webContents.executeJavaScript(`window.ZADARK_LOCAL_TRANSLATE_API_URL=${JSON.stringify(localTranslateApiUrl)};`).catch(() => {})
 }
 
+// Load the backend from app.asar.unpacked when present: the external programs it starts
+// (llama-server, OCR workers) read its files by path and cannot see inside a packed app.asar.
+function resolveLocalTranslateDir () {
+  const packedDir = path.join(__dirname, '../local-translate')
+  const unpackedDir = packedDir.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`)
+  return unpackedDir !== packedDir && fs.existsSync(unpackedDir) ? unpackedDir : packedDir
+}
+
 function startLocalTranslateBackend () {
   let isListening = false
   let localTranslate
 
   try {
-    localTranslate = require('../local-translate/backend')
+    localTranslate = require(path.join(resolveLocalTranslateDir(), 'backend'))
     const server = http.createServer(localTranslate.route)
 
     server.on('error', (error) => {

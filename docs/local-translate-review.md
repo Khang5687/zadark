@@ -52,15 +52,17 @@ Six short chats, each translated with and without context.
 4. Switching model (4B to 12B or back) kept using the old model: the old engine was killed but still held the port while the new one started, so the new one failed and the old one answered. Fix: wait for the old engine to exit before starting the new one.
 5. Windows: no runtime offered. Zalo for Windows is a 32-bit app, so the backend saw `ia32` and skipped every Windows x64 runtime. Fix: pick by OS architecture (`PROCESSOR_ARCHITEW6432`).
 6. Windows: first translate after start failed with "Runtime returned HTTP 503: Loading model" (load took over 30 s in the VM). Fix: wait up to 3 min while the engine says 503.
+7. Windows: fresh Windows has no Microsoft Visual C++ runtime, so `llama-server.exe` exited with 0xC0000135 (DLL not found) and the device check said "No local AI runtime passed the device check". Fix: ZaDark ships `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll` (x64, 14.44) in `local-translate/vcrt/x64/` and copies them next to each downloaded runtime before the device check. Checked in the VM with the system runtime uninstalled: 0xC0000135 before, translate works after.
 
 ## Windows test (Win 11 VM on the Omen, 4 cores, 6 GB, Zalo 26.11.12, 4B Vulkan)
 
 - Install 538 s (2.4 GB model + runtime). Cold first translate 19 s (includes load), next one 11 s.
 - EN→VI good. VI→EN with context: 4B wrote the context line instead ("I lent my motorbike to Mr. Minh yesterday...").
+- 26.5.1 build, no system VC++ runtime, CPU engine (GPU query timed out, see Still open): cold first translate 60 s.
 
 ## Still open
 
-- Fresh Windows has no Microsoft Visual C++ runtime, so `llama-server.exe` exits with 0xC0000135 (DLL not found) and the device check says "No local AI runtime passed the device check". Installing `vc_redist.x64.exe` fixed it in the VM.
+- The backend runs inside Zalo's main process and probes with `execFileSync` (GPU query 5 s timeout, device check 30 s), which blocks Zalo while it runs. In the VM the GPU query timed out right after boot, so it picked the slow CPU engine. Fix planned in the translate revamp: async probes, 20 s GPU query.
 - MLX path (`runtime: "mlx"`, used on Apple Silicon only when `mlx_lm` is installed) ignores context and footnotes.
 - Footnotes are very conservative: "Thanksgiving potluck" got none.
 - Image text (OCR) not tested end to end here; it needs a real cached Zalo image.

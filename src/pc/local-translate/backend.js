@@ -592,6 +592,22 @@ function runtimeStatusCacheKey (variant) {
   })
 }
 
+// llama.cpp's Windows builds need the Microsoft Visual C++ runtime, which a fresh Windows lacks
+// (llama-server.exe exits with 0xC0000135). Windows loads DLLs from the exe's own folder first,
+// so ship the three DLLs and copy them next to every runtime we downloaded.
+const VC_RUNTIME_SOURCE_DIR = path.join(__dirname, 'vcrt', 'x64')
+const VC_RUNTIME_DLLS = ['vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll']
+
+function ensureWindowsVcRuntime (command) {
+  if (os.platform() !== 'win32') return
+  const directory = path.dirname(path.resolve(command))
+  if (!directory.startsWith(path.resolve(RUNTIME_DIR) + path.sep)) return
+  for (const name of VC_RUNTIME_DLLS) {
+    const target = path.join(directory, name)
+    if (!fs.existsSync(target)) fs.copyFileSync(path.join(VC_RUNTIME_SOURCE_DIR, name), target)
+  }
+}
+
 function checkRuntimeStatus (variant) {
   if (!variant.serverCommand && (!variant.runtimeCandidates || !variant.runtimeCandidates.length)) {
     return { available: false, message: 'Runtime command is not configured' }
@@ -616,6 +632,7 @@ function checkRuntimeStatus (variant) {
   if (String(variant.runtime || '').startsWith('llama.cpp')) {
     const command = commands.find((candidate) => {
       try {
+        ensureWindowsVcRuntime(candidate)
         const extension = path.extname(candidate)
         const probe = path.join(path.dirname(candidate), `llama-cli${extension}`)
         childProcess.execFileSync(commandExists(probe) ? probe : candidate, commandExists(probe) ? ['--list-devices'] : ['--version'], {

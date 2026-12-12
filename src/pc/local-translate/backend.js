@@ -27,6 +27,8 @@ const MANIFEST_PATH = process.env.ZADARK_LOCAL_TRANSLATE_MANIFEST || path.join(_
 const DEFAULT_STORAGE_DIR = process.env.ZADARK_LOCAL_TRANSLATE_STORAGE_DIR || DATA_DIR
 const IDLE_TIMEOUT_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_IDLE_MS || 15 * 60 * 1000)
 const RUNTIME_STOP_TIMEOUT_MS = 5000
+const RUNTIME_READY_TIMEOUT_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_READY_MS || 3 * 60 * 1000)
+const RUNTIME_CONNECT_TIMEOUT_MS = 30 * 1000
 const HF_DEFAULT_ENDPOINT = 'https://huggingface.co'
 const RUNTIME_DIR = process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_DIR || path.join(DATA_DIR, 'runtimes')
 const RUNTIME_STATUS_TTL_MS = Number(process.env.ZADARK_LOCAL_TRANSLATE_RUNTIME_STATUS_TTL_MS || 30 * 1000)
@@ -666,13 +668,24 @@ function chooseAccelerator ({ platform, arch, gpuNames = [], nvidiaDriverVersion
   return 'cpu'
 }
 
+// Zalo for Windows ships a 32-bit Electron, so os.arch() says 'ia32' on 64-bit Windows.
+// llama-server runs as its own process, so pick runtimes by the OS architecture instead.
+function systemArch () {
+  if (os.platform() === 'win32') {
+    const native = String(process.env.PROCESSOR_ARCHITEW6432 || process.env.PROCESSOR_ARCHITECTURE || '').toUpperCase()
+    if (native === 'AMD64') return 'x64'
+    if (native === 'ARM64') return 'arm64'
+  }
+  return os.arch()
+}
+
 function detectHardware () {
   if (hardwareStatusCache && Date.now() - hardwareStatusCache.checkedAt < HARDWARE_STATUS_TTL_MS) {
     return hardwareStatusCache.value
   }
 
   const platform = os.platform()
-  const arch = os.arch()
+  const arch = systemArch()
   let gpuNames = []
   let nvidiaDriverVersion = ''
   let gpuMemoryGb = 0
@@ -1753,14 +1766,23 @@ function streamRuntimeOnce (url, body, token, onDelta, extraHeaders = {}, source
   })
 }
 
+// llama-server answers 503 while it loads the model, which can take minutes on slow disks.
+// A refused connection may mean it crashed, so that case gives up sooner.
+function runtimeRetryAllowed (error, startedAt) {
+  const waited = Date.now() - startedAt
+  if (error.statusCode === 503) return waited < RUNTIME_READY_TIMEOUT_MS
+  return ['ECONNREFUSED', 'ECONNRESET'].includes(error.code) && waited < RUNTIME_CONNECT_TIMEOUT_MS
+}
+
 async function streamRuntimeWithRetry (url, body, token, onDelta, extraHeaders = {}) {
   let lastError
-  for (let i = 0; i < 30 && !token.cancelled; i++) {
+  const startedAt = Date.now()
+  while (!token.cancelled) {
     try {
       return await streamRuntimeOnce(url, body, token, onDelta, extraHeaders)
     } catch (error) {
       lastError = error
-      if (!['ECONNREFUSED', 'ECONNRESET'].includes(error.code) && error.statusCode !== 503) break
+      if (!runtimeRetryAllowed(error, startedAt)) break
       await sleep(1000)
     }
   }
@@ -1949,17 +1971,15 @@ function sleep (ms) {
 }
 
 async function postJsonWithRetry (url, body) {
-  let lastError
-  for (let i = 0; i < 30; i++) {
+  const startedAt = Date.now()
+  for (;;) {
     try {
       return await postJson(url, body)
     } catch (error) {
-      lastError = error
-      if (!['ECONNREFUSED', 'ECONNRESET'].includes(error.code) && error.statusCode !== 503) break
+      if (!runtimeRetryAllowed(error, startedAt)) throw error
       await sleep(1000)
     }
   }
-  throw lastError
 }
 
 async function translate (body) {

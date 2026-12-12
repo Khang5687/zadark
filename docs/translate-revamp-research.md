@@ -31,3 +31,24 @@ Owner ask: local models, any remote API, and sign-in with existing subscriptions
 - Gemini 3.5 Flash-Lite: free tier; $0.30 in / $2.50 out per 1M tokens. Free-tier prompts may train Google models. https://ai.google.dev/gemini-api/docs/pricing
 - DeepSeek `deepseek-flash`: $0.15 / $0.60 off-peak. https://api-docs.deepseek.com/quick_start/pricing
 - Vietnamese quality of these: not tested.
+
+## Cloud privacy: who trains on your chats (checked 2026-12-12)
+
+| Provider | Trains by default? | Turn it off | Kept for |
+|---|---|---|---|
+| OpenAI API | No | nothing to do | abuse logs up to 30 days |
+| ChatGPT plan (Sign in with ChatGPT) | Free/Go/Plus/Pro: likely yes (OpenAI docs don't say for app use) | ChatGPT Settings → Data controls → "Improve the model for everyone" off | not documented |
+| Claude API | No | nothing to do (don't send feedback) | up to 30 days |
+| Gemini API free tier | Yes, humans may read it | no switch; turn on billing | not stated |
+| Gemini API paid | No | nothing to do | abuse logs 55 days |
+| DeepSeek API | Yes | no switch; email privacy@deepseek.com | "as long as necessary" |
+| OpenRouter | OpenRouter no; some providers behind it may | openrouter.ai/settings/privacy: block training providers, turn on ZDR only | not stored unless logging on |
+| Groq | not stated | console.groq.com/settings/data-controls (ZDR) | up to 30 days |
+| xAI API | No (unless you join a credits-for-data offer) | don't join | 30 days |
+| Mistral | Free mode yes | admin.mistral.ai → Privacy → "Anonymous improvement data" off | not stated |
+
+Sources: https://developers.openai.com/api/docs/guides/your-data , https://help.openai.com/en/articles/7730893-data-controls-faq , https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training , https://ai.google.dev/gemini-api/terms , https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html , https://openrouter.ai/docs/guides/privacy/provider-logging , https://console.groq.com/docs/your-data , https://docs.x.ai/console/faq/security , https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training
+
+## Upstream's free translate
+
+The web extension's translate is upstream ZaDark's own server (`api.zadark.com`, run by ZaDark's author), which calls Google Cloud Translation v2. Not Zalo's. One message at a time, no chat context. Owner rejected it as a PC choice (Q17, 2026-12-12).

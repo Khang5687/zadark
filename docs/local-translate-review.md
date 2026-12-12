@@ -50,9 +50,17 @@ Six short chats, each translated with and without context.
 2. Old prompt made the 4B model translate the context instead of the message. Fix: official prompt format with context before it.
 3. First translate after download failed with "No local AI runtime passed the device check". The first run of a new binary took over 10 s on macOS (scan), past the 10 s probe timeout. Fix: 30 s.
 4. Switching model (4B to 12B or back) kept using the old model: the old engine was killed but still held the port while the new one started, so the new one failed and the old one answered. Fix: wait for the old engine to exit before starting the new one.
+5. Windows: no runtime offered. Zalo for Windows is a 32-bit app, so the backend saw `ia32` and skipped every Windows x64 runtime. Fix: pick by OS architecture (`PROCESSOR_ARCHITEW6432`).
+6. Windows: first translate after start failed with "Runtime returned HTTP 503: Loading model" (load took over 30 s in the VM). Fix: wait up to 3 min while the engine says 503.
+
+## Windows test (Win 11 VM on the Omen, 4 cores, 6 GB, Zalo 26.11.12, 4B Vulkan)
+
+- Install 538 s (2.4 GB model + runtime). Cold first translate 19 s (includes load), next one 11 s.
+- EN→VI good. VI→EN with context: 4B wrote the context line instead ("I lent my motorbike to Mr. Minh yesterday...").
 
 ## Still open
 
+- Fresh Windows has no Microsoft Visual C++ runtime, so `llama-server.exe` exits with 0xC0000135 (DLL not found) and the device check says "No local AI runtime passed the device check". Installing `vc_redist.x64.exe` fixed it in the VM.
 - MLX path (`runtime: "mlx"`, used on Apple Silicon only when `mlx_lm` is installed) ignores context and footnotes.
 - Footnotes are very conservative: "Thanksgiving potluck" got none.
 - Image text (OCR) not tested end to end here; it needs a real cached Zalo image.
@@ -63,3 +71,10 @@ Six short chats, each translated with and without context.
 2. POST to `http://127.0.0.1:5566/v1/translate` with `{"variantId":"macos-arm64-llamacpp-translategemma-4b-q4","text":"...","target":"en","context":["[Lan] ..."]}`, once with `context: []` and once with context.
 3. Pass: output is the translation of `text` only, never of a context line.
 4. Rendered prompt: `POST http://127.0.0.1:<llama-server port>/apply-template` with `chat_template_kwargs` (port from `pgrep -lf llama-server`).
+
+### Windows VM
+
+1. On the Omen: `cd ~/zadark-winvm && docker compose up -d`, open `http://100.96.217.71:8006/` (noVNC). Files in: `docker exec -d -w /shared zadark-winvm python3 -m http.server 8799`, then in the VM `iwr http://20.20.20.1:8799/<file> -OutFile C:\<file> -UseBasicParsing`. Logs out: write to `\\host.lan\Data\` (= `~/zadark-winvm/shared`).
+2. `C:\zd\zadark<ver>-windows.exe install`, start Zalo, then call `http://127.0.0.1:5555/v1/local-translate/status|install|start` and `/v1/translate` from PowerShell. Read replies as UTF-8 bytes (PS 5.1 shows Vietnamese as mojibake otherwise).
+3. Pass: status shows `arch: x64` and `windows-x64-*` variants; translate returns text on the first call after start.
+4. Stop the VM after (`docker compose stop`): it holds 7 GB RAM.

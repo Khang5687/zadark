@@ -11,7 +11,8 @@ const {
   COMMON_ERRORS_URL,
   DEFAULT_ZALO_PATH,
   EXAMPLE_CUSTOM_ZALO_PATH,
-  DOCS_URL
+  DOCS_URL,
+  INSTALL_ON_NEW_ZALO_PC_URL
 } = require('./constants')
 
 const promptFeatureIndex = async () => {
@@ -85,6 +86,22 @@ const handleQuitZalo = async () => {
   await sleep(1000)
 }
 
+const promptDisableAsarIntegrity = async () => {
+  print('')
+  print(chalk.yellowBright('>> Zalo PC phien ban nay bat che do bao ve ASAR integrity.'))
+  print(chalk.yellowBright('>> De cai ZaDark, can tat che do nay' + (IS_MAC ? ' va ky lai Zalo.app (ban se phai dang nhap lai Zalo).' : '.')))
+  print(chalk.yellowBright('>> Chi tiet: ' + INSTALL_ON_NEW_ZALO_PC_URL))
+  print('')
+
+  const { isConfirmed } = await inquirer.prompt([{
+    type: 'confirm',
+    name: 'isConfirmed',
+    message: 'Tat ASAR integrity va tiep tuc cai dat?',
+    default: false
+  }])
+  return isConfirmed
+}
+
 /**
  * @param {string[]} zaloResDirList
  */
@@ -98,7 +115,19 @@ const handleInstall = async (zaloResDirList) => {
   print('')
   print(chalk('>> Dang cai dat', chalk.bold(zaloResDir)))
   print(chalk.cyanBright('>> Vui long cho trong giay lat. Co the se mat vai phut ...'))
-  await zadarkPC.installZaDark(zaloResDir)
+  try {
+    await zadarkPC.installZaDark(zaloResDir)
+  } catch (error) {
+    if (error.code !== 'E011' || !(await promptDisableAsarIntegrity())) {
+      throw error
+    }
+
+    // Same opt-in as ZADARK_DISABLE_ASAR_INTEGRITY=1, asked interactively
+    process.env.ZADARK_DISABLE_ASAR_INTEGRITY = '1'
+    print('')
+    print(chalk.cyanBright('>> Dang tat ASAR integrity va cai dat lai ...'))
+    await zadarkPC.installZaDark(zaloResDir)
+  }
 
   print('')
   print(chalk.greenBright('>> Da cai dat ZaDark. Vui long mo lai Zalo PC.'))
@@ -211,8 +240,10 @@ const handleOpenDocs = () => {
     print('')
     printError(error.message)
 
-    openWebsite(COMMON_ERRORS_URL)
-    print(`Xem huong dan: ${COMMON_ERRORS_URL}`)
+    // Zalo PC moi bat ASAR integrity (E011): mo thang den huong dan cai dat nang cao
+    const errorsUrl = error.code === 'E011' ? INSTALL_ON_NEW_ZALO_PC_URL : COMMON_ERRORS_URL
+    openWebsite(errorsUrl)
+    print(`Xem huong dan: ${errorsUrl}`)
     //
   } finally {
     print('')

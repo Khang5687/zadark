@@ -1,9 +1,9 @@
 {
   "name": "zadark-pc",
-  "description": "Dark Mode tốt nhất cho Zalo",
-  "version": "26.3.2",
+  "description": "Dark Mode cho Zalo",
+  "version": "26.5",
   "main": "index.js",
-  "repository": "https://github.com/quaric/zadark.git",
+  "repository": "https://github.com/ncdai/zadark.git",
   "author": {
     "name": "Quaric",
     "email": "hello@quaric.com",

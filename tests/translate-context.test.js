@@ -220,7 +220,7 @@ describe('local translate context', () => {
 
     localStorage.removeItem('@ZaDark:TRANSLATE_FOOTNOTES')
     localStorage.setItem('@ZaDark:TRANSLATE_ENGINE', 'cloud')
-    expect(window.ZaDarkTranslateContext.isTranslateFootnotesEnabled()).toBe(false)
+    expect(window.ZaDarkTranslateContext.isTranslateFootnotesEnabled()).toBe(true)
   })
 
   it('uses local translation by default and sends an explicit cloud selection', () => {

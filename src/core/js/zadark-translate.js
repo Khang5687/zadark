@@ -4,6 +4,7 @@
   const ZADARK_LOCAL_TRANSLATE_ACCELERATOR_KEY = '@ZaDark:LOCAL_TRANSLATE_ACCELERATOR'
   const ZADARK_TRANSLATE_FOOTNOTES_KEY = '@ZaDark:TRANSLATE_FOOTNOTES'
   const ZADARK_TRANSLATE_ENGINE_KEY = '@ZaDark:TRANSLATE_ENGINE'
+  const ZADARK_TRANSLATE_CLOUD_CONTEXT_KEY = '@ZaDark:TRANSLATE_CLOUD_CONTEXT'
 
   // On PC the local backend wants the per-launch token that zadark-main.js injects into Zalo's window.
   // It arrives after the page loads, so the first calls wait for it (at most 5 s, once).
@@ -44,7 +45,23 @@
     return isLocalTranslate() && localStorage.getItem(ZADARK_TRANSLATE_ENGINE_KEY) === 'cloud' ? 'cloud' : 'local'
   }
 
-  const translationEnginePayload = () => isLocalTranslate() ? { engine: getTranslateEngine() } : {}
+  const translationEnginePayload = (engine = getTranslateEngine()) => isLocalTranslate() ? { engine } : {}
+
+  // Settings toggle "Gửi kèm 10 tin trước để dịch đúng hơn" (cloud only; local context never leaves the machine).
+  const contextForEngine = (engine, context) => {
+    if (engine === 'cloud' && localStorage.getItem(ZADARK_TRANSLATE_CLOUD_CONTEXT_KEY) === 'false') return []
+    return context
+  }
+
+  // Keeps the backend error shape (code, retryable, localModelInstalled) on the thrown error.
+  const translateError = (json, fallback, engine) => {
+    const error = new Error((json && json.message) || fallback)
+    error.code = (json && json.code) || ''
+    error.retryable = !!(json && json.retryable)
+    error.localModelInstalled = !!(json && json.localModelInstalled)
+    error.engine = engine
+    return error
+  }
 
   const getLocalTranslateStoragePath = () => {
     return localStorage.getItem(ZADARK_LOCAL_TRANSLATE_STORAGE_PATH_KEY) || ''
@@ -69,7 +86,7 @@
   }
 
   const isTranslateFootnotesEnabled = () => {
-    return isLocalTranslate() && getTranslateEngine() === 'local' && localStorage.getItem(ZADARK_TRANSLATE_FOOTNOTES_KEY) !== 'false'
+    return isLocalTranslate() && localStorage.getItem(ZADARK_TRANSLATE_FOOTNOTES_KEY) !== 'false'
   }
 
   const formatBytes = (bytes) => {
@@ -686,11 +703,12 @@
     }
   }
 
-  const streamLocalTranslate = async (text, target, context, signal, onEvent) => {
-    if (getTranslateEngine() === 'local') {
+  const streamLocalTranslate = async (text, target, context, signal, onEvent, engine = getTranslateEngine()) => {
+    if (engine === 'local') {
       const readiness = await ensureLocalTranslateReady()
       if (readiness !== true) return localTranslateNotReadyResult(readiness, localTranslateNotReadyMessage)
     }
+    const sentContext = contextForEngine(engine, context)
 
     const response = await translateFetch(getTranslateApiURL() + '/translate/stream', {
       method: 'POST',
@@ -701,9 +719,9 @@
       body: JSON.stringify({
         text,
         target,
-        ...translationEnginePayload(),
+        ...translationEnginePayload(engine),
         ...localTranslateStoragePayload(),
-        ...(context.length ? { context } : {})
+        ...(sentContext.length ? { context: sentContext } : {})
       })
     })
 
@@ -712,18 +730,17 @@
       return null
     }
     if (!response.ok) {
-      let message = 'Không thể bắt đầu dịch'
+      let json = null
       try {
-        const error = await response.json()
-        message = error.message || message
+        json = await response.json()
       } catch (error) {}
-      throw new Error(message)
+      throw translateError(json, 'Không thể bắt đầu dịch', engine)
     }
 
     let result = null
     await readNdjsonEvents(response, (event) => {
       if (event.type === 'error') {
-        const error = new Error(event.message || 'Luồng dịch bị gián đoạn')
+        const error = translateError(event, 'Luồng dịch bị gián đoạn', engine)
         error.partial = event.partial || ''
         throw error
       }
@@ -731,7 +748,7 @@
       onEvent(event)
     })
 
-    if (!result) throw new Error('Luồng dịch kết thúc không đầy đủ')
+    if (!result) throw translateError(null, 'Luồng dịch kết thúc không đầy đủ', engine)
     return result
   }
 
@@ -739,14 +756,15 @@
     return imageIdentity ? [] : collectLocalTranslateContext(anchorEl, currentText)
   }
 
-  const translate = async (text, target, context = []) => {
+  const translate = async (text, target, context = [], engine = getTranslateEngine()) => {
     try {
-      if (getTranslateEngine() === 'local') {
+      if (engine === 'local') {
         const readiness = await ensureLocalTranslateReady()
         if (readiness !== true) {
           return localTranslateNotReadyResult(readiness, localTranslateNotReadyMessage)
         }
       }
+      const sentContext = contextForEngine(engine, context)
 
       const res = await translateFetch(getTranslateApiURL() + '/translate', {
         method: 'POST',
@@ -756,9 +774,9 @@
         body: JSON.stringify({
           text,
           target,
-          ...translationEnginePayload(),
+          ...translationEnginePayload(engine),
           ...localTranslateStoragePayload(),
-          ...(isLocalTranslate() && context.length ? { context } : {})
+          ...(isLocalTranslate() && sentContext.length ? { context: sentContext } : {})
         })
       })
       const json = await res.json()
@@ -771,7 +789,7 @@
     }
   }
 
-  const getTranslationFootnotes = async (text, target, signal) => {
+  const getTranslationFootnotes = async (text, target, signal, engine = getTranslateEngine()) => {
     const res = await translateFetch(getTranslateApiURL() + '/footnotes', {
       method: 'POST',
       headers: {
@@ -781,6 +799,7 @@
       body: JSON.stringify({
         text,
         target,
+        ...translationEnginePayload(engine),
         ...localTranslateStoragePayload()
       })
     })
@@ -788,6 +807,104 @@
     if (!res.ok || !json.success) throw new Error(json.message || 'Không thể tạo ghi chú')
     return Array.isArray(json.notes) ? json.notes : []
   }
+
+  // ---- First translation with no AI chosen yet: a small "Chọn AI dịch" window (decision Q22) ----
+  const needsEngineChoice = () => isLocalTranslate() && localStorage.getItem(ZADARK_TRANSLATE_ENGINE_KEY) === null
+
+  const getCloudTranslateStatus = async () => {
+    const storagePath = getLocalTranslateStoragePath()
+    const query = storagePath ? `?storagePath=${encodeURIComponent(storagePath)}` : ''
+    const res = await translateFetch(`${getTranslateApiURL()}/cloud-translate/status${query}`)
+    const json = await res.json()
+    if (!res.ok || !json.success) throw new Error(json.message || 'Không kết nối được dịch vụ dịch')
+    return json
+  }
+
+  const showEnginePicker = (downloadText) => {
+    return new Promise((resolve) => {
+      const options = [
+        { choice: 'local', name: 'Trên máy', text: `Miễn phí, riêng tư. Tải ${downloadText} một lần.`, tag: 'Khuyên dùng' },
+        { choice: 'signin', name: 'Đăng nhập', text: 'ChatGPT hoặc OpenRouter. Không cần API key.' },
+        { choice: 'apikey', name: 'API key', text: 'Claude, Gemini, OpenAI, DeepSeek…' }
+      ]
+      const $dialog = $('<div>')
+        .addClass('zadark-local-translate-dialog zadark-engine-picker')
+        .attr({ role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'zadark-engine-picker-title' })
+      const $box = $('<div>').addClass('zadark-local-translate-dialog__box zadark-engine-picker__box')
+      const $close = $('<button>').attr({ type: 'button', 'aria-label': 'Đóng' }).addClass('zadark-engine-picker__close').text('×')
+      $box.append(
+        $close,
+        $('<div>').attr('id', 'zadark-engine-picker-title').addClass('zadark-local-translate-dialog__title').text('Chọn AI dịch'),
+        $('<p>').addClass('zadark-engine-picker__lead').text('Chọn một lần. Đổi lại trong Cài đặt lúc nào cũng được.')
+      )
+      options.forEach((option) => {
+        const $name = $('<b>').text(option.name)
+        if (option.tag) $name.append($('<em>').text(option.tag))
+        $box.append($('<button>')
+          .attr({ type: 'button', 'data-choice': option.choice })
+          .addClass('zadark-engine-picker__option')
+          .append($name, $('<span>').text(option.text)))
+      })
+      $dialog.append($box)
+
+      const finish = (choice) => {
+        $(document).off('keydown.zadark-engine-picker')
+        $dialog.remove()
+        resolve(choice)
+      }
+      $close.on('click', () => finish(null))
+      $dialog.on('click', (event) => { if (event.target === $dialog[0]) finish(null) })
+      $dialog.on('click', '[data-choice]', function () { finish($(this).attr('data-choice')) })
+      $(document).on('keydown.zadark-engine-picker', (event) => { if (event.key === 'Escape') finish(null) })
+
+      $('body').append($dialog)
+      $box.find('[data-choice="local"]').trigger('focus')
+    })
+  }
+
+  // Returns 'local' or 'cloud' to translate now, a settings card id ('signin' | 'apikey'), or null when dismissed.
+  const chooseFirstEngine = async () => {
+    let localStatus = null
+    try {
+      localStatus = await getLocalTranslateStatus()
+    } catch (error) {}
+    const variants = (localStatus && localStatus.variants) || []
+    if (variants.some((variant) => variant.installed || variant.installing)) {
+      localStorage.setItem(ZADARK_TRANSLATE_ENGINE_KEY, 'local')
+      return 'local'
+    }
+    try {
+      if ((await getCloudTranslateStatus()).active) {
+        localStorage.setItem(ZADARK_TRANSLATE_ENGINE_KEY, 'cloud')
+        return 'cloud'
+      }
+    } catch (error) {}
+
+    const selected = localStatus && localStatus.selected
+    const choice = await showEnginePicker(formatBytes(selected ? selected.downloadEstimatedBytes || selected.estimatedBytes : 0))
+    if (choice === 'local') localStorage.setItem(ZADARK_TRANSLATE_ENGINE_KEY, 'local')
+    return choice
+  }
+
+  const openTranslateSettings = (view = '') => {
+    document.dispatchEvent(new CustomEvent('@ZaDark:OPEN_TRANSLATE_SETTINGS', { detail: { view } }))
+  }
+
+  const cloudAiName = async () => {
+    try {
+      const active = (await getCloudTranslateStatus()).active
+      if (!active) return 'AI đám mây'
+      if (active.method === 'chatgpt') return 'ChatGPT'
+      if (active.method === 'openrouter-signin') return 'OpenRouter'
+      return active.providerName || active.provider || 'AI đám mây'
+    } catch (error) {
+      return 'AI đám mây'
+    }
+  }
+
+  // Errors that the user fixes in settings (sign in again, new key, other model...).
+  const CLOUD_SETUP_ERROR_CODES = ['not_configured', 'invalid_key', 'signin_expired', 'forbidden', 'chatgpt_limit',
+    'chatgpt_not_eligible', 'quota', 'model_not_found', 'privacy_blocked', 'credentials_unreadable', 'local_server_down']
 
   const renderTranslationFootnotes = ($wrapper, $output, notes) => {
     if (!notes.length) return
@@ -867,7 +984,7 @@
       .attr('aria-label', imageIdentity ? 'Dịch chữ trong ảnh' : 'Dịch tin nhắn')
       .html('<i class="zadark-icon zadark-icon--translate"></i>')
 
-    $button.on('click', function (e) {
+    $button.on('click', function (e, options = {}) {
       e.preventDefault()
       e.stopPropagation()
 
@@ -926,37 +1043,78 @@
         $nextTranslation.addClass('zadark-translate-msg__content--closing')
         setTimeout(() => $nextTranslation.remove(), 180)
       }
-      const retry = () => {
-        const $retry = $('<button>')
-          .addClass('zadark-translate-msg__content__retry')
-          .attr('type', 'button')
-          .text('Thử lại')
-        $retry.on('click', (event) => {
+      const retryWith = (engine) => {
+        clearTimeout(failureTimer)
+        $nextTranslation.remove()
+        $button.trigger('click', [engine ? { engine } : {}])
+      }
+      const $actionButton = (className, label, onClick) => $('<button>')
+        .addClass(className)
+        .attr('type', 'button')
+        .text(label)
+        .on('click', (event) => {
           event.preventDefault()
           event.stopPropagation()
-          clearTimeout(failureTimer)
-          $nextTranslation.remove()
-          $button.trigger('click')
+          onClick()
         })
-        $nextTranslation.append($retry)
+      const $closeButton = () => $('<button>')
+        .addClass('zadark-translate-msg__content__close')
+        .attr({ type: 'button', title: 'Đóng', 'aria-label': 'Đóng' })
+        .text('×')
+        .on('click', dismissFailure)
+
+      // Cloud failure (decision Q41): stays under the message until closed, says which AI failed and why,
+      // offers Thử lại, and the local AI for this one message when it is downloaded. Never switches AI.
+      const showCloudFailure = (error, partial) => {
+        $nextTranslation.addClass(partial ? 'zadark-translate-msg__content--interrupted' : 'zadark-translate-msg__content--error')
+        $nextTranslation.addClass('zadark-translate-msg__content--cloud-error')
+        setTitle('✕ AI đám mây không dịch được tin này')
+        // the request is already finished here (isCurrent() is false), so write the name directly
+        cloudAiName().then((name) => {
+          if ($nextTranslation[0].isConnected) $titleText.text(`✕ ${name} không dịch được tin này`)
+        })
+        $output.text(partial || '')
+        const $actions = $('<div>').addClass('zadark-translate-msg__content__actions')
+        $actions.append($actionButton('zadark-translate-msg__content__retry', 'Thử lại', () => retryWith(error.engine)))
+        if (error.localModelInstalled) {
+          $actions.append($actionButton('zadark-translate-msg__content__retry', 'Dịch bằng AI trên máy', () => retryWith('local')))
+        }
+        if (CLOUD_SETUP_ERROR_CODES.includes(error.code)) {
+          $actions.append($actionButton('zadark-translate-msg__content__link', 'Mở cài đặt', () => openTranslateSettings()))
+        }
+        $nextTranslation.append(
+          $('<div>').addClass('zadark-translate-msg__content__message').text(error.message),
+          $actions,
+          $closeButton()
+        )
       }
+
       const showFailure = (error) => {
         flush()
         const partial = error.partial || rendered
+        if (error.engine === 'cloud') return showCloudFailure(error, partial)
         $nextTranslation.addClass(partial ? 'zadark-translate-msg__content--interrupted' : 'zadark-translate-msg__content--error')
         setTitle(partial ? 'Bản dịch bị gián đoạn' : `Lỗi: ${error.message}`)
         if (partial) $output.text(partial)
-        const $close = $('<button>')
-          .addClass('zadark-translate-msg__content__close')
-          .attr({ type: 'button', title: 'Đóng', 'aria-label': 'Đóng' })
-          .text('×')
-          .on('click', dismissFailure)
-        $nextTranslation.append($close)
-        retry()
+        $nextTranslation.append($closeButton(), $actionButton('zadark-translate-msg__content__retry', 'Thử lại', () => retryWith(options.engine)))
         failureTimer = setTimeout(dismissFailure, 5000)
       }
 
       ;(async () => {
+        let engine = options.engine || getTranslateEngine()
+        if (!options.engine && needsEngineChoice()) {
+          setTitle('Chọn AI dịch...')
+          const choice = await chooseFirstEngine()
+          if (choice !== 'local' && choice !== 'cloud') {
+            activeTranslations.delete(buttonEl)
+            $nextTranslation.remove()
+            if (choice) openTranslateSettings(choice)
+            return
+          }
+          engine = choice
+          setTitle('Đang dịch...')
+        }
+
         let sourceText = text
         if (imageIdentity) {
           setTitle('Đang nhận dạng chữ...')
@@ -978,16 +1136,16 @@
         if (supportsStreaming) {
           result = await streamLocalTranslate(sourceText, translateTarget, context, controller.signal, (event) => {
             if (event.type === 'state' && event.state === 'queued') setTitle('Đang chờ dịch...')
-            if (event.type === 'state' && event.state === 'starting') setTitle('Đang khởi động model...')
+            if (event.type === 'state' && event.state === 'starting') setTitle(engine === 'cloud' ? 'Đang dịch...' : 'Đang khởi động model...')
             if (event.type === 'delta') {
               setTitle('Đang dịch...')
               buffered += event.text || ''
               flushSoon()
             }
-          })
-          if (result === null) result = await translate(sourceText, translateTarget, context)
+          }, engine)
+          if (result === null) result = await translate(sourceText, translateTarget, context, engine)
         } else {
-          result = await translate(sourceText, translateTarget, context)
+          result = await translate(sourceText, translateTarget, context, engine)
         }
 
         if (!isCurrent()) return
@@ -997,7 +1155,7 @@
             setTitle(result.message)
             return
           }
-          throw new Error(result.message)
+          throw translateError(result, 'Không dịch được tin này', isLocalTranslate() ? engine : 'local')
         }
 
         $nextTranslation.removeClass('zadark-translate-msg__content--error zadark-translate-msg__content--interrupted')
@@ -1006,7 +1164,7 @@
 
         if (isTranslateFootnotesEnabled()) {
           try {
-            const notes = await getTranslationFootnotes(sourceText, translateTarget, controller.signal)
+            const notes = await getTranslationFootnotes(sourceText, translateTarget, controller.signal, engine)
             if (isCurrent()) renderTranslationFootnotes($nextTranslation, $output, notes)
           } catch (error) {
             if (error.name === 'AbortError') throw error

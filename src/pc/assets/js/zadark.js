@@ -101,6 +101,7 @@
   const ZADARK_LOCAL_TRANSLATE_VARIANT_KEY = '@ZaDark:LOCAL_TRANSLATE_VARIANT'
   const ZADARK_LOCAL_TRANSLATE_ACCELERATOR_KEY = '@ZaDark:LOCAL_TRANSLATE_ACCELERATOR'
   const ZADARK_TRANSLATE_ENGINE_KEY = '@ZaDark:TRANSLATE_ENGINE'
+  const ZADARK_TRANSLATE_CLOUD_CONTEXT_KEY = '@ZaDark:TRANSLATE_CLOUD_CONTEXT'
   const ZADARK_THREAD_CHAT_BG_KEY = 'THREAD_CHAT_BG' // localforage key
   const getLocalTranslateApiUrl = () => window.ZADARK_LOCAL_TRANSLATE_API_URL || 'http://127.0.0.1:5555/v1'
   // Every call to the local backend carries the per-launch token that zadark-main.js injects into Zalo's window.
@@ -318,6 +319,15 @@
     },
     getTranslateEngine: () => {
       return localStorage.getItem(ZADARK_TRANSLATE_ENGINE_KEY) === 'cloud' ? 'cloud' : 'local'
+    },
+    hasTranslateEngine: () => {
+      return localStorage.getItem(ZADARK_TRANSLATE_ENGINE_KEY) !== null
+    },
+    saveTranslateCloudContext: (enabled) => {
+      return localStorage.setItem(ZADARK_TRANSLATE_CLOUD_CONTEXT_KEY, enabled ? 'true' : 'false')
+    },
+    getTranslateCloudContext: () => {
+      return localStorage.getItem(ZADARK_TRANSLATE_CLOUD_CONTEXT_KEY) !== 'false'
     },
 
     /**
@@ -1416,16 +1426,8 @@
   const selectFontSizeElName = '#js-select-font-size'
   const selectTranslateTargetElName = '#js-select-translate-target'
   const switchTranslateFootnotesElName = '#js-switch-translate-footnotes'
-  const translateFootnotesSettingElName = '#js-translate-footnotes-setting'
-  const translateEngineElName = '[data-translate-engine]'
-  const localTranslateSettingsElName = '#js-local-translate-settings'
-  const cloudTranslateSettingsElName = '#js-cloud-translate-settings'
-  const cloudProviderElName = '#js-cloud-translate-provider'
-  const cloudModelElName = '#js-cloud-translate-model'
-  const cloudBaseUrlElName = '#js-cloud-translate-base-url'
-  const cloudBaseUrlRowElName = '#js-cloud-translate-base-url-row'
-  const cloudApiKeyElName = '#js-cloud-translate-api-key'
-  const cloudStatusElName = '#js-cloud-translate-status'
+  const translateSettingsElName = '#zadark-translate-settings'
+  const localTranslateDownloadTipElName = '#js-local-translate-download-tip'
   const localTranslateStatusElName = '#js-local-translate-status'
   const localTranslateModelsElName = '#js-local-translate-models'
   const localTranslateProgressElName = '#js-local-translate-progress'
@@ -1616,23 +1618,571 @@
     return 'Không khuyến nghị cho máy này'
   }
 
-  const renderLocalTranslateModels = (status) => {
+  // ---- "Dịch AI" settings: three cards (Trên máy / Đăng nhập / API key), details below,
+  // techy items folded in "Nâng cao". Decisions Q21-Q25, Q37-Q41 in .agents/decisions/translate-revamp.md.
+  // Backend API: docs/translate-cloud.md. The backend is the source of every label, score and privacy fact.
+
+  const SIGNIN_METHODS = [
+    { id: 'chatgpt', name: 'ChatGPT', text: 'Dùng gói ChatGPT bạn đang trả (Plus, Pro…).', costNote: 'tốn lượt nhiều hơn' },
+    { id: 'openrouter-signin', name: 'OpenRouter', text: 'Có model miễn phí (giới hạn lượt mỗi ngày). Tạo tài khoản miễn phí.', costNote: 'tốn lượt/tiền nhiều hơn' }
+  ]
+  const API_KEY_COST_NOTE = 'tốn tiền nhiều hơn'
+
+  const aiState = {
+    view: '',
+    catalog: null,
+    status: null,
+    speed: null,
+    loadError: '',
+    localStatus: null,
+    servers: null,
+    serversLoading: false,
+    apiProvider: '',
+    apiCheck: null,
+    signinFocus: '',
+    logins: {},
+    pasteOpen: false,
+    signinError: null,
+    models: {},
+    showAll: {},
+    testResult: null,
+    comparison: null,
+    compareOpen: false
+  }
+  const signinTimers = {}
+
+  const aiRequest = async (pathname, { method = 'GET', body } = {}) => {
+    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}${pathname}`, {
+      method,
+      ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+    })
+    let json = {}
+    try {
+      json = await res.json()
+    } catch (error) {}
+    if (!res.ok || json.success === false) {
+      const error = new Error(json.message || 'Không kết nối được dịch vụ dịch của ZaDark.')
+      error.code = json.code || ''
+      error.status = res.status
+      throw error
+    }
+    return json
+  }
+
+  const openExternalUrl = (url) => {
+    const link = document.createElement('a')
+    link.href = url
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  }
+
+  const formatNumberVi = (value) => Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 1 })
+  const withPeriod = (text) => /[.!?…]$/.test(text) ? text : `${text}.`
+  const isCloudEngine = () => ZaDarkStorage.getTranslateEngine() === 'cloud'
+  const activeCloud = () => (isCloudEngine() && aiState.status && aiState.status.active) || null
+  const cardOfMethod = (method) => method === 'apikey' ? 'apikey' : method === 'localserver' ? 'local' : 'signin'
+
+  // The card of the AI in use: '' when none is usable yet.
+  const activeCard = () => {
+    if (!isCloudEngine()) {
+      const selected = aiState.localStatus && aiState.localStatus.selected
+      return selected && selected.installed ? 'local' : ''
+    }
+    const active = activeCloud()
+    return active ? cardOfMethod(active.method) : ''
+  }
+
+  const privacyOf = (key) => (aiState.catalog && aiState.catalog.privacy && aiState.catalog.privacy.providers[key]) || null
+  const apiProviderOf = (id) => ((aiState.catalog && aiState.catalog.apiKeyProviders) || []).find((provider) => provider.id === id) || null
+  const signinMethodOf = (id) => SIGNIN_METHODS.find((method) => method.id === id) || null
+  // The custom OpenAI-compatible server is listed under the owner's wording (decision Q44), always last.
+  const CUSTOM_SERVER_LABEL = 'Tự nhập địa chỉ (OpenAI-compatible)'
+  const providerLabel = (provider) => {
+    if (provider.custom) return CUSTOM_SERVER_LABEL
+    return provider.company && provider.company !== provider.name && !provider.name.includes(provider.company)
+      ? `${provider.name} (${provider.company})`
+      : provider.name
+  }
+
+  const measuredSpeed = (key) => {
+    const measured = aiState.speed && aiState.speed.measured && aiState.speed.measured[key]
+    return measured && measured.count >= 1 ? measured : null
+  }
+  const measuredLine = (measured) => ({
+    kind: 'measured',
+    text: `Đo trên máy bạn: ${formatNumberVi(measured.medianSeconds)} giây mỗi tin (${measured.count} lần dịch).`
+  })
+  // Speed keys: <provider>:<model> for cloud, chatgpt:<model> for ChatGPT sign-in (docs/translate-cloud.md).
+  const cloudSpeedLine = (method, provider, modelId) => {
+    const measured = measuredSpeed(`${method === 'chatgpt' ? 'chatgpt' : provider}:${modelId}`)
+    return measured ? measuredLine(measured) : { kind: 'estimate', text: 'Tốc độ: chưa đo. ZaDark đo trên máy bạn sau lần dịch đầu tiên.' }
+  }
+  const localSpeedLine = (modelId) => {
+    const local = aiState.speed && aiState.speed.local && aiState.speed.local[modelId]
+    if (local && local.measured && local.measured.count >= 1) return measuredLine(local.measured)
+    const estimate = local && local.estimate
+    if (!estimate) return { kind: 'estimate', text: 'Tốc độ: chưa có số liệu. ZaDark đo trên máy bạn sau lần dịch đầu tiên.' }
+    const computer = (aiState.speed.computer && aiState.speed.computer.name) || 'máy của bạn'
+    const text = estimate.minSeconds !== null && estimate.minSeconds !== undefined
+      ? `Ước tính ${estimate.text} mỗi tin trên máy như của bạn (${computer}).`
+      : `Ước tính trên máy như của bạn (${computer}): ${estimate.text}.`
+    return { kind: 'estimate', text: estimate.note ? `${text} ${estimate.note}` : text }
+  }
+
+  const qualityLine = (note, quality) => {
+    const parts = []
+    if (note) parts.push(withPeriod(note))
+    if (quality && quality.rating !== null && quality.rating !== undefined) {
+      parts.push(`Điểm thử của ZaDark: ${formatNumberVi(quality.rating)}/${quality.scale || 5} (${quality.cases || 30} tin Zalo).`)
+    }
+    return { kind: 'quality', text: parts.join(' ') || 'Chưa kiểm chứng tiếng Việt.' }
+  }
+  const costLine = (model) => {
+    if (!model.cost || (model.cost.inputPerMillion === null && model.cost.outputPerMillion === null)) return null
+    const price = (value) => value === null || value === undefined ? '?' : `$${formatNumberVi(value)}`
+    return { kind: 'cost', text: `Giá: ${price(model.cost.inputPerMillion)} gửi đi / ${price(model.cost.outputPerMillion)} nhận về, mỗi 1 triệu token.` }
+  }
+
+  // Model list order (decision model-defaults-rule): "Khuyên dùng" first, "Tốt nhất" second, then the rest.
+  // Until the backend sends `recommended`, `default: true` counts as "Khuyên dùng".
+  const recommendedOf = (model) => model.recommended || (model.default ? 'default' : '')
+  const sortModels = (models) => {
+    const RANKS = { default: 0, best: 1 }
+    const rank = (model) => Object.prototype.hasOwnProperty.call(RANKS, recommendedOf(model)) ? RANKS[recommendedOf(model)] : 2
+    return models.map((model, index) => [model, index])
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1])
+      .map(([model]) => model)
+  }
+  const modelItem = (model, method, provider, costNote) => {
+    const recommended = recommendedOf(model)
+    return {
+      id: model.id,
+      label: model.name || model.id,
+      tag: recommended === 'default' ? 'Khuyên dùng' : recommended === 'best' ? 'Tốt nhất' : '',
+      tagKind: recommended,
+      tagNote: recommended === 'best' ? costNote : '',
+      lines: [qualityLine(model.note, model.quality), costLine(model), cloudSpeedLine(method, provider, model.id)].filter(Boolean)
+    }
+  }
+
+  const $line = (line) => $('<span>').addClass(`zadark-ai-line zadark-ai-line--${line.kind}`).text(line.text)
+  const $dot = (level) => $('<i>').addClass(`zadark-ai-dot zadark-ai-dot--${level || 'none'}`).attr('aria-hidden', 'true')
+
+  const $selectHead = (item) => {
+    const $head = $('<span>').addClass('zadark-ai-select__head')
+    if (item.dot) $head.append($dot(item.dot))
+    $head.append($('<span>').addClass('zadark-ai-select__label').text(item.label))
+    if (item.tag) $head.append($('<em>').addClass(`zadark-ai-tag zadark-ai-tag--${item.tagKind || 'default'}`).text(item.tag))
+    if (item.tagNote) $head.append($('<span>').addClass('zadark-ai-select__note').text(item.tagNote))
+    if (item.right) $head.append($('<span>').addClass('zadark-ai-select__right').text(item.right))
+    return $head
+  }
+
+  // A small listbox: each option can carry lines (quality, cost, speed) that are always visible (decision Q40).
+  const $dropdown = ({ name, label, items, selectedId, placeholder, disabled, onPick, footer }) => {
+    const $root = $('<div>').addClass('zadark-ai-select').attr('data-select', name)
+    const selected = items.find((item) => item.id === selectedId)
+    const $button = $('<button>')
+      .attr({ type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': label })
+      .addClass('zadark-ai-select__button')
+      .prop('disabled', !!disabled)
+      .append($selectHead(selected || { label: placeholder || 'Chọn' }))
+    const $list = $('<div>').addClass('zadark-ai-select__list').attr({ role: 'listbox', 'aria-label': label }).prop('hidden', true)
+
+    if (items.length > 12) {
+      const $search = $('<input>').addClass('zadark-input zadark-ai-select__search').attr({ placeholder: 'Tìm...', 'aria-label': 'Tìm trong danh sách' })
+      $search.on('input', function () {
+        const query = $(this).val().trim().toLowerCase()
+        $list.find('.zadark-ai-select__option').each(function () {
+          $(this).prop('hidden', !!query && !$(this).text().toLowerCase().includes(query))
+        })
+      })
+      $list.append($search)
+    }
+
+    items.forEach((item) => {
+      const $option = $('<button>')
+        .attr({ type: 'button', role: 'option', 'aria-selected': item.id === selectedId ? 'true' : 'false' })
+        .addClass('zadark-ai-select__option')
+        .append($selectHead(item))
+      ;(item.lines || []).forEach((line) => $option.append($line(line)))
+      $option.on('click', () => {
+        closeDropdowns()
+        if (item.id !== selectedId || item.always) onPick(item)
+      })
+      $list.append($option)
+    })
+    if (footer) $list.append(footer)
+
+    $button.on('click', (event) => {
+      event.stopPropagation()
+      const open = $list.prop('hidden')
+      closeDropdowns()
+      if (!open) return
+      $list.prop('hidden', false)
+      $button.attr('aria-expanded', 'true')
+      const $current = $list.find('[aria-selected="true"]')
+      if ($current.length) $current[0].scrollIntoView({ block: 'nearest' })
+      $list.find('.zadark-ai-select__search').trigger('focus')
+    })
+    return $root.append($button, $list)
+  }
+
+  const closeDropdowns = () => {
+    $(translateSettingsElName).find('.zadark-ai-select__list').prop('hidden', true)
+    $(translateSettingsElName).find('.zadark-ai-select__button').attr('aria-expanded', 'false')
+  }
+
+  const $toggleRow = (text, checked, className) => {
+    const $row = $('<label>').addClass('zadark-ai-toggle-row')
+    const $toggle = $('<span>').addClass('zadark-toggle')
+    $toggle.append($('<input>').attr('type', 'checkbox').addClass(className).prop('checked', checked), $('<span>'))
+    return $row.append($('<span>').text(text), $toggle)
+  }
+  const $contextToggle = () => $toggleRow('Gửi kèm 10 tin trước để dịch đúng hơn', ZaDarkStorage.getTranslateCloudContext(), 'js-ai-context')
+
+  const $externalButton = (url, text) => $('<a>')
+    .addClass('zadark-ai-button zadark-ai-button--soft')
+    .attr({ href: url, target: '_blank', rel: 'noopener noreferrer' })
+    .text(`${text} ↗`)
+
+  // Privacy card (decisions Q18, Q23, Q29, Q30): always shown for the cloud AI being looked at.
+  const $privacyCard = (key) => {
+    const privacy = privacyOf(key)
+    if (!privacy) return $()
+    const levels = (aiState.catalog.privacy && aiState.catalog.privacy.levels) || {}
+    const kind = { green: 'ok', orange: 'warn', red: 'bad', grey: 'unknown' }[privacy.level] || 'warn'
+    const $card = $('<section>').addClass(`zadark-ai-privacy zadark-ai-privacy--${kind}`).attr('aria-label', `Quyền riêng tư: ${privacy.name || key}`)
+    $card.append($('<p>').addClass('zadark-ai-privacy__level').append($dot(privacy.level), document.createTextNode(levels[privacy.level] || '')))
+    if (privacy.verified === false) $card.append($('<p>').addClass('zadark-ai-privacy__unverified').text('Chưa kiểm chứng.'))
+    if (privacy.headline !== levels[privacy.level]) $card.append($('<p>').text(privacy.headline))
+
+    if (privacy.offSteps && privacy.offSteps.length) {
+      const $steps = $('<ol>')
+      privacy.offSteps.forEach((step) => $steps.append($('<li>').text(step)))
+      $card.append($('<p>').addClass('zadark-ai-privacy__heading').text('Cách tắt:'), $steps)
+    }
+    if (privacy.offStepsNote) $card.append($('<p>').addClass('zadark-ai-privacy__note').text(privacy.offStepsNote))
+
+    const $actions = $('<div>').addClass('zadark-ai-privacy__actions')
+    if (privacy.settingsUrl) $actions.append($externalButton(privacy.settingsUrl, privacy.settingsLabel || 'Mở cài đặt'))
+    if (privacy.usageUrl) $actions.append($externalButton(privacy.usageUrl, privacy.usageLabel || 'Xem mức dùng'))
+    if ($actions.children().length) $card.append($actions)
+
+    const $details = $('<details>').addClass('zadark-ai-privacy__details')
+    $details.append($('<summary>').text('Chi tiết'))
+    if (privacy.lines && privacy.lines.length) {
+      const $lines = $('<ul>')
+      privacy.lines.forEach((line) => $lines.append($('<li>').text(line)))
+      $details.append($lines)
+    }
+    ;(privacy.tiers || []).forEach((tier) => {
+      const $tier = $('<ul>')
+      ;(tier.lines || []).forEach((line) => $tier.append($('<li>').text(line)))
+      $details.append($('<p>').addClass('zadark-ai-privacy__heading').append($dot(tier.level), document.createTextNode(tier.name)), $tier)
+    })
+    if (privacy.unconfirmed && privacy.unconfirmed.length) {
+      const $unconfirmed = $('<ul>')
+      privacy.unconfirmed.forEach((line) => $unconfirmed.append($('<li>').text(line)))
+      $details.append($('<p>').addClass('zadark-ai-privacy__heading').text('Chưa xác nhận được:'), $unconfirmed)
+    }
+    if (privacy.sources && privacy.sources.length) {
+      const $sources = $('<ul>').addClass('zadark-ai-privacy__sources')
+      privacy.sources.forEach((url) => $sources.append($('<li>').append($('<a>').attr({ href: url, target: '_blank', rel: 'noopener noreferrer' }).text(url))))
+      $details.append($('<p>').addClass('zadark-ai-privacy__heading').text('Nguồn:'), $sources)
+    }
+    const checkedOn = aiState.catalog.privacy.checkedOn
+    if (checkedOn) $details.append($('<p>').addClass('zadark-ai-privacy__note').text(`ZaDark kiểm tra lần cuối: ${checkedOn.split('-').reverse().join('/')}.`))
+    return $card.append($details)
+  }
+
+  // ---- Model lists (GET /cloud-translate/models) ----
+  const modelListKey = (method, provider, all) => `${method}:${provider || ''}:${all ? 1 : 0}`
+  const loadModelList = async (method, provider, all) => {
+    const key = modelListKey(method, provider, all)
+    if (aiState.models[key] && !aiState.models[key].error) return
+    aiState.models[key] = { loading: true }
+    try {
+      const query = new URLSearchParams({ method })
+      if (provider) query.set('provider', provider)
+      if (all) query.set('all', '1')
+      const json = await aiRequest(`/cloud-translate/models?${query}`)
+      // a custom server's "default" is only the name the user typed last, not a ZaDark recommendation
+      const models = (json.models || []).map((model) => provider === 'custom' ? { ...model, default: false, recommended: null } : model)
+      aiState.models[key] = { models }
+    } catch (error) {
+      aiState.models[key] = { error }
+    }
+    renderAiSettings()
+  }
+  const dropModelLists = (method, provider) => {
+    Object.keys(aiState.models).forEach((key) => {
+      if (key.startsWith(`${method}:${provider || ''}:`)) delete aiState.models[key]
+    })
+  }
+
+  // Model picker: list + the chosen model's quality, cost and speed lines + room for "Xem so sánh".
+  const $modelPicker = ({ method, provider, selectedId, disabled, disabledText, emptyText, costNote, allowMore, onPick }) => {
+    const $picker = $('<div>').addClass('zadark-ai-picker')
+    const moreKey = `${method}:${provider || ''}`
+    const all = !!(allowMore && aiState.showAll[moreKey])
+    const list = aiState.models[modelListKey(method, provider, all)] ||
+      (all && aiState.models[modelListKey(method, provider, false)])
+    if (!list || (all && !aiState.models[modelListKey(method, provider, true)])) {
+      if (!disabled) loadModelList(method, provider, all)
+    }
+
+    const $field = $('<div>').addClass('zadark-ai-field')
+    $field.append($('<span>').addClass('zadark-ai-field__label').text('Model'))
+    if (!list || list.loading) {
+      $field.append($('<div>').addClass('zadark-ai-select__button zadark-ai-select__button--static').text(disabled ? (disabledText || 'Lưu key trước để chọn model') : 'Đang tải danh sách model...'))
+      return $picker.append($field)
+    }
+    if (list.error) {
+      $field.append($('<div>').addClass('zadark-ai-message zadark-ai-message--error').text(list.error.message))
+      return $picker.append($field)
+    }
+    if (!list.models.length) {
+      $field.append($('<div>').addClass('zadark-ai-message').text(emptyText || 'Chưa có model nào.'))
+      return $picker.append($field)
+    }
+
+    const items = sortModels(list.models).map((model) => modelItem(model, method, provider, costNote))
+    const fallback = items.find((item) => item.tagKind === 'default') || items[0]
+    const current = items.find((item) => item.id === selectedId) || (selectedId ? { id: selectedId, label: selectedId, lines: [qualityLine('', null), cloudSpeedLine(method, provider, selectedId)] } : fallback)
+    if (!items.some((item) => item.id === current.id)) items.unshift(current)
+
+    let $footer = null
+    if (allowMore && !all) {
+      $footer = $('<button>').attr('type', 'button').addClass('zadark-ai-select__more').text('Xem thêm model')
+      $footer.on('click', () => {
+        aiState.showAll[moreKey] = true
+        closeDropdowns()
+        renderAiSettings()
+      })
+    }
+    $field.append($dropdown({ name: `model-${moreKey}`, label: 'Chọn model', items, selectedId: current.id, disabled, onPick, footer: $footer }))
+    $picker.append($field)
+
+    const $lines = $('<div>').addClass('zadark-ai-picker__lines')
+    current.lines.forEach((line) => $lines.append($line(line)))
+    $picker.append($lines)
+    // "Xem so sánh" (decision Q46): opens the comparison table; hidden while the backend has no rows.
+    if (aiState.comparison && aiState.comparison.models && aiState.comparison.models.length) {
+      const $compare = $('<button>').attr('type', 'button').addClass('zadark-ai-link zadark-ai-picker__compare').text('Xem so sánh')
+      $compare.on('click', () => {
+        closeDropdowns()
+        aiState.compareOpen = true
+        renderComparison()
+        $('#js-ai-compare-close').trigger('focus')
+        // refresh so the highlighted "in use" row follows a choice made since settings opened
+        loadAiComparison().then(renderComparison)
+      })
+      $picker.append($compare)
+    }
+    return $picker
+  }
+
+  const selectCloudChoice = async (body, successText) => {
+    try {
+      const json = await aiRequest('/cloud-translate/select', { method: 'POST', body })
+      ZaDarkStorage.saveTranslateEngine('cloud')
+      aiState.status = { ...aiState.status, active: json.active }
+      if (successText) ZaDarkUtils.showToast(successText)
+    } catch (error) {
+      ZaDarkUtils.showToast(error.message, { className: 'toastify--error', duration: 4000 })
+    }
+    renderAiSettings()
+  }
+
+  // ---- Loading ----
+  const loadAiCatalog = async () => {
+    if (aiState.catalog) return
+    aiState.catalog = await aiRequest('/cloud-translate/providers')
+  }
+  const loadAiStatus = async () => {
+    const storagePath = ZaDarkStorage.getLocalTranslateStoragePath()
+    aiState.status = await aiRequest(`/cloud-translate/status${storagePath ? `?storagePath=${encodeURIComponent(storagePath)}` : ''}`)
+  }
+  const loadAiSpeed = async () => {
+    aiState.speed = await aiRequest('/translate/speed')
+  }
+  const loadOwnServers = async () => {
+    if (aiState.serversLoading) return
+    aiState.serversLoading = true
+    renderOwnAi()
+    try {
+      aiState.servers = (await aiRequest('/cloud-translate/local-servers')).servers || []
+      aiState.servers.forEach((server) => dropModelLists('localserver', server.id))
+    } catch (error) {
+      aiState.servers = []
+    }
+    aiState.serversLoading = false
+    renderAiSettings()
+  }
+
+  const loadAiComparison = async () => {
+    try {
+      aiState.comparison = await aiRequest('/cloud-translate/comparison')
+    } catch (error) {
+      aiState.comparison = null
+    }
+  }
+
+  const loadAiSettings = async () => {
+    try {
+      await Promise.all([loadAiCatalog(), loadAiStatus(), loadAiSpeed(), loadAiComparison()])
+      aiState.loadError = ''
+    } catch (error) {
+      aiState.loadError = error.message
+    }
+    if (!aiState.view) aiState.view = activeCard() || 'local'
+    renderAiSettings()
+    if (aiState.view === 'local' && !aiState.servers) loadOwnServers()
+  }
+
+  // Comparison window inside settings (decision Q46): one row per model, the AI in use highlighted.
+  const renderComparison = () => {
+    const $overlay = $('#js-ai-compare')
+    const comparison = aiState.comparison
+    if (!aiState.compareOpen || !comparison || !(comparison.models || []).length) return $overlay.prop('hidden', true)
+    const $rows = $overlay.find('tbody').empty()
+    comparison.models.forEach((row) => {
+      const $name = $('<td>').addClass('zadark-ai-compare__model')
+      $name.append($('<b>').text(`${row.label || row.model}${row.standIn ? ' *' : ''}`))
+      // the same model can be reached several ways (ChatGPT plan, OpenAI key, OpenRouter): say which
+      let via = `API key ${(apiProviderOf(row.provider) || { name: row.provider }).name}`
+      if (row.provider === 'local') via = 'Trên máy'
+      else if (row.provider === 'chatgpt' || (row.provider === 'openai' && row.plan)) via = 'Gói ChatGPT'
+      else if (row.provider === 'openrouter') via = 'OpenRouter (đăng nhập hoặc API key)'
+      $name.append($('<span>').addClass('zadark-ai-compare__via').text(via))
+      if (!row.tested) $name.append($('<span>').addClass('zadark-ai-compare__untested').text('Chưa kiểm chứng'))
+      const score = row.score === null || row.score === undefined ? '–' : Number(row.score).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
+      const seconds = row.secondsMedian === null || row.secondsMedian === undefined ? '–' : formatNumberVi(row.secondsMedian)
+      let cost = '–'
+      if (row.plan) cost = 'Dùng lượt gói ChatGPT'
+      else if (row.provider === 'local' || row.costPer1000 === 0) cost = 'Miễn phí'
+      else if (row.costPer1000 !== null && row.costPer1000 !== undefined) {
+        cost = `${row.costEstimated ? '~' : ''}${Number(row.costPer1000).toLocaleString('vi-VN', { maximumFractionDigits: 3 })}`
+      }
+      const $score = $('<td>').text(score)
+      if (row.bad) $score.attr('title', `${row.bad} bản dịch sai nặng`)
+      $rows.append($('<tr>')
+        .toggleClass('zadark-ai-compare__active', !!row.active)
+        .append(
+          $name,
+          $score,
+          $('<td>').text(seconds),
+          $('<td>').text(cost),
+          $('<td>').append($dot(row.privacy).attr('title', (aiState.catalog && aiState.catalog.privacy.levels[row.privacy]) || ''))
+        ))
+    })
+    $overlay.find('.zadark-ai-compare__method').text(comparison.method || '')
+    $overlay.find('.zadark-ai-compare__tested').text(comparison.testedAt ? `Thử ngày ${String(comparison.testedAt).slice(0, 10).split('-').reverse().join('/')}.` : '')
+    $overlay.find('.zadark-ai-compare__standin').first().prop('hidden', !comparison.models.some((row) => row.standIn))
+    $overlay.find('.zadark-ai-compare__estimated').prop('hidden', !comparison.models.some((row) => row.costEstimated && row.costPer1000))
+    $overlay.find('.zadark-ai-compare__details').attr('href', comparison.detailsUrl || '#').prop('hidden', !comparison.detailsUrl)
+    $overlay.prop('hidden', false)
+    const activeRow = $rows.find('.zadark-ai-compare__active')[0]
+    const scroller = $overlay.find('.zadark-ai-compare__scroll')[0]
+    if (activeRow && scroller) {
+      scroller.scrollTop += activeRow.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 2
+    }
+  }
+
+  const closeComparison = () => {
+    aiState.compareOpen = false
+    renderComparison()
+  }
+
+  // ---- Rendering ----
+  // Cards, "Đang dùng" line and local model rows: cheap, redrawn on every local status poll.
+  const renderAiSummary = () => {
+    const $root = $(translateSettingsElName)
+    if (!$root.length) return
+    const card = activeCard()
+    $root.find('[data-translate-card]').each(function () {
+      const id = $(this).attr('data-translate-card')
+      $(this).toggleClass('zadark-ai-card--on', id === aiState.view).attr('aria-selected', id === aiState.view ? 'true' : 'false')
+      const $badge = $(this).find('.zadark-ai-card__badge')
+      if (id === card) $badge.text('Đang dùng').attr('data-kind', 'active').prop('hidden', false)
+      else if (id === 'local') $badge.text('Khuyên dùng').attr('data-kind', 'recommended').prop('hidden', false)
+      else $badge.prop('hidden', true)
+    })
+    $root.find('[data-translate-panel]').each(function () {
+      $(this).prop('hidden', $(this).attr('data-translate-panel') !== aiState.view)
+    })
+    $root.find('#js-ai-load-error').text(aiState.loadError ? `Không kết nối được dịch vụ dịch của ZaDark: ${aiState.loadError}` : '').prop('hidden', !aiState.loadError)
+    renderAiCurrent()
+    renderLocalModels()
+  }
+
+  // Everything, including the open panel (rebuilt: open lists close, typed key and pasted address are kept).
+  const renderAiSettings = () => {
+    const $root = $(translateSettingsElName)
+    if (!$root.length) return
+    renderAiSummary()
+    renderOwnAi()
+    if (aiState.view === 'signin') renderSigninPanel()
+    if (aiState.view === 'apikey') renderApiKeyPanel()
+    $root.find('#js-switch-openrouter-zdr').prop('checked', !!(aiState.status && aiState.status.settings && aiState.status.settings.openrouterZdr))
+    if (aiState.testResult) $root.find('#js-ai-test-result').text(aiState.testResult.text).attr('data-kind', aiState.testResult.kind)
+  }
+
+  // Small corner tip while the local model downloads (decision Q22): the user keeps chatting.
+  let downloadTipDismissed = false
+  let downloadTipWasInstalling = false
+  const renderDownloadTip = (selected) => {
+    const $tip = $(localTranslateDownloadTipElName)
+    if (selected.installing) {
+      const percent = (selected.installProgress && selected.installProgress.percent) || 0
+      downloadTipWasInstalling = true
+      $tip.find('.zadark-download-tip__text').text(`Đang tải AI dịch trên máy… ${percent}%. Bạn cứ chat tiếp.`)
+      $tip.find('progress').val(percent)
+      $tip.prop('hidden', downloadTipDismissed)
+      return
+    }
+    $tip.prop('hidden', true)
+    if (downloadTipWasInstalling && selected.installed) {
+      ZaDarkUtils.showToast('Đã tải xong AI dịch trên máy. Bấm Dịch ở tin nhắn để dùng.', { duration: 4000 })
+    }
+    downloadTipWasInstalling = false
+    downloadTipDismissed = false
+  }
+
+  const renderAiCurrent = () => {
+    const $current = $('#js-ai-current')
+    if (!isCloudEngine()) {
+      const selected = aiState.localStatus && aiState.localStatus.selected
+      if (selected && selected.installed) return $current.text(`Đang dùng: ${localModelName(selected)} trên máy này.`)
+      if (selected && selected.installing) return $current.text('Đang tải AI dịch trên máy. Bạn cứ chat tiếp.')
+      return $current.text('Chưa chọn AI dịch. Chọn một trong ba ô trên.')
+    }
+    const active = activeCloud()
+    if (!active) return $current.text('Chưa chọn AI dịch. Chọn một trong ba ô trên.')
+    const who = active.method === 'chatgpt' ? 'ChatGPT (đăng nhập)' : active.method === 'openrouter-signin' ? 'OpenRouter (đăng nhập)' : `${active.providerName || active.provider} (${active.method === 'apikey' ? 'API key' : 'trên máy bạn'})`
+    $current.text(`Đang dùng: ${who}${active.model ? ` · ${active.model}` : ''}.`)
+  }
+
+  const renderLocalModels = () => {
+    const status = aiState.localStatus
+    if (!status) return
     const $models = $(localTranslateModelsElName).empty()
+    const engineLocal = !isCloudEngine()
     ;(status.variants || []).forEach((variant) => {
       const selected = variant.id === status.selected.id
-      const is12b = String(variant.model || '').includes('12b')
-      const $row = $('<div>')
-        .addClass('zadark-translate-model')
-        .toggleClass('zadark-translate-model--selected', selected)
+      const info = ((aiState.catalog && aiState.catalog.localModels) || []).find((model) => model.id === variant.model) || {}
+      const inUse = engineLocal && selected && variant.installed
+      const $row = $('<div>').addClass('zadark-translate-model').toggleClass('zadark-translate-model--selected', inUse)
       const $copy = $('<div>').addClass('zadark-translate-model__copy')
       const $title = $('<div>').addClass('zadark-translate-model__title').text(localModelName(variant))
-      $title.append($('<span>')
-        .addClass('zadark-translate-model__badge')
-        .text(is12b ? 'Chất lượng cao' : 'Mặc định'))
-      const $meta = $('<div>')
-        .addClass('zadark-translate-model__meta')
-        .text(`${formatLocalTranslateBytes(variant.downloadEstimatedBytes || variant.estimatedBytes)} · ${localModelCapability(variant)}`)
-      $copy.append($title, $meta)
+      $title.append($('<span>').addClass('zadark-translate-model__size').text(formatLocalTranslateBytes(variant.downloadEstimatedBytes || variant.estimatedBytes)))
+      $copy.append($title)
+      if (String(variant.model || '').includes('12b')) $copy.append($('<div>').addClass('zadark-translate-model__meta').text(localModelCapability(variant)))
+      $copy.append($line(qualityLine(info.label, info.quality)), $line(localSpeedLine(variant.model)))
 
       const $actions = $('<div>').addClass('zadark-translate-model__actions')
       const $primary = $('<button>')
@@ -1642,10 +2192,10 @@
 
       if (variant.installing) {
         $primary.prop('disabled', true).text(`${variant.installProgress ? variant.installProgress.percent || 0 : 0}%`)
-      } else if (selected && variant.installed) {
-        $primary.prop('disabled', true).text('Đang dùng')
+      } else if (inUse) {
+        $primary.prop('disabled', true).addClass('zadark-translate-model__button--active').text('Đang dùng')
       } else if (variant.installed) {
-        $primary.attr('data-action', 'select').text('Sử dụng')
+        $primary.attr('data-action', 'select').text('Dùng')
       } else {
         $primary.attr('data-action', 'install').text('Tải xuống')
       }
@@ -1664,63 +2214,489 @@
     })
   }
 
-  let cloudProviders = []
+  // Ollama / LM Studio: a folded row inside "Trên máy" (decision Q39).
+  const renderOwnAi = () => {
+    const $state = $('#js-ai-own-state')
+    const $body = $('#js-ai-own-body').empty()
+    if (!$body.length) return
+    const active = activeCloud()
+    const inUse = active && active.method === 'localserver' ? active : null
+    const servers = aiState.servers || []
+    const running = servers.filter((server) => server.running)
+    const modelCount = running.reduce((sum, server) => sum + server.models.length, 0)
 
-  const cloudTranslateRequest = async (pathname, options = {}) => {
-    const res = await localTranslateFetch(`${getLocalTranslateApiUrl()}${pathname}`, options)
-    const json = await res.json()
-    if (!res.ok) throw new Error(json.message || 'Không thể kết nối dịch vụ dịch')
-    return json
-  }
-
-  const renderCloudTranslateConfig = (config) => {
-    cloudProviders = config.providers || cloudProviders
-    const $provider = $(cloudProviderElName).empty()
-    cloudProviders.forEach((provider) => $provider.append($('<option>').val(provider.id).text(provider.name)))
-    $provider.val(config.provider)
-    $(cloudModelElName).val(config.model || '')
-    $(cloudBaseUrlElName).val(config.provider === 'custom' ? config.baseUrl || '' : '')
-    $(cloudBaseUrlRowElName).prop('hidden', config.provider !== 'custom')
-    $(cloudApiKeyElName).val('').attr('placeholder', config.hasApiKey ? 'Đã lưu an toàn' : 'Nhập API key')
-    $(cloudStatusElName).text(config.hasApiKey ? 'API key đã được lưu an toàn trên máy.' : 'Chưa lưu API key.')
-  }
-
-  const loadCloudTranslateConfig = async () => {
-    try {
-      renderCloudTranslateConfig(await cloudTranslateRequest('/cloud-translate/config'))
-    } catch (error) {
-      $(cloudStatusElName).text(error.message)
+    $state.empty()
+    if (aiState.serversLoading && !aiState.servers) {
+      $state.append($dot('none'), document.createTextNode('Đang tìm...'))
+    } else if (inUse) {
+      $state.append($dot('green'), document.createTextNode(`Đang dùng: ${inUse.providerName || inUse.provider}`))
+    } else if (running.length) {
+      $state.append($dot('green'), document.createTextNode(`Đang chạy: ${modelCount} model`))
+    } else if (aiState.servers) {
+      $state.append($dot('none'), document.createTextNode('Chưa thấy Ollama/LM Studio'))
     }
-  }
+    if (!aiState.servers) return
 
-  const cloudConfigPayload = () => ({
-    provider: $(cloudProviderElName).val(),
-    model: $(cloudModelElName).val().trim(),
-    baseUrl: $(cloudBaseUrlElName).val().trim(),
-    ...($(cloudApiKeyElName).val().trim() ? { apiKey: $(cloudApiKeyElName).val().trim() } : {})
-  })
+    const $refresh = $('<button>').attr('type', 'button').addClass('zadark-ai-button').text(aiState.serversLoading ? 'Đang tìm...' : 'Tìm lại').prop('disabled', aiState.serversLoading)
+    $refresh.on('click', loadOwnServers)
 
-  const saveCloudTranslateConfig = async () => {
-    const config = await cloudTranslateRequest('/cloud-translate/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cloudConfigPayload())
+    if (!running.length) {
+      $body.append($('<p>').addClass('zadark-ai-hint').text('Chưa thấy Ollama hay LM Studio đang chạy trên máy này.'))
+      const $actions = $('<div>').addClass('zadark-ai-actions')
+      servers.forEach((server) => $actions.append($externalButton(server.installUrl, `Tải ${server.name}`)))
+      $actions.append($refresh)
+      $body.append($actions, $('<p>').addClass('zadark-ai-hint').text('Đã cài rồi? Mở app đó, rồi bấm Tìm lại.'))
+      return
+    }
+
+    const $servers = $('<div>').addClass('zadark-ai-servers')
+    servers.forEach((server) => {
+      const $row = $('<div>').addClass('zadark-ai-server')
+      const state = !server.running ? 'chưa chạy' : server.models.length ? `đang chạy · ${server.models.length} model` : 'đang chạy, chưa có model'
+      $row.append($dot(server.running ? 'green' : 'none'), $('<b>').text(server.name), $('<span>').text(state))
+      if (!server.running) $row.append($('<a>').attr({ href: server.installUrl, target: '_blank', rel: 'noopener noreferrer' }).text(`Tải ${server.name} ↗`))
+      $servers.append($row)
     })
-    renderCloudTranslateConfig(config)
-    return config
+    $body.append($servers)
+
+    running.filter((server) => !server.models.length).forEach((server) => {
+      $body.append($('<p>').addClass('zadark-ai-hint').text(`${server.name} đang chạy nhưng chưa có model nào. Tải một model trong ${server.name}, rồi bấm Tìm lại.`))
+    })
+
+    running.filter((server) => server.models.length).forEach((server) => {
+      const serverInUse = inUse && inUse.provider === server.id
+      const $block = $('<div>').addClass('zadark-ai-own-server')
+      $block.append($modelPicker({
+        method: 'localserver',
+        provider: server.id,
+        selectedId: serverInUse ? inUse.model : '',
+        costNote: '',
+        onPick: (item) => selectCloudChoice({ method: 'localserver', provider: server.id, model: item.id }, `Đang dùng ${server.name} · ${item.label}`)
+      }).prepend($('<p>').addClass('zadark-ai-own-server__name').text(server.name)))
+      const $use = $('<div>').addClass('zadark-ai-actions')
+      if (serverInUse) {
+        $use.append($('<span>').addClass('zadark-ai-in-use').text('✓ Đang dùng'))
+      } else {
+        const $button = $('<button>').attr('type', 'button').addClass('zadark-ai-button zadark-ai-button--primary').text(`Dùng ${server.name}`)
+        $button.on('click', () => selectCloudChoice({ method: 'localserver', provider: server.id }, `Đang dùng ${server.name}`))
+        $use.append($button)
+      }
+      $block.append($use)
+      const privacy = privacyOf(server.privacyKey || server.id)
+      if (privacy) $block.append($('<p>').addClass('zadark-ai-hint zadark-ai-hint--ok').text(`✓ ${privacy.headline}`))
+      $body.append($block)
+    })
+
+    $body.append($('<div>').addClass('zadark-ai-actions').append($refresh))
   }
 
-  const setTranslateEngineUI = (engine) => {
-    const cloud = engine === 'cloud'
-    $(translateEngineElName).removeClass('selected').filter(`[data-translate-engine="${cloud ? 'cloud' : 'local'}"]`).addClass('selected')
-    $(localTranslateSettingsElName).prop('hidden', cloud)
-    $(cloudTranslateSettingsElName).prop('hidden', !cloud)
-    $(translateFootnotesSettingElName).prop('hidden', cloud)
-    $(switchTranslateFootnotesElName).prop('disabled', cloud)
-    $('#js-translate-settings-heading').text(cloud ? 'API đám mây' : 'Dịch trên máy')
-    $('#js-translate-settings-description').text(cloud
-      ? 'Dùng API khi máy không phù hợp để chạy model cục bộ.'
-      : 'Riêng tư và miễn phí. Tin nhắn được xử lý trên máy tính này.')
+  const keepInputValue = ($root, selector) => {
+    const value = $root.find(selector).val()
+    return () => { if (value) $root.find(selector).val(value) }
+  }
+
+  // "Đăng nhập": ChatGPT and OpenRouter side by side, browser Allow page, paste fallback (decision Q37).
+  const renderSigninPanel = () => {
+    const $panel = $('#js-ai-panel-signin')
+    const restorePaste = keepInputValue($panel, '.js-ai-paste-input')
+    $panel.empty()
+    const status = aiState.status || { signIn: {} }
+    const active = activeCloud()
+    const waiting = SIGNIN_METHODS.find((method) => aiState.logins[method.id] && aiState.logins[method.id].status === 'waiting')
+    if (!aiState.signinFocus) {
+      const signedIn = SIGNIN_METHODS.find((method) => status.signIn[method.id] && status.signIn[method.id].signedIn)
+      aiState.signinFocus = active && cardOfMethod(active.method) === 'signin' ? active.method : signedIn ? signedIn.id : ''
+    }
+
+    const $methods = $('<div>').addClass('zadark-ai-logins')
+    SIGNIN_METHODS.forEach((method) => {
+      const signedIn = status.signIn[method.id] && status.signIn[method.id].signedIn
+      const login = aiState.logins[method.id]
+      const inUse = active && active.method === method.id
+      const $box = $('<div>').addClass('zadark-ai-login')
+        .toggleClass('zadark-ai-login--on', aiState.signinFocus === method.id)
+        .attr({ role: 'button', tabindex: '0', 'aria-label': `Xem ${method.name}` })
+      const $copy = $('<div>').addClass('zadark-ai-login__copy').append($('<b>').text(method.name), $('<span>').text(method.text))
+      const $action = $('<div>').addClass('zadark-ai-login__action')
+      if (login && login.status === 'waiting') {
+        const $cancel = $('<button>').attr('type', 'button').addClass('zadark-ai-button').text('Huỷ')
+        $cancel.on('click', (event) => { event.stopPropagation(); cancelSignin(method.id) })
+        $action.append($('<span>').addClass('zadark-ai-waiting').text('Đang chờ trình duyệt…'), $cancel)
+      } else if (inUse) {
+        $action.append($('<span>').addClass('zadark-ai-in-use').text('✓ Đang dùng'))
+      } else if (signedIn) {
+        const $use = $('<button>').attr('type', 'button').addClass('zadark-ai-button zadark-ai-button--primary').text('Dùng')
+        $use.on('click', (event) => {
+          event.stopPropagation()
+          aiState.signinFocus = method.id
+          selectCloudChoice({ method: method.id }, `Đang dùng ${method.name}`)
+        })
+        $action.append($('<span>').addClass('zadark-ai-signed').text('✓ Đã đăng nhập'), $use)
+      } else {
+        const $start = $('<button>').attr('type', 'button').addClass('zadark-ai-button zadark-ai-button--primary').text('Đăng nhập')
+        $start.on('click', (event) => { event.stopPropagation(); startSignin(method.id) })
+        $action.append($start)
+      }
+      $box.on('click keydown', (event) => {
+        if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return
+        if (event.type === 'keydown') event.preventDefault()
+        aiState.signinFocus = method.id
+        renderAiSettings()
+      })
+      $methods.append($box.append($copy, $action))
+    })
+    $panel.append($methods)
+
+    if (aiState.signinError) {
+      $panel.append($('<p>').addClass('zadark-ai-message zadark-ai-message--error').text(`✕ ${aiState.signinError.message}`))
+    }
+
+    if (waiting) {
+      const login = aiState.logins[waiting.id]
+      const $wait = $('<div>').addClass('zadark-ai-signin-wait')
+      $wait.append($('<p>').addClass('zadark-ai-hint').text(`Trang đăng nhập ${waiting.name} đã mở trong trình duyệt. Bấm cho phép ở đó, rồi quay lại đây.`))
+      const $links = $('<div>').addClass('zadark-ai-actions')
+      $links.append($externalButton(login.authUrl, 'Mở lại trang đăng nhập'))
+      if (login.canPaste && !aiState.pasteOpen) {
+        const $openPaste = $('<button>').attr('type', 'button').addClass('zadark-ai-link').text('Trình duyệt báo “không truy cập được trang”? Dán địa chỉ vào đây')
+        $openPaste.on('click', () => { aiState.pasteOpen = true; renderAiSettings(); $('.js-ai-paste-input').trigger('focus') })
+        $links.append($openPaste)
+      }
+      $wait.append($links)
+      if (login.canPaste && aiState.pasteOpen) {
+        const $form = $('<form>').addClass('zadark-ai-paste')
+        $form.append(
+          $('<label>').attr('for', 'js-ai-paste-input').text('Chép cả địa chỉ trên thanh địa chỉ của trình duyệt, dán vào ô này:'),
+          $('<div>').addClass('zadark-ai-inline').append(
+            $('<input>').attr({ id: 'js-ai-paste-input', placeholder: 'http://127.0.0.1:...', autocomplete: 'off', spellcheck: 'false' }).addClass('zadark-input js-ai-paste-input'),
+            $('<button>').attr('type', 'submit').addClass('zadark-ai-button zadark-ai-button--primary').text('Xong')
+          )
+        )
+        $form.on('submit', (event) => {
+          event.preventDefault()
+          pasteSignin(waiting.id, $form.find('.js-ai-paste-input').val())
+        })
+        $wait.append($form)
+      }
+      $panel.append($wait)
+    } else if (!aiState.signinFocus) {
+      $panel.append($('<p>').addClass('zadark-ai-hint').text('Dùng tài khoản bạn đã có, không cần API key. ZaDark mở trình duyệt để bạn bấm cho phép, rồi tự quay lại Zalo.'))
+    }
+
+    const focus = signinMethodOf(aiState.signinFocus)
+    if (focus) {
+      const signedIn = status.signIn[focus.id] && status.signIn[focus.id].signedIn
+      const inUse = active && active.method === focus.id
+      const $columns = $('<div>').addClass('zadark-ai-columns')
+      const $left = $('<div>').addClass('zadark-ai-column')
+      if (signedIn) {
+        const $signed = $('<div>').addClass('zadark-ai-signed-row')
+        const $out = $('<button>').attr('type', 'button').addClass('zadark-ai-button').text('Đăng xuất')
+        $out.on('click', () => signOut(focus.id))
+        $signed.append($('<span>').addClass('zadark-ai-signed-row__check').text('✓'), $('<div>').append($('<b>').text('Đã đăng nhập'), $('<span>').text(focus.name)), $out)
+        $left.append($signed)
+        $left.append($modelPicker({
+          method: focus.id,
+          provider: '',
+          selectedId: inUse ? active.model : '',
+          costNote: focus.costNote,
+          allowMore: focus.id === 'openrouter-signin',
+          onPick: (item) => selectCloudChoice({ method: focus.id, model: item.id }, `Đang dùng ${focus.name} · ${item.label}`)
+        }))
+        $left.append($contextToggle())
+      } else {
+        $left.append($('<p>').addClass('zadark-ai-hint').text(`Đăng nhập ${focus.name} để chọn model. Đọc thẻ bên cạnh trước khi dùng.`))
+      }
+      $columns.append($left, $('<div>').addClass('zadark-ai-column').append($privacyCard(focus.id === 'chatgpt' ? 'chatgpt' : 'openrouter')))
+      $panel.append($columns)
+    }
+    restorePaste()
+  }
+
+  const startSignin = async (method) => {
+    aiState.signinFocus = method
+    aiState.signinError = null
+    aiState.pasteOpen = false
+    renderAiSettings()
+    try {
+      const login = await aiRequest('/cloud-translate/signin/start', { method: 'POST', body: { method } })
+      aiState.logins[method] = login
+      openExternalUrl(login.authUrl)
+      pollSignin(method)
+    } catch (error) {
+      aiState.signinError = { method, message: error.message }
+    }
+    renderAiSettings()
+  }
+
+  const finishSignin = async (method, login) => {
+    delete aiState.logins[method]
+    aiState.pasteOpen = false
+    if (login.status === 'done') {
+      ZaDarkStorage.saveTranslateEngine('cloud')
+      dropModelLists(method, '')
+      try {
+        await loadAiStatus()
+      } catch (error) {}
+      ZaDarkUtils.showToast(`Đã đăng nhập ${signinMethodOf(method).name}`)
+    } else if (login.status === 'error') {
+      aiState.signinError = { method, message: (login.error && login.error.message) || 'Đăng nhập chưa xong. Hãy thử lại.' }
+    }
+    renderAiSettings()
+  }
+
+  const pollSignin = (method) => {
+    clearTimeout(signinTimers[method])
+    signinTimers[method] = setTimeout(async () => {
+      const login = aiState.logins[method]
+      if (!login || login.status !== 'waiting') return
+      try {
+        const next = await aiRequest(`/cloud-translate/signin/status?loginId=${encodeURIComponent(login.loginId)}`)
+        if (aiState.logins[method] !== login) return
+        if (next.status === 'waiting') {
+          aiState.logins[method] = { ...login, ...next }
+          return pollSignin(method)
+        }
+        finishSignin(method, next)
+      } catch (error) {
+        if (error.status === 404) return finishSignin(method, { status: 'error', error: { message: 'Phiên đăng nhập đã hết hạn. Hãy bấm Đăng nhập lại.' } })
+        pollSignin(method)
+      }
+    }, 1500)
+  }
+
+  const pasteSignin = async (method, text) => {
+    const login = aiState.logins[method]
+    if (!login || !String(text || '').trim()) return
+    aiState.signinError = null
+    try {
+      const next = await aiRequest('/cloud-translate/signin/paste', { method: 'POST', body: { loginId: login.loginId, text: String(text).trim() } })
+      if (next.status !== 'waiting') return finishSignin(method, next)
+    } catch (error) {
+      aiState.signinError = { method, message: error.message }
+    }
+    renderAiSettings()
+  }
+
+  const cancelSignin = async (method) => {
+    const login = aiState.logins[method]
+    clearTimeout(signinTimers[method])
+    delete aiState.logins[method]
+    aiState.pasteOpen = false
+    renderAiSettings()
+    if (!login) return
+    try {
+      await aiRequest('/cloud-translate/signin/cancel', { method: 'POST', body: { loginId: login.loginId } })
+    } catch (error) {}
+  }
+
+  const signOut = async (method) => {
+    try {
+      await aiRequest('/cloud-translate/signout', { method: 'POST', body: { method } })
+      dropModelLists(method, '')
+      await loadAiStatus()
+      ZaDarkUtils.showToast(`Đã đăng xuất ${signinMethodOf(method).name}`)
+    } catch (error) {
+      ZaDarkUtils.showToast(error.message, { className: 'toastify--error', duration: 4000 })
+    }
+    renderAiSettings()
+  }
+
+  // "API key": one company list + one key box + Kiểm tra + model picker, privacy card beside (decision Q38).
+  const $fieldRow = (label, $control) => $('<div>').addClass('zadark-ai-field').append($('<span>').addClass('zadark-ai-field__label').text(label), $control)
+
+  const renderApiKeyPanel = () => {
+    const $panel = $('#js-ai-panel-apikey')
+    const restoreInputs = ['.js-ai-key-input', '.js-ai-custom-url', '.js-ai-custom-model'].map((selector) => keepInputValue($panel, selector))
+    $panel.empty()
+    const providers = ((aiState.catalog && aiState.catalog.apiKeyProviders) || [])
+      .slice().sort((a, b) => Number(!!a.custom) - Number(!!b.custom))
+    if (!providers.length) return
+    const status = aiState.status || { apiKeys: {} }
+    const active = activeCloud()
+    if (!apiProviderOf(aiState.apiProvider)) {
+      const saved = providers.find((provider) => status.apiKeys[provider.id])
+      aiState.apiProvider = active && active.method === 'apikey' ? active.provider : saved ? saved.id : providers[0].id
+    }
+    const provider = apiProviderOf(aiState.apiProvider)
+    const name = provider.custom ? 'máy chủ này' : provider.name
+    const hasKey = !!status.apiKeys[provider.id]
+    const inUse = active && active.method === 'apikey' && active.provider === provider.id
+
+    const $left = $('<div>').addClass('zadark-ai-column')
+    const providerItems = providers.map((item) => ({
+      id: item.id,
+      label: providerLabel(item),
+      dot: (privacyOf(item.privacyKey) || {}).level,
+      right: status.apiKeys[item.id] ? '✓ Đã lưu' : ''
+    }))
+    $left.append($fieldRow('Công ty', $dropdown({
+      name: 'api-provider',
+      label: 'Chọn công ty AI',
+      items: providerItems,
+      selectedId: provider.id,
+      onPick: (item) => {
+        aiState.apiProvider = item.id
+        aiState.apiCheck = null
+        renderAiSettings()
+      }
+    })))
+
+    const $form = $('<form>').addClass('zadark-ai-column')
+    const $check = $('<button>').attr('type', 'submit').addClass('zadark-ai-button zadark-ai-button--primary').text('Kiểm tra')
+    const $key = $('<input>')
+      .attr({ type: 'password', autocomplete: 'off', spellcheck: 'false', 'aria-label': `API key của ${name}` })
+      .addClass('zadark-input js-ai-key-input')
+    if (provider.custom) {
+      // Q44: address, optional key, model name; the key only ever goes to this address (backend customFetch).
+      const custom = status.custom || {}
+      const $url = $('<input>')
+        .attr({ type: 'url', placeholder: 'https://may-chu-cua-ban.com/v1', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Địa chỉ máy chủ' })
+        .addClass('zadark-input js-ai-custom-url')
+        .val(custom.baseUrl || '')
+      const $model = $('<input>')
+        .attr({ placeholder: 'Không bắt buộc nếu máy chủ có danh sách', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Tên model' })
+        .addClass('zadark-input js-ai-custom-model')
+      $key.attr('placeholder', custom.hasKey ? 'Đã lưu key. Dán key mới để thay.' : 'Không bắt buộc, nếu máy chủ cần')
+      $form.append($fieldRow('Địa chỉ', $url), $fieldRow('API key', $key), $fieldRow('Tên model', $('<div>').addClass('zadark-ai-inline').append($model, $check)))
+      $form.on('submit', (event) => {
+        event.preventDefault()
+        saveCustomServer($url.val(), $key.val(), $model.val(), $check)
+      })
+    } else {
+      $key.attr('placeholder', hasKey ? 'Đã lưu key. Dán key mới để thay.' : `Dán key vào đây${provider.keyHint ? ` (${provider.keyHint})` : ''}`)
+      $form.append($fieldRow('API key', $('<div>').addClass('zadark-ai-inline').append($key, $check)))
+      $form.on('submit', (event) => {
+        event.preventDefault()
+        saveApiKey(provider, $key.val(), $check)
+      })
+    }
+    $left.append($form)
+
+    const check = aiState.apiCheck && aiState.apiCheck.provider === provider.id ? aiState.apiCheck : null
+    if (check) $left.append($('<p>').addClass(`zadark-ai-message zadark-ai-message--${check.kind}`).text(check.text))
+
+    const $keyLinks = $('<div>').addClass('zadark-ai-actions')
+    if (provider.keyUrl) {
+      let host = provider.keyUrl
+      try { host = new URL(provider.keyUrl).host } catch (error) {}
+      $keyLinks.append($('<a>').addClass('zadark-ai-link').attr({ href: provider.keyUrl, target: '_blank', rel: 'noopener noreferrer' }).append(
+        document.createTextNode('Lấy key ở đâu? ↗ '), $('<code>').text(host)))
+    }
+    if (hasKey) {
+      if (inUse) {
+        $keyLinks.append($('<span>').addClass('zadark-ai-in-use').text('✓ Đang dùng'))
+      } else {
+        const $use = $('<button>').attr('type', 'button').addClass('zadark-ai-button zadark-ai-button--primary').text(`Dùng ${name}`)
+        $use.on('click', () => selectCloudChoice({ method: 'apikey', provider: provider.id }, `Đang dùng ${name}`))
+        $keyLinks.append($use)
+      }
+      const $delete = $('<button>').attr('type', 'button').addClass('zadark-ai-button zadark-ai-button--quiet').text(provider.custom ? 'Xoá máy chủ' : 'Xoá key')
+      $delete.on('click', () => deleteApiKey(provider))
+      $keyLinks.append($delete)
+    }
+    if ($keyLinks.children().length) $left.append($keyLinks)
+
+    $left.append($modelPicker({
+      method: 'apikey',
+      provider: provider.id,
+      selectedId: inUse ? active.model : '',
+      disabled: !hasKey,
+      disabledText: provider.custom ? 'Lưu địa chỉ trước để chọn model' : '',
+      emptyText: provider.custom ? 'Máy chủ không có danh sách model. Gõ tên model ở ô "Tên model" rồi bấm Kiểm tra.' : '',
+      costNote: provider.custom ? '' : API_KEY_COST_NOTE,
+      allowMore: !provider.custom,
+      onPick: (item) => selectCloudChoice({ method: 'apikey', provider: provider.id, model: item.id }, `Đang dùng ${name} · ${item.label}`)
+    }))
+    $left.append($contextToggle())
+
+    $panel.append($('<div>').addClass('zadark-ai-columns').append($left, $('<div>').addClass('zadark-ai-column').append($privacyCard(provider.privacyKey))))
+    restoreInputs.forEach((restore) => restore())
+  }
+
+  const saveCustomServer = async (rawUrl, rawKey, rawModel, $button) => {
+    const baseUrl = String(rawUrl || '').trim()
+    const key = String(rawKey || '').trim()
+    const model = String(rawModel || '').trim()
+    const fail = (text) => {
+      aiState.apiCheck = { provider: 'custom', kind: 'error', text: `✕ ${text} Chưa lưu gì.` }
+      renderAiSettings()
+    }
+    if (!baseUrl) return fail('Hãy nhập địa chỉ máy chủ.')
+    if (key && (key.length < 6 || /\s/.test(key))) return fail('Key quá ngắn hoặc có dấu cách. Hãy dán đúng cả key.')
+    $button.prop('disabled', true).text('Đang kiểm tra...')
+    try {
+      const json = await aiRequest('/cloud-translate/api-key', {
+        method: 'POST',
+        body: { provider: 'custom', baseUrl, ...(key ? { key } : {}), ...(model ? { model } : {}), select: true }
+      })
+      if (json.active) ZaDarkStorage.saveTranslateEngine('cloud')
+      const result = json.check || {}
+      aiState.apiCheck = result.ok
+        ? { provider: 'custom', kind: 'ok', text: `✓ Máy chủ trả lời sau ${formatNumberVi(result.ms / 1000)} giây. Đã lưu.${json.active ? '' : ' Chọn model bên dưới để dùng.'}` }
+        : { provider: 'custom', kind: 'warn', text: `! Đã lưu địa chỉ, nhưng chưa kiểm tra được: ${result.message || ''}` }
+      dropModelLists('apikey', 'custom')
+      await loadAiStatus()
+      $(translateSettingsElName).find('.js-ai-key-input, .js-ai-custom-model').val('')
+    } catch (error) {
+      return fail(error.message)
+    }
+    renderAiSettings()
+  }
+
+  const saveApiKey = async (provider, rawKey, $button) => {
+    const key = String(rawKey || '').trim()
+    if (key.length < 8 || /\s/.test(key)) {
+      aiState.apiCheck = { provider: provider.id, kind: 'error', text: '✕ Key quá ngắn hoặc có dấu cách. Hãy dán đúng cả key. Chưa lưu gì.' }
+      return renderAiSettings()
+    }
+    $button.prop('disabled', true).text('Đang kiểm tra...')
+    try {
+      const json = await aiRequest('/cloud-translate/api-key', { method: 'POST', body: { provider: provider.id, key, select: true } })
+      ZaDarkStorage.saveTranslateEngine('cloud')
+      aiState.apiCheck = json.check && json.check.ok
+        ? { provider: provider.id, kind: 'ok', text: `✓ Key dùng được (trả lời sau ${formatNumberVi(json.check.ms / 1000)} giây). Đã lưu.` }
+        : { provider: provider.id, kind: 'warn', text: `! Đã lưu key, nhưng chưa kiểm tra được lúc này: ${(json.check && json.check.message) || ''}` }
+      dropModelLists('apikey', provider.id)
+      await loadAiStatus()
+      $(translateSettingsElName).find('.js-ai-key-input').val('')
+    } catch (error) {
+      aiState.apiCheck = { provider: provider.id, kind: 'error', text: `✕ ${error.message} Chưa lưu gì.` }
+    }
+    renderAiSettings()
+  }
+
+  const deleteApiKey = async (provider) => {
+    try {
+      await aiRequest(`/cloud-translate/api-key?provider=${encodeURIComponent(provider.id)}`, { method: 'DELETE' })
+      aiState.apiCheck = null
+      await loadAiStatus()
+      ZaDarkUtils.showToast(provider.custom ? 'Đã xoá máy chủ' : `Đã xoá key ${provider.name}`)
+    } catch (error) {
+      ZaDarkUtils.showToast(error.message, { className: 'toastify--error', duration: 4000 })
+    }
+    renderAiSettings()
+  }
+
+  const showAiView = (view) => {
+    aiState.view = view
+    closeDropdowns()
+    renderAiSettings()
+    if (view === 'local' && !aiState.servers) loadOwnServers()
+  }
+
+  const testActiveCloud = async ($button) => {
+    $button.prop('disabled', true)
+    aiState.testResult = { kind: 'info', text: 'Đang kiểm tra...' }
+    renderAiSettings()
+    try {
+      const json = await aiRequest('/cloud-translate/test', { method: 'POST', body: {} })
+      aiState.testResult = { kind: 'ok', text: `✓ ${json.model || json.provider} trả lời sau ${formatNumberVi(json.latencyMs / 1000)} giây.` }
+    } catch (error) {
+      aiState.testResult = { kind: 'error', text: `✕ ${error.message}` }
+    }
+    $button.prop('disabled', false)
+    renderAiSettings()
   }
 
   const getLocalOcrStatus = async () => {
@@ -2048,26 +3024,25 @@
         </div>
       </div>
 
-      <div class="zadark-panel">
-        <div class="zadark-panel__body">
-          <div style="padding: 8px 0;">
-            <button id="js-btn-open-devtools" class="zadark-btn zadark-btn--secondary" style="width: 100%; margin-bottom: 8px;">
-              Mở Developer Tools (Debug)
+      <details class="zadark-popup-advanced">
+        <summary>Nâng cao</summary>
+        <div class="zadark-popup-advanced__body">
+          <button id="js-btn-open-devtools" class="zadark-btn zadark-btn--secondary" style="width: 100%; margin-bottom: 8px;">
+            Mở Developer Tools (Debug)
+          </button>
+          <div style="display: flex; gap: 8px;">
+            <button id="js-btn-view-logs" class="zadark-btn zadark-btn--secondary" style="flex: 1;">
+              Xem Debug Logs
             </button>
-            <div style="display: flex; gap: 8px;">
-              <button id="js-btn-view-logs" class="zadark-btn zadark-btn--secondary" style="flex: 1;">
-                Xem Debug Logs
-              </button>
-              <button id="js-btn-export-logs" class="zadark-btn zadark-btn--secondary" style="flex: 1;">
-                Xuất Logs
-              </button>
-            </div>
-            <button id="js-btn-clear-logs" class="zadark-btn zadark-btn--secondary" style="width: 100%; margin-top: 8px; font-size: 0.75rem;">
-              Xóa Debug Logs
+            <button id="js-btn-export-logs" class="zadark-btn zadark-btn--secondary" style="flex: 1;">
+              Xuất Logs
             </button>
           </div>
+          <button id="js-btn-clear-logs" class="zadark-btn zadark-btn--secondary" style="width: 100%; margin-top: 8px; font-size: 0.75rem;">
+            Xóa Debug Logs
+          </button>
         </div>
-      </div>
+      </details>
     </div>
   `
 
@@ -2082,41 +3057,80 @@
   const translateSettingsDialogHTML = `
     <div id="zadark-translate-settings" role="dialog" aria-modal="true" aria-labelledby="zadark-translate-settings-title" hidden>
       <div class="zadark-translate-settings__window">
-        <aside class="zadark-translate-settings__sidebar">
+        <header class="zadark-translate-settings__top">
           <h2 id="zadark-translate-settings-title">Dịch AI</h2>
-          <button type="button" data-translate-engine="local">Trên máy</button>
-          <button type="button" data-translate-engine="cloud">API đám mây</button>
-        </aside>
-        <main class="zadark-translate-settings__main">
           <button id="js-close-translate-settings" type="button" class="zadark-translate-settings__close" aria-label="Đóng">×</button>
-          <header class="zadark-translate-settings__header">
-            <h2 id="js-translate-settings-heading">Dịch trên máy</h2>
-            <p id="js-translate-settings-description"></p>
-          </header>
+        </header>
+        <div id="js-ai-compare" class="zadark-ai-compare" hidden>
+          <section class="zadark-ai-compare__box" role="dialog" aria-modal="true" aria-labelledby="zadark-ai-compare-title">
+            <header class="zadark-ai-compare__top">
+              <h3 id="zadark-ai-compare-title">So sánh các AI</h3>
+              <button id="js-ai-compare-close" type="button" class="zadark-translate-settings__close" aria-label="Đóng bảng so sánh">×</button>
+            </header>
+            <div class="zadark-ai-compare__scroll">
+              <table class="zadark-ai-compare__table">
+                <colgroup><col class="zadark-ai-compare__col-model"><col><col><col class="zadark-ai-compare__col-cost"><col class="zadark-ai-compare__col-dot"></colgroup>
+                <thead>
+                  <tr><th scope="col">Model</th><th scope="col">Điểm /5</th><th scope="col">Tốc độ (giây)</th><th scope="col">Chi phí 1.000 tin (US$)</th><th scope="col"><span class="zadark-ai-compare__sr">Quyền riêng tư</span></th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="zadark-ai-compare__method"></p>
+            <p class="zadark-ai-compare__standin">* Điểm đo trên một model gần giống, chưa đo chính model này.</p>
+            <p class="zadark-ai-compare__standin zadark-ai-compare__estimated">~ Chi phí ước tính từ bảng giá, chưa đo thật.</p>
+            <p class="zadark-ai-compare__foot">
+              <span class="zadark-ai-compare__tested"></span>
+              <a class="zadark-ai-link zadark-ai-compare__details" href="#" target="_blank" rel="noopener noreferrer">Xem chi tiết trên GitHub ↗</a>
+            </p>
+          </section>
+        </div>
+        <div class="zadark-translate-settings__body">
+          <p id="js-ai-load-error" class="zadark-ai-message zadark-ai-message--error" hidden></p>
+          <div class="zadark-ai-cards" role="tablist" aria-label="Cách dịch">
+            <button type="button" role="tab" class="zadark-ai-card" data-translate-card="local">
+              <b>Trên máy</b><span>Miễn phí, riêng tư</span><em class="zadark-ai-card__badge" hidden></em>
+            </button>
+            <button type="button" role="tab" class="zadark-ai-card" data-translate-card="signin">
+              <b>Đăng nhập</b><span>ChatGPT, OpenRouter</span><em class="zadark-ai-card__badge" hidden></em>
+            </button>
+            <button type="button" role="tab" class="zadark-ai-card" data-translate-card="apikey">
+              <b>API key</b><span>Claude, Gemini, Groq…</span><em class="zadark-ai-card__badge" hidden></em>
+            </button>
+          </div>
+          <p id="js-ai-current" class="zadark-ai-current" aria-live="polite"></p>
 
-          <section class="zadark-translate-settings__section">
+          <section class="zadark-ai-panel" data-translate-panel="local" hidden>
+            <h3 class="zadark-ai-heading">Model AI trên máy</h3>
+            <p id="js-local-translate-status" class="zadark-translate-settings__status">Đang kiểm tra...</p>
+            <div id="js-local-translate-models" class="zadark-translate-models" aria-live="polite"></div>
+            <progress id="js-local-translate-progress" class="zadark-local-translate-progress" max="100" value="0" hidden></progress>
+            <details id="js-ai-own" class="zadark-ai-fold">
+              <summary><span>Dùng AI của bạn (Ollama, LM Studio)</span><span id="js-ai-own-state" class="zadark-ai-fold__state"></span></summary>
+              <div id="js-ai-own-body" class="zadark-ai-fold__body"></div>
+            </details>
+          </section>
+          <section id="js-ai-panel-signin" class="zadark-ai-panel" data-translate-panel="signin" hidden></section>
+          <section id="js-ai-panel-apikey" class="zadark-ai-panel" data-translate-panel="apikey" hidden></section>
+
+          <section class="zadark-ai-common">
             <label class="zadark-translate-settings__row">
-              <span>Ngôn ngữ đích</span>
+              <span>Dịch sang</span>
               <select id="js-select-translate-target" class="zadark-select"></select>
             </label>
-            <div id="js-translate-footnotes-setting" class="zadark-translate-settings__row">
-              <span>Ghi chú ngữ cảnh do AI tạo</span>
-              <label class="zadark-toggle">
+            <label class="zadark-translate-settings__row">
+              <span>Giải thích thành ngữ, từ văn hoá (AI)</span>
+              <span class="zadark-toggle">
                 <input type="checkbox" id="js-switch-translate-footnotes">
                 <span></span>
-              </label>
-            </div>
+              </span>
+            </label>
           </section>
 
-          <div id="js-local-translate-settings">
-            <section class="zadark-translate-settings__section">
-              <h3>Model trên máy</h3>
-              <p id="js-local-translate-status" class="zadark-translate-settings__status">Đang kiểm tra...</p>
-              <div id="js-local-translate-models" class="zadark-translate-models" aria-live="polite"></div>
-              <progress id="js-local-translate-progress" class="zadark-local-translate-progress" max="100" value="0" hidden></progress>
-            </section>
-            <section class="zadark-translate-settings__section">
-              <h3>Tăng tốc phần cứng</h3>
+          <details class="zadark-ai-fold zadark-ai-advanced">
+            <summary><span>Nâng cao</span></summary>
+            <div class="zadark-ai-fold__body">
+              <h3 class="zadark-ai-heading">Tăng tốc phần cứng (AI trên máy)</h3>
               <label class="zadark-translate-settings__row">
                 <span>Chế độ</span>
                 <select id="js-select-local-translate-accelerator" class="zadark-select">
@@ -2131,9 +3145,7 @@
                 <button id="js-button-reprobe-local-translate" type="button">Kiểm tra lại</button>
                 <button id="js-button-delete-local-translate-accelerator" type="button" class="btn-del" hidden>Xoá bộ tăng tốc</button>
               </div>
-            </section>
-            <section class="zadark-translate-settings__section">
-              <h3>Dữ liệu bổ sung</h3>
+              <h3 class="zadark-ai-heading">Dữ liệu trên máy</h3>
               <div class="zadark-translate-settings__row">
                 <span id="js-local-ocr-status">OCR ảnh: đang kiểm tra...</span>
                 <button id="js-button-delete-local-ocr" type="button" class="btn-del" disabled>Xoá OCR</button>
@@ -2142,26 +3154,27 @@
                 <span>Thư mục model</span>
                 <input id="js-input-local-translate-storage-path" class="zadark-input" placeholder="Mặc định">
               </label>
-            </section>
-          </div>
-
-          <div id="js-cloud-translate-settings" hidden>
-            <section class="zadark-translate-settings__section zadark-cloud-translate">
-              <p class="zadark-cloud-translate__notice">Tin nhắn và ngữ cảnh gần đây sẽ được gửi đến nhà cung cấp bạn chọn. Nhà cung cấp có thể tính phí.</p>
-              <label class="zadark-cloud-translate__field"><span>Nhà cung cấp</span><select id="js-cloud-translate-provider" class="zadark-select"></select></label>
-              <label class="zadark-cloud-translate__field"><span>Model</span><input id="js-cloud-translate-model" class="zadark-input" autocomplete="off"></label>
-              <label id="js-cloud-translate-base-url-row" class="zadark-cloud-translate__field" hidden><span>Địa chỉ API</span><input id="js-cloud-translate-base-url" class="zadark-input" type="url" placeholder="https://example.com/v1" autocomplete="off"></label>
-              <label class="zadark-cloud-translate__field"><span>API key</span><input id="js-cloud-translate-api-key" class="zadark-input" type="password" autocomplete="new-password"></label>
-              <div class="zadark-cloud-translate__actions">
-                <button id="js-save-cloud-translate" type="button">Lưu</button>
-                <button id="js-test-cloud-translate" type="button">Kiểm tra kết nối</button>
-                <button id="js-delete-cloud-translate" type="button" class="btn-del">Xoá thông tin</button>
+              <h3 class="zadark-ai-heading">AI đám mây</h3>
+              <label class="zadark-translate-settings__row">
+                <span>OpenRouter: chỉ dùng nơi không lưu tin nhắn (ZDR). Ít model hơn.</span>
+                <span class="zadark-toggle">
+                  <input type="checkbox" id="js-switch-openrouter-zdr">
+                  <span></span>
+                </span>
+              </label>
+              <div class="zadark-translate-settings__row">
+                <span id="js-ai-test-result" class="zadark-ai-test-result" aria-live="polite">Thử một câu với AI đám mây đang dùng.</span>
+                <button id="js-button-test-cloud-translate" type="button">Kiểm tra</button>
               </div>
-              <div id="js-cloud-translate-status" class="zadark-cloud-translate__status" aria-live="polite"></div>
-            </section>
-          </div>
-        </main>
+            </div>
+          </details>
+        </div>
       </div>
+    </div>
+    <div id="js-local-translate-download-tip" class="zadark-download-tip" role="status" hidden>
+      <span class="zadark-download-tip__text"></span>
+      <progress max="100" value="0"></progress>
+      <button type="button" class="zadark-download-tip__close" aria-label="Ẩn">×</button>
     </div>
   `
   const zadarkPopupHTML = `
@@ -2489,7 +3502,9 @@
       })
 
       $pathInput.attr('title', selected.storagePath)
-      renderLocalTranslateModels(status)
+      aiState.localStatus = status
+      renderAiSummary()
+      renderDownloadTip(selected)
       $progress.prop('hidden', true).val(0)
       $sidebarProgress.prop('hidden', true).attr('aria-valuenow', 0)
       $sidebarProgressFill.css('width', '0%')
@@ -2513,9 +3528,10 @@
           .attr('aria-valuenow', percent)
           .attr('title', `Đang tải model dịch: ${percent}%`)
         $sidebarProgressFill.css('width', `${percent}%`)
+        // Keeps polling while the download runs, even with the popup closed, so the download tip stays current.
         localTranslateStatusTimer = setTimeout(loadLocalTranslateStatus, 1000)
-      } else if (selected.runtimeAvailable === false) {
-        $status.text('Model dịch: runtime chưa sẵn sàng')
+      } else if (selected.runtimeAvailable === false && selected.installed) {
+        $status.text('Model dịch: đã tải, phần chạy model chưa sẵn sàng')
         $status.attr('title', selected.runtimeMessage)
       } else if (selected.installed) {
         $status.text(`Model dịch: đã tải ${usedText}`)
@@ -2601,6 +3617,7 @@
     $button.prop('disabled', true)
     try {
       ZaDarkStorage.saveLocalTranslateVariant(variantId)
+      if (action === 'select' || !ZaDarkStorage.hasTranslateEngine()) ZaDarkStorage.saveTranslateEngine('local')
       await stopLocalTranslateRuntime()
       if (action === 'install') {
         const status = await getLocalTranslateStatus()
@@ -2703,7 +3720,6 @@
     } else {
       buttonEl.classList.remove('selected')
       popupEl.removeAttribute('data-visible')
-      stopLocalTranslateStatusPolling()
     }
   }
 
@@ -2796,63 +3812,36 @@
       ZaDarkStorage.saveTranslateFootnotes($(this).is(':checked'))
     })
 
-    $(translateEngineElName).on('click', function () {
-      const engine = $(this).attr('data-translate-engine')
-      ZaDarkStorage.saveTranslateEngine(engine)
-      setTranslateEngineUI(engine)
-      if (engine === 'cloud') loadCloudTranslateConfig()
+    $(translateSettingsElName).on('click', '[data-translate-card]', function () {
+      showAiView($(this).attr('data-translate-card'))
     })
 
-    $(cloudProviderElName).on('change', function () {
-      const provider = cloudProviders.find((item) => item.id === $(this).val())
-      $(cloudBaseUrlRowElName).prop('hidden', !provider || provider.id !== 'custom')
-      if (provider && provider.defaultModel) $(cloudModelElName).val(provider.defaultModel)
-      $(cloudApiKeyElName).val('').attr('placeholder', 'Nhập API key')
-      $(cloudStatusElName).text('Nhấn Lưu để áp dụng nhà cung cấp này.')
+    $(translateSettingsElName).on('change', '.js-ai-context', function () {
+      const enabled = $(this).is(':checked')
+      ZaDarkStorage.saveTranslateCloudContext(enabled)
+      $(translateSettingsElName).find('.js-ai-context').prop('checked', enabled)
     })
 
-    $('#js-save-cloud-translate').on('click', async function () {
-      const $button = $(this).prop('disabled', true)
+    $('#js-switch-openrouter-zdr').on('change', async function () {
+      const enabled = $(this).is(':checked')
       try {
-        await saveCloudTranslateConfig()
-        ZaDarkUtils.showToast('Đã lưu dịch vụ dịch')
+        const json = await aiRequest('/cloud-translate/settings', { method: 'POST', body: { openrouterZdr: enabled } })
+        if (aiState.status) aiState.status.settings = { ...aiState.status.settings, openrouterZdr: json.openrouterZdr }
+        dropModelLists('openrouter-signin', '')
+        dropModelLists('apikey', 'openrouter')
       } catch (error) {
-        $(cloudStatusElName).text(error.message)
-      } finally {
-        $button.prop('disabled', false)
+        ZaDarkUtils.showToast(error.message, { className: 'toastify--error', duration: 4000 })
       }
+      renderAiSettings()
     })
 
-    $('#js-test-cloud-translate').on('click', async function () {
-      const $button = $(this).prop('disabled', true)
-      $(cloudStatusElName).text('Đang kiểm tra kết nối...')
-      try {
-        await saveCloudTranslateConfig()
-        const result = await cloudTranslateRequest('/cloud-translate/test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{}'
-        })
-        $(cloudStatusElName).text(`Kết nối thành công (${result.latencyMs} ms).`)
-      } catch (error) {
-        $(cloudStatusElName).text(error.message)
-      } finally {
-        $button.prop('disabled', false)
-      }
+    $('#js-button-test-cloud-translate').on('click', function () {
+      testActiveCloud($(this))
     })
 
-    $('#js-delete-cloud-translate').on('click', async function () {
-      const $button = $(this).prop('disabled', true)
-      try {
-        const config = await cloudTranslateRequest('/cloud-translate/config', { method: 'DELETE' })
-        renderCloudTranslateConfig(config)
-        ZaDarkUtils.showToast('Đã xoá thông tin API')
-      } catch (error) {
-        $(cloudStatusElName).text(error.message)
-      } finally {
-        $button.prop('disabled', false)
-      }
-    })
+    document.addEventListener('mousedown', (event) => {
+      if (!$(event.target).closest('.zadark-ai-select').length) closeDropdowns()
+    }, true)
 
     $(inputLocalTranslateStoragePathElName).on('blur', handleLocalTranslateStoragePathChange)
     $(inputLocalTranslateStoragePathElName).on('keypress', function (event) {
@@ -2973,23 +3962,41 @@
     const buttonEl = document.getElementById('div_Main_TabZaDark')
     const translateSettingsEl = document.getElementById('zadark-translate-settings')
     const closeTranslateSettings = () => {
+      closeDropdowns()
+      closeComparison()
       translateSettingsEl.hidden = true
-      stopLocalTranslateStatusPolling()
     }
-
-    $('#js-open-translate-settings').on('click', () => {
+    const openTranslateSettings = (view) => {
       setZaDarkPopupVisible(buttonEl, popupEl, false)
+      aiState.view = view || ''
       translateSettingsEl.hidden = false
       document.getElementById('js-close-translate-settings').focus()
       loadLocalTranslateStatus()
-      loadCloudTranslateConfig()
+      loadAiSettings()
+    }
+
+    $('#js-open-translate-settings').on('click', () => openTranslateSettings())
+    // In-chat errors and the first-run picker open settings on one card (zadark-translate.js).
+    document.addEventListener('@ZaDark:OPEN_TRANSLATE_SETTINGS', (event) => {
+      openTranslateSettings(event.detail && event.detail.view)
     })
     $('#js-close-translate-settings').on('click', closeTranslateSettings)
     $(translateSettingsEl).on('click', function (event) {
       if (event.target === this) closeTranslateSettings()
     })
+    $('#js-ai-compare-close').on('click', closeComparison)
+    $('#js-ai-compare').on('click', function (event) {
+      if (event.target === this) closeComparison()
+    })
     window.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !translateSettingsEl.hidden) closeTranslateSettings()
+      if (event.key !== 'Escape' || translateSettingsEl.hidden) return
+      if ($(translateSettingsEl).find('.zadark-ai-select__list:not([hidden])').length) return closeDropdowns()
+      if (aiState.compareOpen) return closeComparison()
+      closeTranslateSettings()
+    })
+    $(localTranslateDownloadTipElName).on('click', '.zadark-download-tip__close', () => {
+      downloadTipDismissed = true
+      $(localTranslateDownloadTipElName).prop('hidden', true)
     })
 
     buttonEl.addEventListener('click', handleOpenZaDarkPopup(buttonEl, popupEl))
@@ -3008,10 +4015,8 @@
     loadKnownVersionState(buttonEl)
     loadPopupScrollEvent()
     loadTranslate()
-    setTranslateEngineUI(ZaDarkStorage.getTranslateEngine())
     loadLocalTranslateStoragePath()
     loadLocalTranslateStatus()
-    loadCloudTranslateConfig()
     document.addEventListener('@ZaDark:LOCAL_TRANSLATE_INSTALLING', () => {
       $(localTranslateSidebarProgressElName).prop('hidden', false)
       setTimeout(loadLocalTranslateStatus, 250)

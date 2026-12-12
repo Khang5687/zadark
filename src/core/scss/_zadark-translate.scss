@@ -125,6 +125,55 @@
       }
     }
 
+    // Cloud failure under the message (decision Q41)
+    &--cloud-error {
+      border-color: var(--error-border, #e5484d) !important;
+      color: var(--text-errors, #e5484d) !important;
+
+      .zadark-translate-msg__content__title {
+        color: inherit;
+        font-weight: 600;
+      }
+
+      .zadark-translate-msg__content__message {
+        color: var(--text-primary, inherit);
+      }
+    }
+
+    &__message {
+      margin-top: 4px;
+      white-space: pre-wrap;
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+
+      .zadark-translate-msg__content__retry {
+        margin-top: 0;
+      }
+
+      .zadark-translate-msg__content__retry + .zadark-translate-msg__content__retry {
+        border-color: var(--zadark-primary-base);
+        background: var(--zadark-primary-base);
+        color: #fff;
+      }
+    }
+
+    &__link {
+      padding: 4px 4px;
+      border: 0;
+      background: transparent;
+      color: var(--zadark-primary-base);
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
     .zadark-translate-footnotes__references {
       display: inline-flex;
       gap: 2px;
@@ -217,6 +266,79 @@
     margin-bottom: 8px;
     font-size: 16px;
     font-weight: 700;
+  }
+
+  // "Chọn AI dịch" first-run window (decision Q22)
+  .zadark-engine-picker__box {
+    position: relative;
+    width: min(380px, 100%);
+  }
+
+  .zadark-engine-picker__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(128, 128, 128, 0.12);
+    }
+  }
+
+  .zadark-engine-picker__lead {
+    margin: 0 0 12px;
+    color: var(--zadark-neutral-500);
+  }
+
+  .zadark-engine-picker__option {
+    width: 100%;
+    display: grid;
+    gap: 2px;
+    margin-top: 8px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--zadark-border-base);
+    border-radius: 8px;
+
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    b {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    em {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(48, 164, 108, 0.14);
+      color: #30a46c;
+      font-size: 11px;
+      font-style: normal;
+    }
+
+    span {
+      color: var(--zadark-neutral-500);
+      font-size: 13px;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--zadark-primary-base);
+      outline: none;
+    }
   }
 
   .zadark-local-translate-dialog__text + .zadark-local-translate-dialog__text {

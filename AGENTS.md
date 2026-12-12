@@ -32,3 +32,10 @@ ZaDark uses `[two-digit year].[release sequence within that year]`.
 5. Commit and push the release changes.
 6. Present the final Vietnamese release draft for approval.
 7. Create the GitHub release as a normal release after approval and upload every current-version artifact from `dist/` plus its complete checksum file. Source archives alone are not a complete release.
+
+## Testing the PC Patch on macOS
+
+- Agents cannot patch `/Applications/Zalo.app` (macOS App Management blocks it with `EPERM`); the owner runs the real install in Terminal.
+- Test on a copy instead: `ditto /Applications/Zalo.app ~/tmp/<dir>/Zalo.app`, then `yarn build` and `ZADARK_DISABLE_ASAR_INTEGRITY=1 NODE_ENV=development node build/pc install ~/tmp/<dir>/Zalo.app`.
+- Launch `~/tmp/<dir>/Zalo.app/Contents/MacOS/Zalo`. Pass: process stays up and `curl http://127.0.0.1:5555/v1/models` answers (ZaDark's main-process code is running). Quit it, then `uninstall` the same path; `codesign --verify --deep` must pass on the restored copy.
+- Zalo 26.12+ ships `ZaloAttest`, which checks Zalo's code signature (team `CVB6BX97VM`). The patched app is ad-hoc signed, so Zalo can tell it was modified.

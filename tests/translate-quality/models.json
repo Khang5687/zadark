@@ -3,82 +3,144 @@
     "id": "local-4b",
     "label": "TranslateGemma 4B Q4 (on this computer)",
     "kind": "local",
-    "variantId": "macos-arm64-llamacpp-translategemma-4b-q4"
+    "variantId": "macos-arm64-llamacpp-translategemma-4b-q4",
+    "short": "TranslateGemma 4B (local)"
   },
   {
     "id": "local-12b",
     "label": "TranslateGemma 12B Q4 (on this computer)",
     "kind": "local",
-    "variantId": "macos-arm64-llamacpp-translategemma-12b-q4"
+    "variantId": "macos-arm64-llamacpp-translategemma-12b-q4",
+    "short": "TranslateGemma 12B (local)"
   },
   {
     "id": "claude-haiku-4-5",
     "label": "Claude Haiku 4.5",
     "kind": "omp",
     "model": "anthropic/claude-haiku-4-5",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "Claude Haiku 4.5",
+    "price": {
+      "input": 1,
+      "output": 5,
+      "source": "Anthropic API list price (pi-ai 1.10.0 catalog, MODELS.anthropic[\"claude-haiku-4-5\"])"
+    }
   },
   {
     "id": "claude-haiku-5-5",
     "label": "Claude Haiku 5.5",
     "kind": "omp",
     "model": "anthropic/claude-haiku-5-5",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "Claude Haiku 5.5",
+    "price": {
+      "input": 0.1,
+      "output": 0.5,
+      "source": "Anthropic API list price (pi-ai catalog, MODELS.anthropic[\"claude-haiku-5-5\"])"
+    }
   },
   {
     "id": "gpt-5.6-luna",
     "label": "GPT-5.6 Luna (ChatGPT sign-in / Codex)",
     "kind": "omp",
     "model": "openai-codex/gpt-5.6-luna",
-    "thinking": "low"
+    "thinking": "low",
+    "short": "GPT-5.6 Luna",
+    "price": {
+      "input": 0.2,
+      "output": 1.2,
+      "source": "OpenAI API list price (pi-ai catalog, MODELS.openai[\"gpt-5.6-luna\"]); ChatGPT sign-in itself is not billed per token"
+    }
   },
   {
     "id": "mistral-small",
     "label": "Mistral Small (latest)",
     "kind": "omp",
     "model": "mistral/mistral-small-latest",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "Mistral Small",
+    "price": {
+      "input": 0.15,
+      "output": 0.6,
+      "source": "Mistral API list price (pi-ai catalog, MODELS.mistral[\"mistral-small-latest\"])"
+    }
   },
   {
     "id": "gpt-6-luna",
     "label": "GPT-6 Luna (ChatGPT sign-in / Codex)",
     "kind": "omp",
     "model": "openai-codex/gpt-6-luna",
-    "thinking": "low"
+    "thinking": "low",
+    "short": "GPT-6 Luna",
+    "price": {
+      "input": 0.1,
+      "output": 0.5,
+      "source": "OpenAI API list price (pi-ai catalog, MODELS.openai[\"gpt-6-luna\"]); ChatGPT sign-in itself is not billed per token"
+    }
   },
   {
     "id": "gpt-6.3-astra",
     "label": "GPT-6.3 Astra (ChatGPT sign-in / Codex)",
     "kind": "omp",
     "model": "openai-codex/gpt-6.3-astra",
-    "thinking": "low"
+    "thinking": "low",
+    "short": "GPT-6.3 Astra",
+    "price": {
+      "input": 8,
+      "output": 40,
+      "source": "OpenAI API list price (pi-ai catalog, MODELS.openai[\"gpt-6.3-astra\"]); ChatGPT sign-in itself is not billed per token"
+    }
   },
   {
     "id": "claude-sonnet-5-5",
     "label": "Claude Sonnet 5.5",
     "kind": "omp",
     "model": "anthropic/claude-sonnet-5-5",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "Claude Sonnet 5.5",
+    "price": {
+      "input": 2,
+      "output": 10,
+      "source": "Anthropic API list price (pi-ai catalog, MODELS.anthropic[\"claude-sonnet-5-5\"])"
+    }
   },
   {
     "id": "deepseek-v4-1-flash",
     "label": "DeepSeek V4.1 Flash (served by Mistral platform, stand-in for DeepSeek key path)",
     "kind": "omp",
     "model": "mistral/deepseek-v4-1-flash-1017",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "DeepSeek V4.1 Flash*",
+    "price": {
+      "input": 0.3,
+      "output": 1.2,
+      "source": "DeepSeek API list price for the key path ZaDark would use (pi-ai catalog, MODELS.deepseek[\"deepseek-flash\"]); the Mistral platform lists the tested model at the same 0.3 / 1.2"
+    }
   },
   {
     "id": "mistral-large-4",
     "label": "Mistral Large 4",
     "kind": "omp",
     "model": "mistral/mistral-large-4",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "Mistral Large 4",
+    "price": {
+      "input": 0.7,
+      "output": 2.1,
+      "source": "Mistral API list price (pi-ai catalog, MODELS.mistral[\"mistral-large-4\"])"
+    }
   },
   {
     "id": "grok-4.7",
     "label": "Grok 4.7 (via Kiro, stand-in for xAI key path)",
     "kind": "omp",
     "model": "kiro/grok-4.7",
-    "thinking": "off"
+    "thinking": "off",
+    "short": "Grok 4.7*",
+    "price": {
+      "input": 2,
+      "output": 6,
+      "source": "xAI API list price for the key path ZaDark would use (pi-ai catalog, MODELS.xai[\"grok-4.7\"]); the Kiro route has no catalog price"
+    }
   }
 ]

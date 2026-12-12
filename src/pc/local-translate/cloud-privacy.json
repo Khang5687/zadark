@@ -5,7 +5,8 @@
   "levels": {
     "green": "Không dùng tin nhắn của bạn để dạy AI.",
     "orange": "Tùy gói hoặc tùy cài đặt.",
-    "red": "Có thể dùng tin nhắn của bạn để dạy AI."
+    "red": "Có thể dùng tin nhắn của bạn để dạy AI.",
+    "grey": "Không rõ: tùy người chạy máy chủ này."
   },
   "providers": {
     "openai": {
@@ -322,6 +323,21 @@
         "https://lmstudio.ai/docs/app/offline",
         "https://lmstudio.ai/docs/lmlink/basics/faq"
       ]
+    },
+    "custom": {
+      "name": "Máy chủ tự chọn (tương thích OpenAI)",
+      "level": "grey",
+      "headline": "Không rõ: tùy người chạy máy chủ này.",
+      "lines": [
+        "Tin nhắn của bạn đi tới đúng địa chỉ bạn nhập, và ZaDark không biết máy chủ đó lưu hay dùng chúng ra sao.",
+        "Chỉ dùng máy chủ bạn tin tưởng."
+      ],
+      "offSteps": [],
+      "offStepsNote": "ZaDark không có gì để tắt ở đây: cài đặt nằm ở máy chủ của bạn.",
+      "settingsUrl": "",
+      "settingsLabel": "",
+      "unconfirmed": [],
+      "sources": []
     }
   }
 }

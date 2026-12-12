@@ -1675,7 +1675,9 @@ function buildCloudFootnoteRequest (body) {
 }
 
 function cloudCacheVariant (choice) {
-  return { id: `cloud:${choice.method}:${choice.provider}:${choice.model || 'default'}` }
+  // two custom servers can serve the same model name differently, so the address is part of the key
+  const where = choice.provider === 'custom' ? `@${cloudProvider.customBaseUrl()}` : ''
+  return { id: `cloud:${choice.method}:${choice.provider}${where}:${choice.model || 'default'}` }
 }
 
 // Speed is tracked per way of reaching a model: a ChatGPT plan and an OpenAI key answer differently.
@@ -2272,12 +2274,13 @@ function describeActiveChoice (active) {
     providerName: active.method === 'chatgpt' ? 'ChatGPT' : (provider ? provider.name : (server ? server.name : active.provider)),
     privacyKey: cloudProvider.privacyKey(active.method, active.provider),
     quality: cloudProvider.qualityFor(active.provider, active.model),
-    speed: speedStats.speedFor(cloudSpeedKey(active, active.model))
+    speed: speedStats.speedFor(cloudSpeedKey(active, active.model)),
+    ...(active.method === 'apikey' && active.provider === 'custom' ? { baseUrl: cloudProvider.customBaseUrl() } : {})
   }
 }
 
 function cloudCredentialPresent (choice) {
-  if (choice.method === 'apikey') return cloudCredentials.hasApiKey(choice.provider)
+  if (choice.method === 'apikey') return choice.provider === 'custom' ? !!cloudProvider.customBaseUrl() : cloudCredentials.hasApiKey(choice.provider)
   if (choice.method === 'localserver') return true
   return !!cloudCredentials.oauthInfo(choice.provider)
 }
@@ -2292,6 +2295,10 @@ function cloudStatus () {
   const config = cloudProvider.readConfig()
   const apiKeys = {}
   cloudCredentials.listApiKeyProviders().forEach((id) => { apiKeys[id] = true })
+  // the custom server counts as set up once its address is saved (its key is optional)
+  delete apiKeys.custom
+  const customBaseUrl = config.custom.baseUrl
+  if (customBaseUrl) apiKeys.custom = true
   return {
     success: true,
     active: describeActiveChoice(config.active),
@@ -2301,6 +2308,7 @@ function cloudStatus () {
       'openrouter-signin': cloudCredentials.oauthInfo('openrouter') || { signedIn: false, expires: null }
     },
     apiKeys,
+    custom: { baseUrl: customBaseUrl, hasKey: cloudCredentials.hasApiKey('custom') },
     settings: { openrouterZdr: config.openrouterZdr }
   }
 }
@@ -2317,7 +2325,8 @@ function cloudProviderCatalog () {
       keyHint: provider.keyHint,
       defaultModel: cloudProvider.defaultModel('apikey', id),
       privacyKey: id,
-      models: provider.models.map((model) => ({ ...model, default: !!model.default, free: !!model.free, quality: cloudProvider.qualityFor(id, model.id) }))
+      models: provider.models.map((model) => ({ ...model, default: !!model.default, free: !!model.free, recommended: cloudProvider.recommendedOf(model), quality: cloudProvider.qualityFor(id, model.id) })),
+      ...(provider.custom ? { custom: true, baseUrlHint: provider.baseUrlHint, baseUrl: cloudProvider.customBaseUrl(), hasKey: cloudCredentials.hasApiKey('custom') } : {})
     })),
     localServers: Object.entries(cloudProvider.LOCAL_SERVERS).map(([id, server]) => ({
       id,
@@ -2350,9 +2359,44 @@ async function cloudSpeed () {
   }
 }
 
+// A custom OpenAI-compatible server: address (checked), optional key, optional model name.
+// The key is only ever sent to this exact address (cloud-ai.js customFetch). A key that was saved for
+// another address is never reused: omit `key` to keep it for the same address, send "" to remove it.
+async function saveCustomServer (body) {
+  const checked = cloudProvider.checkCustomUrl(body.baseUrl)
+  if (!checked.ok) throw new cloudAi.CloudError(checked.code)
+  const sameServer = checked.url === cloudProvider.customBaseUrl()
+  let key = ''
+  if (body.key === undefined || body.key === null) {
+    if (sameServer) {
+      try { key = cloudCredentials.getApiKey('custom') } catch (error) { key = '' }
+    }
+  } else {
+    key = typeof body.key === 'string' ? body.key.trim() : ''
+    if (key && (key.length < 6 || key.length > 512 || !/^[\x21-\x7e]+$/.test(key))) throw cloudProvider.validationError('Invalid API key')
+  }
+  const remembered = sameServer ? cloudProvider.modelFor(cloudProvider.readConfig(), 'apikey', 'custom') : ''
+  const typed = body.model === undefined || body.model === null || body.model === '' ? '' : cloudProvider.validateModelId(body.model)
+  const model = typed || remembered
+  const check = await cloudAi.checkCustomServer(checked.url, key, model)
+  if (check.rejected) {
+    const rejected = new cloudAi.CloudError('invalid_key', check.detail)
+    rejected.statusCode = 400
+    throw rejected
+  }
+  cloudProvider.saveCustomBaseUrl(checked.url)
+  if (key) cloudCredentials.setApiKey('custom', key)
+  else cloudCredentials.deleteApiKey('custom')
+  const { detail, rejected, ...publicCheck } = check
+  let active = null
+  if (body.select !== false && model) active = describeActiveChoice(cloudProvider.saveSelection({ method: 'apikey', provider: 'custom', model }))
+  return { success: true, provider: 'custom', saved: true, baseUrl: checked.url, hasKey: !!key, check: publicCheck, active }
+}
+
 async function saveApiKey (body) {
   const provider = requireString(body, 'provider', 40)
   if (!Object.prototype.hasOwnProperty.call(cloudProvider.API_KEY_PROVIDERS, provider)) throw cloudProvider.validationError('Unknown provider')
+  if (provider === 'custom') return saveCustomServer(body)
   const key = requireString(body, 'key', 512)
   if (key.length < 8 || !/^[\x21-\x7e]+$/.test(key)) throw cloudProvider.validationError('Invalid API key')
   const check = await cloudAi.checkApiKey(provider, key)
@@ -2373,7 +2417,11 @@ async function selectCloudChoice (body) {
   const provider = cloudProvider.providerFor(method, typeof body.provider === 'string' ? body.provider : '')
   let model = body.model === undefined || body.model === null ? undefined : cloudProvider.validateModelId(body.model)
   if (!cloudCredentialPresent({ method, provider })) {
-    throw new cloudAi.CloudError(method === 'apikey' ? 'invalid_key' : 'signin_expired')
+    throw new cloudAi.CloudError(method === 'apikey' ? (provider === 'custom' ? 'not_configured' : 'invalid_key') : 'signin_expired')
+  }
+  if (method === 'apikey' && provider === 'custom' && model === undefined) {
+    model = cloudProvider.modelFor(cloudProvider.readConfig(), method, provider)
+    if (!model) throw new cloudAi.CloudError('model_required')
   }
   if (method === 'localserver' && model !== undefined && cloudAi.isHostedLocalModel(model)) {
     throw cloudProvider.validationError('This model runs on the provider\'s servers, not on this computer')
@@ -2403,6 +2451,9 @@ async function routeCloud (req, res, url) {
 
   if (method === 'GET' && name === '/providers') {
     json(req, res, 200, cloudProviderCatalog())
+  } else if (method === 'GET' && name === '/comparison') {
+    const config = cloudProvider.readConfig()
+    json(req, res, 200, cloudProvider.comparison(config.active))
   } else if (method === 'GET' && name === '/status') {
     json(req, res, 200, { ...cloudStatus(), localModelInstalled: localModelInstalled({ storagePath: url.searchParams.get('storagePath') || '' }) })
   } else if (method === 'GET' && name === '/models') {
@@ -2419,6 +2470,7 @@ async function routeCloud (req, res, url) {
     const provider = url.searchParams.get('provider') || ''
     if (!Object.prototype.hasOwnProperty.call(cloudProvider.API_KEY_PROVIDERS, provider)) throw cloudProvider.validationError('Unknown provider')
     cloudCredentials.deleteApiKey(provider)
+    if (provider === 'custom') cloudProvider.clearCustomSettings()
     cloudProvider.dropSelectionIf((active) => active.method === 'apikey' && active.provider === provider)
     json(req, res, 200, { success: true, provider, deleted: true })
   } else if (method === 'POST' && name === '/signin/start') {

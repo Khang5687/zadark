@@ -140,11 +140,17 @@ describe('cloud translate backend', () => {
     expect(providers.status).toBe(200)
     expect(providers.body.methods.map((method) => method.id)).toEqual(['chatgpt', 'openrouter-signin', 'apikey', 'localserver'])
     const ids = providers.body.apiKeyProviders.map((provider) => provider.id)
-    expect(ids).toEqual(['anthropic', 'google', 'openai', 'deepseek', 'openrouter', 'groq', 'xai', 'mistral', 'minimax'])
+    expect(ids).toEqual(['anthropic', 'google', 'openai', 'deepseek', 'openrouter', 'groq', 'xai', 'mistral', 'minimax', 'custom'])
     providers.body.apiKeyProviders.forEach((provider) => {
-      expect(provider.models.filter((model) => model.default)).toHaveLength(1)
-      expect(provider.defaultModel).toBe(provider.models.find((model) => model.default).id)
-      expect(providers.body.privacy.providers[provider.privacyKey].level).toMatch(/^(green|orange|red)$/)
+      if (provider.id === 'custom') {
+        // no curated models: the list comes from the server itself
+        expect(provider).toMatchObject({ custom: true, models: [], defaultModel: '', baseUrl: '', hasKey: false })
+        expect(provider.baseUrlHint).toBe('http://localhost:8080/v1')
+      } else {
+        expect(provider.models.filter((model) => model.default)).toHaveLength(1)
+        expect(provider.defaultModel).toBe(provider.models.find((model) => model.default).id)
+      }
+      expect(providers.body.privacy.providers[provider.privacyKey].level).toMatch(/^(green|orange|red|grey)$/)
       provider.models.forEach((model) => expect(model.quality.rating === null || typeof model.quality.rating === 'number').toBe(true))
     })
     const { privacy } = providers.body
@@ -152,7 +158,7 @@ describe('cloud translate backend', () => {
     expect(privacy.providers.google.tiers.map((tier) => `${tier.id}:${tier.level}`)).toEqual(['free:red', 'paid:green'])
     expect(privacy.providers.chatgpt.level).toBe('red')
     expect(providers.body.localModels.map((model) => model.id)).toEqual(['translategemma-4b-it', 'translategemma-12b-it'])
-    const defaults = Object.fromEntries(providers.body.apiKeyProviders.map((provider) => [provider.id, provider.defaultModel]))
+    const defaults = Object.fromEntries(providers.body.apiKeyProviders.filter((provider) => provider.id !== 'custom').map((provider) => [provider.id, provider.defaultModel]))
     expect(defaults).toEqual({
       anthropic: 'claude-sonnet-5-5',
       google: 'gemini-3.8-flash',
@@ -167,6 +173,10 @@ describe('cloud translate backend', () => {
     const model = (provider, id) => providers.body.apiKeyProviders.find((entry) => entry.id === provider).models.find((entry) => entry.id === id)
     expect(model('openai', 'gpt-6.3-astra').quality.rating).toBe(4.86)
     expect(model('anthropic', 'claude-sonnet-5-5').quality.rating).toBe(4.56)
+    // owner rule model-defaults-rule: "Khuyên dùng" is the default, "Tốt nhất" the top score whatever it costs
+    expect(model('openai', 'gpt-6-luna').recommended).toBe('default')
+    expect(model('openai', 'gpt-6.3-astra').recommended).toBe('best')
+    expect(model('openai', 'gpt-5.6-luna').recommended).toBe('')
     // models we could not test on their own route say so, never a made-up number (owner Q33, Q34)
     for (const [provider, id] of [['mistral', 'mistral-large-4'], ['xai', 'grok-4.7'], ['deepseek', 'deepseek-flash'], ['google', 'gemini-3.8-flash']]) {
       expect(model(provider, id).quality.rating).toBeNull()
@@ -563,7 +573,7 @@ describe('cloud translate units', () => {
     const legacy = JSON.stringify({ provider: 'groq', model: 'openai/gpt-oss-20b', encryptedApiKey: 'enc:bm90IGEgcmVhbCBrZXk=' })
     fs.writeFileSync(config, legacy)
 
-    expect(cloudProvider.readConfig()).toEqual({ active: null, models: {}, openrouterZdr: false })
+    expect(cloudProvider.readConfig()).toEqual({ active: null, custom: { baseUrl: '' }, models: {}, openrouterZdr: false })
     expect(fs.readFileSync(config, 'utf8')).toBe(legacy)
     expect(credentials.hasApiKey('groq')).toBe(false)
   })

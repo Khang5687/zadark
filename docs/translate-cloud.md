@@ -64,6 +64,10 @@ Cloud failures use one shape, for HTTP bodies and stream `error` events:
 | `library_unavailable` | 502 | no | pi-ai could not load; reinstall ZaDark |
 | `credentials_unreadable` | 502 | no | Saved credentials cannot be opened (e.g. profile changed); sign in or paste the key again |
 | `cancelled` | 499 | no | Sign-in cancelled |
+| `bad_url` | 400 | no | Custom server address is not a clean `http(s)://host[:port][/path]` (empty, other scheme, has user:password@, `?` or `#`, over 300 chars) |
+| `http_not_allowed` | 400 | no | `http://` to a host outside this computer or the home network; use `https://` |
+| `custom_redirect` | 400 on save check, 502 on translate | no | Custom server answered with a redirect; ZaDark never follows it (the key would leave that address) |
+| `model_required` | 400 | no | Custom server has no model list and no model name was given |
 | `unknown` | 502 | no | Anything else |
 
 Malformed requests (a UI bug, not for users) return `{ "success": false, "message": "<English reason>" }` with 400. Unknown `loginId` returns 404 the same way.
@@ -112,6 +116,7 @@ Query: `storagePath` (optional, for `localModelInstalled`).
     "openrouter-signin": { "signedIn": false, "expires": null }
   },
   "apiKeys": { "groq": true },
+  "custom": { "baseUrl": "", "hasKey": false },
   "settings": { "openrouterZdr": false },
   "localModelInstalled": false
 }
@@ -119,7 +124,7 @@ Query: `storagePath` (optional, for `localModelInstalled`).
 
 - `active` is `null` when nothing is chosen. `ready` is false when `active` is null or its credential is missing. For local servers `ready` only means "chosen"; use `/local-servers` to know if it is running.
 - `active.model` may be `""` for `chatgpt` until the first request picks a default model.
-- `apiKeys` lists providers that have a saved key (`true`). Keys themselves are never returned.
+- `apiKeys` lists providers that have a saved key (`true`). Keys themselves are never returned. `apiKeys.custom` is `true` once a custom server address is saved (its key is optional); `custom.hasKey` says whether a key is saved for it.
 - `signIn.*.expires` is the access token expiry in ms; it refreshes itself, so `signedIn:true` is what matters.
 - `localModelInstalled`: a local TranslateGemma model that fits this computer is downloaded.
 
@@ -170,6 +175,33 @@ The key is never echoed in any response.
 ### `DELETE /v1/cloud-translate/api-key?provider=groq`
 
 Deletes the saved key. If it was the active choice, the choice is cleared. `200 { "success": true, "provider": "groq", "deleted": true }`.
+
+### Custom server (any OpenAI-compatible address): the `custom` provider
+
+For LM Studio on another PC, llama.cpp, vLLM, LiteLLM, a company gateway. It is in `/providers` → `apiKeyProviders` as `{ "id": "custom", "custom": true, "models": [], "defaultModel": "", "baseUrlHint": "http://localhost:8080/v1", "baseUrl": "<saved or ''>", "hasKey": false, "privacyKey": "custom" }`. It has **no default model**: never assume one, the user picks or types it. It needs an address field, an optional key field and a model field (a dropdown from `check.models` or `/models`, a free text box when that list is empty).
+
+Save, check and select in one call:
+
+```
+POST /v1/cloud-translate/api-key
+{ "provider": "custom", "baseUrl": "http://192.168.1.5:8080/v1", "key": "optional", "model": "optional", "select": true }
+```
+
+- `baseUrl` (required): `https://...` anywhere, or `http://` only for `localhost`, `127.x`, `::1`, `10.x`, `172.16-31.x`, `192.168.x`, `169.254.x`, `100.64-127.x` (Tailscale) and `fc00::/7` / `fe80::/10`. No `user:pass@`, no `?query`, no `#hash`, max 300 chars. A trailing `/` is dropped; the stored and returned address is `origin + path`. Wrong address: `400` with `code` `bad_url` or `http_not_allowed` and a Vietnamese `message`; nothing is saved or contacted.
+- `key` (optional, 6 to 512 printable characters, no spaces). Omitted: keep the saved key **only if `baseUrl` is exactly the saved address**, otherwise the old key is deleted. `""`: delete the key. A key never moves to another address.
+- `model` (optional free text): omitted keeps the remembered model of the same address. A changed address forgets the old model and the active choice.
+- Check (like Kiểm tra): `GET <baseUrl>/models`. If it lists models: `check: { "ok": true, "via": "models", "ms": 80, "models": ["qwen3:8b", ...] }` (embedding models are left out). If the server has no usable `/models` (404, 405, other body): with a model, one 1-token chat call: `check: { "ok": true, "via": "chat", "models": [] }`; with no model: `check: { "ok": false, "code": "model_required", "message": "...", "models": [] }`.
+- `401`/`403` from the server: `400`, `code: "invalid_key"`, **nothing saved**. Other failures (`network`, `timeout`, `server`, `custom_redirect`, `model_required`, `model_not_found`...): `200`, `saved: true`, `check: { "ok": false, "code", "message" }`; show the message as a warning.
+- Success: `200 { "success": true, "provider": "custom", "saved": true, "baseUrl": "...", "hasKey": true, "check": {...}, "active": {...} | null }`. `active` is set only when a model is known (typed, or remembered) and `select !== false`; with a model list and no typed model it is `null`: show the list and call `POST /select`. `active.baseUrl` is set for `custom`.
+
+Other routes work as for any API key provider:
+
+- `GET /v1/cloud-translate/models?method=apikey&provider=custom`: asks the server live. Lists its models, with the remembered or typed one on top (`default: true`) even if the server does not list it; with no `/models`, only that one name. `invalid_key` / `custom_redirect` as errors.
+- `POST /v1/cloud-translate/select { "method": "apikey", "provider": "custom", "model": "..." }`: `model` is required unless one is remembered, else `400 model_required`. No address saved: `not_configured`.
+- `DELETE /v1/cloud-translate/api-key?provider=custom`: removes key, address and remembered model, clears the choice.
+
+Safety (tested): the key is sent only to the saved address. Requests outside `baseUrl` are blocked, and redirects are never followed (a `3xx` becomes `custom_redirect`, the target gets no request). With no key the request carries a dummy `Bearer not-needed`. The key is never in any response, the `detail`, or an error text. The address is checked again on every read, so a hand-edited `http://evil.example.com` is ignored. Translations from two servers never share a cache entry. Chat is sent as plain `max_tokens` chat completions (no `store`, no usage streaming) for the widest server support.
+
 
 ### `POST /v1/cloud-translate/signin/start`
 
@@ -272,7 +304,7 @@ Speed to show next to each model (decision `speed-label`).
 ```json
 {
   "version": 1, "checkedOn": "2026-12-12",
-  "levels": { "green": "...", "orange": "...", "red": "..." },
+  "levels": { "green": "...", "orange": "...", "red": "...", "grey": "..." },
   "providers": {
     "deepseek": {
       "name": "DeepSeek", "level": "red",
@@ -286,8 +318,8 @@ Speed to show next to each model (decision `speed-label`).
 }
 ```
 
-- Keys: `openai` (API key), `chatgpt` (sign-in), `anthropic`, `google`, `deepseek`, `openrouter`, `groq`, `xai`, `mistral`, `minimax`, `ollama`, `lmstudio`.
-- `level`: `green` (not used to train), `orange` (depends on plan or setting), `red` (may train on your messages). Colour the card by it.
+- Keys: `openai` (API key), `chatgpt` (sign-in), `anthropic`, `google`, `deepseek`, `openrouter`, `groq`, `xai`, `mistral`, `minimax`, `custom`, `ollama`, `lmstudio`.
+- `level`: `green` (not used to train), `orange` (depends on plan or setting), `red` (may train on your messages), `grey` (unknown: `custom`, a server run by someone else; its card tells the user to use only servers they trust). Colour the card by it.
 - `google` is one card for free and paid keys: it also has `tiers: [{ id: "free", name, level: "red", lines }, { id: "paid", level: "green", ... }]`; the card's own `level` is the worst case (`red`). `deepseek` is `red`.
 - `chatgpt` also has `usageUrl`. `minimax` has `verified: false` (not in the facts doc; show "chưa kiểm chứng").
 - `offSteps` is the exact way to turn training off (may be empty: then `offStepsNote` says why). `settingsUrl` opens that provider's own setting.
@@ -299,15 +331,35 @@ Speed to show next to each model (decision `speed-label`).
 
 ## Things the UI must know
 
-- The old `/v1/cloud-translate/config` routes and the `custom` provider are gone; use `api-key`, `select`, `signin/*`.
+- The old `/v1/cloud-translate/config` routes are gone; use `api-key`, `select`, `signin/*`. The `custom` provider is back as the custom server above.
 - The sign-in `authUrl`, `loginId`, key text and pasted address are the only secrets that ever cross this API, and only inbound (key, pasted address) or as the public sign-in URL.
 - Open `authUrl` with Zalo's own "open in browser" call. The ChatGPT page ends on `127.0.0.1:1455`; a browser that blocks it shows "can't reach this page": use `signin/paste`.
 - The first hardware probe (GPU lookup, up to 20 s on Windows right after boot) runs in the background; `GET /v1/translate/speed` and `GET /v1/local-translate/status` wait for it once.
+
+## Model comparison
+
+### `GET /v1/cloud-translate/comparison`
+
+Token required like the other routes. Returns `src/pc/local-translate/model-comparison.json` (copied into the build by the PC build's `src/pc/**` copy; it ships inside the pkg assets). Missing, unreadable or malformed file: `200 { "models": [] }`, never an error.
+
+```json
+{
+  "testedAt": "...", "method": "...", "detailsUrl": "https://...",
+  "models": [
+    { "provider": "openai", "model": "gpt-6-luna", "label": "...", "score": 92, "bad": 1, "secondsMedian": 1.2, "costPer1000": 0.4, "plan": "Plus", "standIn": false, "tested": true, "privacy": "red", "active": false }
+  ]
+}
+```
+
+- The file is passed through as is (top-level fields and row fields); each row also gets `privacy` and `active`. Rows that are not objects with a string `provider` are dropped.
+- `privacy`: `green | orange | red | grey` from `cloud-privacy.json` for the row's provider. A row goes through the ChatGPT card (`chatgpt`) when `provider` is `chatgpt` or is `openai` with a `plan`. `provider: "local"` is `green`. A provider with no card is `grey`.
+- `active: true` on the row that matches the current choice: same `model`, and either `active.method === "chatgpt"` with a ChatGPT row, or any other method with the same `provider` and a non-ChatGPT row. The local model of the app is not a cloud choice, so a `local` row is never active. Model ids must match exactly.
+- Test hook: `ZADARK_MODEL_COMPARISON_PATH` points the route at another file.
 
 ## How to check it again
 
 1. `yarn build`, then `ZADARK_LOCAL_TRANSLATE_DIR=/tmp/zd-data ZADARK_LOCAL_TRANSLATE_PORT=5566 node build/pc/local-translate/backend.js`. It prints this launch's token; export it as `T`.
 2. `curl -s localhost:5566/health` works without the token. For the rest add `-H "x-zadark-token: $T"`: `/v1/cloud-translate/providers`, `/status`, `/local-servers`, `/models?method=apikey&provider=groq`, `/v1/translate/speed`. Without the header you get `401 unauthorized`.
 3. `curl -s -XPOST localhost:5566/v1/cloud-translate/signin/start -H 'content-type: application/json' -d '{"method":"openrouter-signin"}'` returns an `authUrl` on `https://openrouter.ai/auth` (ChatGPT: `https://auth.openai.com/...`, needs port 1455 free).
-4. `npx vitest --run tests/cloud-translate.test.js tests/local-translate-probes.test.js` (fake OpenAI-compatible server; no real key needed). Test hooks: `ZADARK_CLOUD_TRANSLATE_BASE_URLS` (JSON `{provider: baseUrl}`), `ZADARK_OLLAMA_URL`, `ZADARK_LMSTUDIO_URL`, `ZADARK_CLOUD_TRANSLATE_CONFIG`, `ZADARK_CLOUD_TRANSLATE_CREDENTIALS`.
+4. `npx vitest --run tests/cloud-translate.test.js tests/cloud-custom-server.test.js tests/local-translate-probes.test.js` (fake OpenAI-compatible servers, incl. one that redirects; no real key needed). Test hooks: `ZADARK_CLOUD_TRANSLATE_BASE_URLS` (JSON `{provider: baseUrl}`), `ZADARK_OLLAMA_URL`, `ZADARK_LMSTUDIO_URL`, `ZADARK_CLOUD_TRANSLATE_CONFIG`, `ZADARK_CLOUD_TRANSLATE_CREDENTIALS`, `ZADARK_MODEL_COMPARISON_PATH`. Custom server by hand: `curl -XPOST .../api-key -d '{"provider":"custom","baseUrl":"http://localhost:1234/v1"}'` against LM Studio.
 5. A real key: use a throwaway key, `POST /api-key`, then `POST /v1/translate {"engine":"cloud",...}`.

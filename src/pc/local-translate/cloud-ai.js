@@ -35,10 +35,14 @@ const MESSAGES = {
   library_unavailable: 'Không nạp được thư viện AI của ZaDark. Hãy cài lại ZaDark.',
   credentials_unreadable: 'Không đọc được thông tin đã lưu. Hãy đăng nhập hoặc nhập lại key.',
   cancelled: 'Đã hủy.',
-  unknown: 'AI trả về lỗi không rõ.'
+  unknown: 'AI trả về lỗi không rõ.',
+  bad_url: 'Địa chỉ máy chủ không hợp lệ. Hãy nhập địa chỉ bắt đầu bằng http:// hoặc https://, không có tên đăng nhập, dấu ? hay dấu #.',
+  http_not_allowed: 'Địa chỉ http:// chỉ dùng được cho máy này hoặc mạng nội bộ (ví dụ http://localhost:8080/v1 hoặc http://192.168.1.5:8080/v1). Máy chủ ở ngoài Internet phải dùng https://.',
+  custom_redirect: 'Máy chủ chuyển hướng sang địa chỉ khác. ZaDark không đi theo để không gửi key của bạn sang máy chủ khác. Hãy nhập đúng địa chỉ cuối cùng.',
+  model_required: 'Máy chủ này không cho xem danh sách model. Hãy nhập tên model.'
 }
 
-const STATUS_CODES = { not_configured: 400, port_in_use: 409, cancelled: 499 }
+const STATUS_CODES = { not_configured: 400, port_in_use: 409, cancelled: 499, bad_url: 400, http_not_allowed: 400, model_required: 400 }
 const RETRYABLE = new Set(['rate_limit', 'network', 'timeout', 'server', 'empty', 'local_server_down'])
 
 class CloudError extends Error {
@@ -104,6 +108,8 @@ function classify (raw, context = {}) {
 
 function toCloudError (error, context = {}) {
   if (error instanceof CloudError) return error
+  // The saved server answered with a redirect that was refused: say so, whatever the HTTP client reported.
+  if (context.guard && context.guard.redirected) return new CloudError('custom_redirect')
   if (error && error.code === 'credentials_unreadable') return new CloudError('credentials_unreadable', error.message)
   const raw = error && error.message ? error.message : String(error)
   if (error && error.name === 'AbortError') return new CloudError(context.timedOut ? 'timeout' : 'cancelled', raw)
@@ -152,6 +158,14 @@ function loadPiAi () {
           api: lazyOpenAI.openAICompletionsApi()
         }))
       }
+      models.setProvider(piAi.createProvider({
+        id: 'custom',
+        name: 'Custom server',
+        baseUrl: 'http://127.0.0.1',
+        auth: { apiKey: piAi.envApiKeyAuth('Custom server key', ['ZADARK_LOCAL_AI_UNUSED_KEY']) },
+        models: [],
+        api: lazyOpenAI.openAICompletionsApi()
+      }))
       return { models, store }
     })().catch((error) => {
       piAiPromise = null
@@ -185,6 +199,44 @@ function localModel (serverId, id) {
     maxTokens: 4096,
     compat: { supportsDeveloperRole: false, supportsReasoningEffort: false, supportsUsageInStreaming: true }
   }
+}
+
+// Any OpenAI-compatible server the user typed in. The key goes only to `baseUrl` (see customFetch).
+const NO_KEY = 'not-needed'
+function customModel (baseUrl, id) {
+  return {
+    type: 'chat',
+    id,
+    name: id,
+    api: 'openai-completions',
+    provider: 'custom',
+    baseUrl,
+    reasoning: false,
+    input: ['text'],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: 32768,
+    maxTokens: 4096,
+    compat: { supportsDeveloperRole: false, supportsReasoningEffort: false, supportsUsageInStreaming: false, supportsStore: false, maxTokensField: 'max_tokens' }
+  }
+}
+
+// The only fetch a custom server's key ever travels through. It refuses any address outside the
+// saved base URL and never follows a redirect, so a server cannot bounce the key to another host.
+// `guard.redirected` tells the caller that a redirect was the reason for a failure.
+function customFetch (baseUrl) {
+  const guard = { redirected: false }
+  guard.fetch = async (input, init = {}) => {
+    const target = typeof input === 'string' ? input : (input && input.url) || String(input)
+    if (target !== baseUrl && !target.startsWith(`${baseUrl}/`)) throw new Error('Request outside the saved server address was blocked')
+    const response = await fetch(input, { ...init, redirect: 'manual' })
+    if (response.status >= 300 && response.status < 400) {
+      guard.redirected = true
+      try { await response.body.cancel() } catch (error) {}
+      throw new Error(`Server answered with a redirect (${response.status}); not followed`)
+    }
+    return response
+  }
+  return guard
 }
 
 // OpenRouter serves every model through chat completions, which is where the data policy is set.
@@ -228,7 +280,9 @@ async function prepare (choice, settings = {}) {
   const options = {}
   let payloadHook
 
-  if (method === 'apikey') {
+  if (method === 'apikey' && provider === 'custom') {
+    options.apiKey = credentials.getApiKey('custom') || NO_KEY
+  } else if (method === 'apikey') {
     const key = credentials.getApiKey(provider)
     if (!key) throw missingCredentialError(choice)
     options.apiKey = key
@@ -241,7 +295,15 @@ async function prepare (choice, settings = {}) {
   }
 
   let resolved
-  if (method === 'localserver') {
+  let guard
+  if (method === 'apikey' && provider === 'custom') {
+    const baseUrl = cloudProvider.customBaseUrl()
+    if (!baseUrl) throw new CloudError('not_configured')
+    if (!model) throw new CloudError('model_required')
+    resolved = customModel(baseUrl, model)
+    guard = customFetch(baseUrl)
+    options.fetch = guard.fetch
+  } else if (method === 'localserver') {
     if (!model) throw new CloudError('not_configured')
     resolved = localModel(provider, model)
   } else if (provider === 'openrouter') {
@@ -270,7 +332,7 @@ async function prepare (choice, settings = {}) {
       throw new CloudError('model_not_found', `unknown model ${model}`)
     }
   }
-  return { models, model: resolved, options, payloadHook }
+  return { models, model: resolved, options, payloadHook, guard }
 }
 
 function textOf (message) {
@@ -289,7 +351,9 @@ async function chat (choice, { system, user, maxTokens = 512, temperature = 0, s
     else signal.addEventListener('abort', onAbort, { once: true })
   }
   try {
-    const { models, model, options, payloadHook } = await prepare(choice, { openrouterZdr })
+    const prepared = await prepare(choice, { openrouterZdr })
+    const { models, model, options, payloadHook } = prepared
+    context.guard = prepared.guard
     const stream = models.streamSimple(
       model,
       { systemPrompt: system, messages: [{ role: 'user', content: user, timestamp: Date.now() }] },
@@ -356,6 +420,7 @@ function describeModel (entry, curated, provider) {
     id: curated ? curated.id : entry.id,
     name: (entry && entry.name) || curated.id,
     default: !!(curated && curated.default),
+    recommended: cloudProvider.recommendedOf(curated),
     free: !!(curated && curated.free),
     note: (curated && curated.note) || '',
     cost,
@@ -410,6 +475,7 @@ async function listModels (method, provider, { all = false } = {}) {
       id: entry.id,
       name: entry.name,
       default: entry.id === preferred,
+      recommended: entry.id === preferred ? 'default' : entry.id === cloudProvider.CHATGPT_BEST_MODEL ? 'best' : '',
       free: false,
       note: ((cloudProvider.curatedModels('openai').find((curated) => curated.id === entry.id)) || {}).note || '',
       cost: null,
@@ -420,6 +486,7 @@ async function listModels (method, provider, { all = false } = {}) {
     const probe = await probeLocalServer(provider)
     return probe.models.map((id, index) => ({ id, name: id, default: index === 0, free: true, note: '', cost: null, quality: { rating: null } }))
   }
+  if (method === 'apikey' && provider === 'custom') return customModelList()
   const key = method === 'openrouter-signin' ? 'openrouter' : provider
   const curated = cloudProvider.curatedModels(key)
   if (!all) {
@@ -495,6 +562,108 @@ async function checkApiKey (provider, key) {
   } finally {
     clearTimeout(timer)
   }
+}
+
+// ---- Custom OpenAI-compatible server --------------------------------------------------------
+
+// GET <baseUrl><path> with the key, through customFetch (no redirects, only that address).
+async function customRequest (baseUrl, path, key) {
+  const guard = customFetch(baseUrl)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), KEY_CHECK_TIMEOUT_MS)
+  try {
+    const response = await guard.fetch(`${baseUrl}${path}`, { headers: key ? { Authorization: `Bearer ${key}` } : {}, signal: controller.signal })
+    const text = await response.text()
+    let json = null
+    try { json = text ? JSON.parse(text) : null } catch (error) {}
+    return { status: response.status, ok: response.ok, json }
+  } catch (error) {
+    if (guard.redirected) return { redirected: true }
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// What the server's /models says: { state: 'ok', models } when it lists models, 'unsupported' when it
+// has no usable /models, 'rejected' (401/403), 'redirect', 'server' (5xx), or 'timeout' / 'down'.
+async function fetchCustomModels (baseUrl, key) {
+  let response
+  try {
+    response = await customRequest(baseUrl, '/models', key)
+  } catch (error) {
+    return { state: error && error.name === 'AbortError' ? 'timeout' : 'down', error }
+  }
+  if (response.redirected) return { state: 'redirect' }
+  if (response.status === 401 || response.status === 403) return { state: 'rejected' }
+  if (response.status >= 500) return { state: 'server' }
+  const body = response.json
+  const list = body && (Array.isArray(body.data) ? body.data : (Array.isArray(body.models) ? body.models : null))
+  if (response.ok && list) {
+    const ids = list.map((entry) => (typeof entry === 'string' ? entry : entry && (entry.id || entry.name)))
+      .filter((name) => typeof name === 'string' && name && name.length <= 200 && !/embed/i.test(name))
+    return { state: 'ok', models: [...new Set(ids)] }
+  }
+  return { state: 'unsupported' }
+}
+
+// One 1-token chat request to the server: used when it has no /models.
+async function customChatTest (baseUrl, key, model) {
+  const { models } = await loadPiAi()
+  const guard = customFetch(baseUrl)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), KEY_CHECK_TIMEOUT_MS)
+  try {
+    const stream = models.streamSimple(
+      customModel(baseUrl, model),
+      { systemPrompt: 'Reply with the single word OK.', messages: [{ role: 'user', content: 'ping', timestamp: Date.now() }] },
+      { apiKey: key || NO_KEY, fetch: guard.fetch, signal: controller.signal, maxTokens: 1, temperature: 0 }
+    )
+    for await (const event of stream) if (event.type === 'done' || event.type === 'error') break
+    const message = await stream.result()
+    if (message.stopReason !== 'error' && message.stopReason !== 'aborted') return null
+    if (controller.signal.aborted) throw Object.assign(new Error('timeout'), { name: 'AbortError' })
+    throw new Error(message.errorMessage || 'Unknown provider error')
+  } catch (error) {
+    if (guard.redirected) return 'custom_redirect'
+    return error && error.name === 'AbortError' ? 'timeout' : classify(error && error.message, { method: 'apikey' })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// The "Kiểm tra" button for a custom server. List /models if the server has it, else one tiny chat
+// call with the typed model. Returns the same shape as checkApiKey, plus `via` and `models`.
+async function checkCustomServer (baseUrl, key, model) {
+  const started = Date.now()
+  const fail = (code, extra = {}) => ({ ok: false, code, message: MESSAGES[code] || MESSAGES.unknown, rejected: code === 'invalid_key', models: [], ...extra })
+  const listed = await fetchCustomModels(baseUrl, key)
+  if (listed.state === 'ok') return { ok: true, via: 'models', ms: Date.now() - started, models: listed.models }
+  if (listed.state === 'rejected') return fail('invalid_key')
+  if (listed.state === 'redirect') return fail('custom_redirect')
+  if (listed.state === 'server') return fail('server')
+  if (listed.state === 'timeout') return fail('timeout')
+  if (listed.state === 'down') {
+    const code = classify(listed.error && listed.error.message, { method: 'apikey' })
+    return fail(code === 'unknown' ? 'network' : code, { detail: scrub(listed.error && listed.error.message, key ? [key] : []) })
+  }
+  if (!model) return fail('model_required')
+  const code = await customChatTest(baseUrl, key, model)
+  if (!code) return { ok: true, via: 'chat', ms: Date.now() - started, models: [] }
+  return fail(code)
+}
+
+// Models to offer for the saved custom server: its own list when it has one, else just the saved name.
+async function customModelList () {
+  const baseUrl = cloudProvider.customBaseUrl()
+  if (!baseUrl) throw new CloudError('not_configured')
+  const remembered = cloudProvider.modelFor(cloudProvider.readConfig(), 'apikey', 'custom')
+  const listed = await fetchCustomModels(baseUrl, credentials.getApiKey('custom') || '')
+  if (listed.state === 'rejected') throw new CloudError('invalid_key')
+  if (listed.state === 'redirect') throw new CloudError('custom_redirect')
+  const ids = listed.state === 'ok' ? [...listed.models] : []
+  if (remembered && !ids.includes(remembered)) ids.unshift(remembered)
+  return ids.map((id) => ({ id, name: id, default: id === remembered, free: false, note: '', cost: null, quality: cloudProvider.qualityFor('custom', id) }))
 }
 
 // ---- Sign-in --------------------------------------------------------------------------------
@@ -692,6 +861,7 @@ module.exports = {
   MESSAGES,
   chat,
   checkApiKey,
+  checkCustomServer,
   classify,
   listModels,
   loadPiAi,

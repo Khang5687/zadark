@@ -29,6 +29,8 @@ ZaDark is an extension that helps you enable Dark Mode for Zalo PC and Web. ZaDa
 
 https://zadark.com/
 
+**Dịch AI:** see how each AI model scores on Zalo chat translation (quality, speed, cost, privacy): [So sánh model Dịch AI](./docs/so-sanh-model.md).
+
 ![ZaDark Wins Many Awards by SourceForge](./.github/sourceforge-awards-231123.jpeg)
 
 ## Install

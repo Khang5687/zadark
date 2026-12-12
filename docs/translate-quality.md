@@ -1,6 +1,6 @@
 # Translation quality test: Zalo chat, English ↔ Vietnamese (2026-12-12)
 
-Own test, because no public benchmark covers VI→EN or chat-style Vietnamese (slang, kinship pronouns, no accents). Source for the labels on the settings page. Files: `tests/translate-quality/` (cases, runner, judge, raw results).
+Own test, because no public benchmark covers VI→EN or chat-style Vietnamese (slang, kinship pronouns, no accents). Source for the labels on the settings page and for `src/pc/local-translate/model-comparison.json` (rebuilt by `comparison.mjs`). Files: `tests/translate-quality/` (cases, runner, judge, raw results, token/cost usage).
 
 Two rounds, one judge pass over all 12 models together: round 1 (6 models), round 2 (6 newer models, added after the owner said round 1 used old models). All numbers below are from the final joint judge pass.
 
@@ -32,46 +32,46 @@ Two rounds, one judge pass over all 12 models together: round 1 (6 models), roun
 
 ## Result
 
-Mean score 1-5 (higher is better), sorted best first. Time is wall-clock seconds per message, median / p90, after a warm-up call. "Bad" = at least one axis ≤ 2. n = 15 per direction, one run each: **treat gaps under about 0.3 as noise.** Cloud times include about 1.1 s of `omp` cost (see caveats).
+Mean score 1-5 (higher is better), sorted best first. Time is wall-clock seconds per message, median / p90, after a warm-up call. "Bad" = at least one axis ≤ 2. n = 15 per direction, one run each: **treat gaps under about 0.3 as noise.** Cloud times include about 1.1 s of `omp` cost (see caveats). Tokens and US$ are on the "both" row: median tokens in / out per message, and US$ per 1,000 messages at API list price, as tested (1-2 context lines) and with a 10-line context (`~` = estimated from Astra and Luna's measured +126 tokens). Local models: no money, see their time. Details and sources: "Token use and cost" below.
 
-| Model | Direction | Meaning | Pronouns/tone | Natural | Mean of 3 | Bad | Time (s) median / p90 |
-|---|---|---|---|---|---|---|---|
-| **GPT-6.3 Astra** | EN→VI | 4.80 | 4.73 | 4.73 | **4.76** | 0/15 | 3.2 / 3.9 |
-|  | VI→EN | 4.93 | 5.00 | 4.93 | **4.96** | 0/15 | 3.1 / 3.8 |
-|  | both | 4.87 | 4.87 | 4.83 | **4.86** | 0/30 | 3.1 / 3.8 |
-| **DeepSeek V4.1 Flash*** | EN→VI | 4.93 | 4.00 | 4.20 | **4.38** | 1/15 | 1.5 / 1.8 |
-|  | VI→EN | 5.00 | 4.93 | 4.67 | **4.87** | 0/15 | 1.4 / 1.8 |
-|  | both | 4.97 | 4.47 | 4.43 | **4.62** | 1/30 | 1.5 / 1.8 |
-| **Grok 4.7*** | EN→VI | 4.80 | 4.53 | 4.47 | **4.60** | 0/15 | 3.5 / 4.4 |
-|  | VI→EN | 4.73 | 4.73 | 4.47 | **4.64** | 0/15 | 3.1 / 3.5 |
-|  | both | 4.77 | 4.63 | 4.47 | **4.62** | 0/30 | 3.2 / 4.1 |
-| **Claude Sonnet 5.5** | EN→VI | 4.60 | 4.40 | 4.27 | **4.42** | 1/15 | 2.1 / 2.9 |
-|  | VI→EN | 4.73 | 4.60 | 4.73 | **4.69** | 1/15 | 2.1 / 3.7 |
-|  | both | 4.67 | 4.50 | 4.50 | **4.56** | 2/30 | 2.1 / 3.1 |
-| **GPT-6 Luna** | EN→VI | 4.80 | 4.33 | 4.20 | **4.44** | 2/15 | 2.4 / 3.0 |
-|  | VI→EN | 4.40 | 4.47 | 4.80 | **4.56** | 1/15 | 2.2 / 3.4 |
-|  | both | 4.60 | 4.40 | 4.50 | **4.50** | 3/30 | 2.2 / 3.1 |
-| **GPT-5.6 Luna** | EN→VI | 4.73 | 4.27 | 3.67 | **4.22** | 1/15 | 2.2 / 2.8 |
-|  | VI→EN | 4.53 | 4.47 | 4.27 | **4.42** | 0/15 | 2.3 / 3.2 |
-|  | both | 4.63 | 4.37 | 3.97 | **4.32** | 1/30 | 2.2 / 2.8 |
-| **Mistral Large 4** | EN→VI | 4.73 | 4.53 | 4.47 | **4.58** | 0/15 | 5.7 / 10.0 |
-|  | VI→EN | 3.87 | 4.40 | 3.87 | **4.04** | 3/15 | 4.4 / 7.0 |
-|  | both | 4.30 | 4.47 | 4.17 | **4.31** | 3/30 | 4.9 / 8.0 |
-| **Claude Haiku 5.5** | EN→VI | 4.67 | 3.60 | 4.00 | **4.09** | 4/15 | 2.0 / 3.4 |
-|  | VI→EN | 3.47 | 3.33 | 3.67 | **3.49** | 6/15 | 2.2 / 3.5 |
-|  | both | 4.07 | 3.47 | 3.83 | **3.79** | 10/30 | 2.0 / 3.4 |
-| **TranslateGemma 12B (local)** | EN→VI | 4.20 | 3.13 | 3.00 | **3.44** | 8/15 | 2.9 / 3.7 |
-|  | VI→EN | 3.80 | 4.00 | 3.73 | **3.84** | 3/15 | 3.0 / 3.8 |
-|  | both | 4.00 | 3.57 | 3.37 | **3.64** | 11/30 | 2.9 / 3.7 |
-| **Claude Haiku 4.5** | EN→VI | 4.33 | 2.87 | 3.13 | **3.44** | 6/15 | 1.8 / 2.0 |
-|  | VI→EN | 3.67 | 4.07 | 3.40 | **3.71** | 4/15 | 1.7 / 1.9 |
-|  | both | 4.00 | 3.47 | 3.27 | **3.58** | 10/30 | 1.7 / 2.0 |
-| **Mistral Small** | EN→VI | 3.87 | 3.60 | 3.27 | **3.58** | 7/15 | 1.7 / 2.1 |
-|  | VI→EN | 2.93 | 3.53 | 3.33 | **3.27** | 6/15 | 1.6 / 2.1 |
-|  | both | 3.40 | 3.57 | 3.30 | **3.42** | 13/30 | 1.6 / 2.1 |
-| **TranslateGemma 4B (local)** | EN→VI | 3.33 | 2.33 | 2.53 | **2.73** | 10/15 | 0.8 / 1.0 |
-|  | VI→EN | 2.53 | 3.20 | 3.53 | **3.09** | 9/15 | 0.8 / 0.9 |
-|  | both | 2.93 | 2.77 | 3.03 | **2.91** | 19/30 | 0.8 / 1.0 |
+| Model | Direction | Meaning | Pronouns/tone | Natural | Mean of 3 | Bad | Time (s) median / p90 | Tokens per message, median in / out | US$ per 1,000 messages (as tested) | US$ per 1,000 messages (10-line context) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **GPT-6.3 Astra** | EN→VI | 4.80 | 4.73 | 4.73 | **4.76** | 0/15 | 3.2 / 3.9 |  |  |  |
+|  | VI→EN | 4.93 | 5.00 | 4.93 | **4.96** | 0/15 | 3.1 / 3.8 |  |  |  |
+|  | both | 4.87 | 4.87 | 4.83 | **4.86** | 0/30 | 3.1 / 3.8 | 110 / 24 | $1.81 | $2.82 |
+| **DeepSeek V4.1 Flash*** | EN→VI | 4.93 | 4.00 | 4.20 | **4.38** | 1/15 | 1.5 / 1.8 |  |  |  |
+|  | VI→EN | 5.00 | 4.93 | 4.67 | **4.87** | 0/15 | 1.4 / 1.8 |  |  |  |
+|  | both | 4.97 | 4.47 | 4.43 | **4.62** | 1/30 | 1.5 / 1.8 | 118 / 143 | $0.23 | ~$0.27 |
+| **Grok 4.7*** | EN→VI | 4.80 | 4.53 | 4.47 | **4.60** | 0/15 | 3.5 / 4.4 |  |  |  |
+|  | VI→EN | 4.73 | 4.73 | 4.47 | **4.64** | 0/15 | 3.1 / 3.5 |  |  |  |
+|  | both | 4.77 | 4.63 | 4.47 | **4.62** | 0/30 | 3.2 / 4.1 | not measured | not measured | not measured |
+| **Claude Sonnet 5.5** | EN→VI | 4.60 | 4.40 | 4.27 | **4.42** | 1/15 | 2.1 / 2.9 |  |  |  |
+|  | VI→EN | 4.73 | 4.60 | 4.73 | **4.69** | 1/15 | 2.1 / 3.7 |  |  |  |
+|  | both | 4.67 | 4.50 | 4.50 | **4.56** | 2/30 | 2.1 / 3.1 | 193 / 36 | $0.75 | ~$1.00 |
+| **GPT-6 Luna** | EN→VI | 4.80 | 4.33 | 4.20 | **4.44** | 2/15 | 2.4 / 3.0 |  |  |  |
+|  | VI→EN | 4.40 | 4.47 | 4.80 | **4.56** | 1/15 | 2.2 / 3.4 |  |  |  |
+|  | both | 4.60 | 4.40 | 4.50 | **4.50** | 3/30 | 2.2 / 3.1 | 110 / 23 | $0.022 | $0.035 |
+| **GPT-5.6 Luna** | EN→VI | 4.73 | 4.27 | 3.67 | **4.22** | 1/15 | 2.2 / 2.8 |  |  |  |
+|  | VI→EN | 4.53 | 4.47 | 4.27 | **4.42** | 0/15 | 2.3 / 3.2 |  |  |  |
+|  | both | 4.63 | 4.37 | 3.97 | **4.32** | 1/30 | 2.2 / 2.8 | 110 / 24 | $0.058 | ~$0.084 |
+| **Mistral Large 4** | EN→VI | 4.73 | 4.53 | 4.47 | **4.58** | 0/15 | 5.7 / 10.0 |  |  |  |
+|  | VI→EN | 3.87 | 4.40 | 3.87 | **4.04** | 3/15 | 4.4 / 7.0 |  |  |  |
+|  | both | 4.30 | 4.47 | 4.17 | **4.31** | 3/30 | 4.9 / 8.0 | 110 / 293 | $0.73 | ~$0.82 |
+| **Claude Haiku 5.5** | EN→VI | 4.67 | 3.60 | 4.00 | **4.09** | 4/15 | 2.0 / 3.4 |  |  |  |
+|  | VI→EN | 3.47 | 3.33 | 3.67 | **3.49** | 6/15 | 2.2 / 3.5 |  |  |  |
+|  | both | 4.07 | 3.47 | 3.83 | **3.79** | 10/30 | 2.0 / 3.4 | 193 / 41 | $0.038 | ~$0.050 |
+| **TranslateGemma 12B (local)** | EN→VI | 4.20 | 3.13 | 3.00 | **3.44** | 8/15 | 2.9 / 3.7 |  |  |  |
+|  | VI→EN | 3.80 | 4.00 | 3.73 | **3.84** | 3/15 | 3.0 / 3.8 |  |  |  |
+|  | both | 4.00 | 3.57 | 3.37 | **3.64** | 11/30 | 2.9 / 3.7 | n/a (local) | $0 (own computer) | $0 (own computer) |
+| **Claude Haiku 4.5** | EN→VI | 4.33 | 2.87 | 3.13 | **3.44** | 6/15 | 1.8 / 2.0 |  |  |  |
+|  | VI→EN | 3.67 | 4.07 | 3.40 | **3.71** | 4/15 | 1.7 / 1.9 |  |  |  |
+|  | both | 4.00 | 3.47 | 3.27 | **3.58** | 10/30 | 1.7 / 2.0 | 137 / 35 | $0.33 | ~$0.46 |
+| **Mistral Small** | EN→VI | 3.87 | 3.60 | 3.27 | **3.58** | 7/15 | 1.7 / 2.1 |  |  |  |
+|  | VI→EN | 2.93 | 3.53 | 3.33 | **3.27** | 6/15 | 1.6 / 2.1 |  |  |  |
+|  | both | 3.40 | 3.57 | 3.30 | **3.42** | 13/30 | 1.6 / 2.1 | 112 / 29 | $0.035 | ~$0.054 |
+| **TranslateGemma 4B (local)** | EN→VI | 3.33 | 2.33 | 2.53 | **2.73** | 10/15 | 0.8 / 1.0 |  |  |  |
+|  | VI→EN | 2.53 | 3.20 | 3.53 | **3.09** | 9/15 | 0.8 / 0.9 |  |  |  |
+|  | both | 2.93 | 2.77 | 3.03 | **2.91** | 19/30 | 0.8 / 1.0 | n/a (local) | $0 (own computer) | $0 (own computer) |
 
 What the table says:
 
@@ -84,6 +84,39 @@ What the table says:
 7. **Wrappers.** Mistral Small wrapped its answer in quotes, JSON or a code block in 26 of 30 and translated the context lines instead of the message in 9. Haiku 4.5 added labels ("Source language: … Translation: …") in 21 of 30. Haiku 5.5: 5 of 30. The newer models are clean: GPT-6.3 Astra 0, Grok 0, GPT-6 Luna 1, Mistral Large 4 1; Sonnet 5.5 (6) and DeepSeek (3) are flagged only for tiny differences in character or whitespace, with no labels, quotes or JSON. Some old-model wrapping may come from the `omp` harness (see caveats).
 8. **Speed.** 4B is the only one under a second. Cloud: DeepSeek 1.5 s, Haiku 1.7-2.0 s, Luna and Sonnet 2.1-2.2 s, Astra and Grok 3.1-3.2 s, Mistral Large 4 4.9 s. All include about 1.1 s of fixed cost.
 9. **Judge repeat check.** The first judge pass (6 models, round 1) gave Luna 4.41, Haiku 5.5 3.83, 12B 3.72, Haiku 4.5 3.67, Mistral 3.44, 4B 2.98. The joint pass moved each by 0.02-0.09 (all down, since stronger candidates now share the page) and kept the order. So judge noise is about 0.1.
+
+## Token use and cost
+
+A **token** is a piece of a word. Paid APIs charge per token read (in) and per token written (out); out costs 3-5 times more than in. One Zalo message is small, so the money per message is tiny; what matters is the price per token and how much a model writes back.
+
+How measured: `usage.mjs` re-ran all 30 cases once per cloud model, same prompt and thinking level, through `omp --mode json`, which prints the provider's own token counts. `omp` adds its own prompt (320-490 tokens, measured per model with a "." request); that is subtracted, because the app does not send it. Money = tokens × the **API list price** per million tokens, from the pi-ai catalog (table below; exact price source per row). No caching or batch discount is assumed. "As tested" = the test prompt, which has 1-2 context lines. "10-line context" = what the app sends in a busy chat: measured by re-running 5 cases (E01, E06, E10, V02, V09) with 10 context lines (other cases' lines before the case's own) on Astra and Luna: **+126 prompt tokens**, output unchanged. The other models have no run of their own, so the same +126 is used and the number is marked `~` / "est."
+
+| Model | Price per 1M tokens (in / out) | Median tokens in / out | Same, as `omp` reports it (in) | Extra tokens in, 10-line context | US$ per 1,000 messages, as tested / with 10-line context | Price source |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | $8 / $40 | 110 / 24 | 432 | +126 | $1.81 / $2.82 | OpenAI API list price (pi-ai catalog, MODELS.openai["gpt-6.3-astra"]); ChatGPT sign-in itself is not billed per token |
+| DeepSeek V4.1 Flash* | $0.3 / $1.2 | 118 / 143 | 466 | +126 (est.) | $0.23 / $0.27 (est.) | DeepSeek API list price for the key path ZaDark would use (pi-ai catalog, MODELS.deepseek["deepseek-flash"]); the Mistral platform lists the tested model at the same 0.3 / 1.2 |
+| Grok 4.7* | | not measured | | | | |
+| Claude Sonnet 5.5 | $2 / $10 | 193 / 36 | 680 | +126 (est.) | $0.75 / $1.00 (est.) | Anthropic API list price (pi-ai catalog, MODELS.anthropic["claude-sonnet-5-5"]) |
+| GPT-6 Luna | $0.1 / $0.5 | 110 / 23 | 430 | +126 | $0.022 / $0.035 | OpenAI API list price (pi-ai catalog, MODELS.openai["gpt-6-luna"]); ChatGPT sign-in itself is not billed per token |
+| GPT-5.6 Luna | $0.2 / $1.2 | 110 / 24 | 432 | +126 (est.) | $0.058 / $0.084 (est.) | OpenAI API list price (pi-ai catalog, MODELS.openai["gpt-5.6-luna"]); ChatGPT sign-in itself is not billed per token |
+| Mistral Large 4 | $0.7 / $2.1 | 110 / 293 | 438 | +126 (est.) | $0.73 / $0.82 (est.) | Mistral API list price (pi-ai catalog, MODELS.mistral["mistral-large-4"]) |
+| Claude Haiku 5.5 | $0.1 / $0.5 | 193 / 41 | 679 | +126 (est.) | $0.038 / $0.050 (est.) | Anthropic API list price (pi-ai catalog, MODELS.anthropic["claude-haiku-5-5"]) |
+| Claude Haiku 4.5 | $1 / $5 | 137 / 35 | 501 | +126 (est.) | $0.33 / $0.46 (est.) | Anthropic API list price (pi-ai 1.10.0 catalog, MODELS.anthropic["claude-haiku-4-5"]) |
+| Mistral Small | $0.15 / $0.6 | 112 / 29 | 453 | +126 (est.) | $0.035 / $0.054 (est.) | Mistral API list price (pi-ai catalog, MODELS.mistral["mistral-small-latest"]) |
+
+Grok 4.7*: not measured. It ran through Kiro, which returns no token counts (all zeros). Price is known (xAI list $2 in / $6 out per million) but no token numbers, so no cost. Fix: needs the xAI key path, which the owner decided not to provide (Q34).
+
+What it says, in plain words:
+
+1. **Cheapest, still good: GPT-6 Luna.** About 2 US cents per 1,000 messages (4 cents with 10 context lines) and 4.50 mean. Mistral Small, Haiku 5.5 and GPT-5.6 Luna are also under 10 cents, but score 3.4-4.3.
+2. **GPT-6.3 Astra burns money, not extra tokens.** It reads and writes the same number of tokens as Luna (110 in / 24 out). It costs about 80 times more because its price per token is 80 times higher ($8 / $40 vs $0.1 / $0.5): $1.81 per 1,000 messages as tested, $2.82 with 10 context lines. That is 0.28 US cent per message: a heavy chatter at 200 messages a day pays about 56 cents a day. Astra beats Luna by 0.36 points (4.86 vs 4.50), right at the edge of noise, so for a paying user Luna is the better buy; Astra is for people who want the best and do not mind.
+3. **Some models burn tokens by thinking.** Mistral Large 4 wrote a median 293 tokens for an answer of about 40 characters, DeepSeek V4.1 Flash* 143, against 23-41 for the rest. That is hidden reasoning (thinking was set to off, but the provider still reports it; the count includes it and it is billed as output). It also explains why they are slower. Mistral Large 4 ends up at $0.73 per 1,000 even with a low token price.
+4. **Claude counts more tokens for the same text** (193 in vs 110 for GPT; Anthropic's tokenizer splits Vietnamese into more pieces). With a $2 / $10 price, Sonnet 5.5 is $0.75 per 1,000 messages ($1.00 with context, est.) for 4.56. Haiku 5.5 is about 20 times cheaper than Sonnet but 0.8 points lower. Haiku 4.5 is the worst buy: $0.33 for 3.58, about nine times Haiku 5.5's price for a similar score.
+5. **Quality per dollar, best first** (score, US$ per 1,000 messages with context): Luna 4.50 at $0.035; DeepSeek V4.1 Flash* 4.62 at ~$0.27 (stand-in: the tokens come from the Mistral-platform copy, the price is DeepSeek's own list price; they list the same $0.3 / $1.2); Sonnet 5.5 4.56 at ~$1.00; Astra 4.86 at $2.82.
+6. **ChatGPT sign-in costs no money, but uses the plan's limit.** Nothing is billed per message. OpenAI's own help pages say different models draw different amounts from the allowance, and that more advanced models generally use more: "Different models can use different amounts of your allowance for the same task" ([Managing usage with GPT-6 Astra](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex)); "More advanced models and complex tasks generally use more of your allowance" ([Understanding ChatGPT and Codex usage limits](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits)). The first page also estimates, for Plus, 5-45 Astra messages per five hours against 350-3,000 for GPT-6 Luna; those are coding messages in Codex, not translations, and "not guaranteed message counts". So **Astra very likely uses the limit much faster than Luna, as the table's 80× price gap suggests; OpenAI does not publish a number for short translation calls, and I did not measure the plan meter** [INFERENCE: that ZaDark's sign-in calls draw from this same Work/Codex pool; the app's `chatgpt_limit` error text points the same way]. Pages read 2026-12-12.
+7. **Local models cost no money, they cost time and battery.** 4B: 0.8 s median per message; 12B: 2.9 s (M1 Pro, Metal), as slow as Astra, with quality 2.91 and 3.64.
+
+Caveats for these numbers: one run per case, and output length varies run to run (reasoning models most). Prices are the catalog's list prices on 2026-12-12, not checked against each vendor's own page [INFERENCE: they match]. Token counts are the provider's through `omp`; "in" is `omp`'s count minus the measured `omp` prompt, good to a few tokens. The "10-line" cost of every model except Astra and Luna is an estimate. Full raw numbers: `results/usage/<model>.json`; rebuild this table with `node tests/translate-quality/report.mjs --cost`.
 
 ## Worst failures (actual text)
 
@@ -383,15 +416,15 @@ Notes for whoever wires the labels:
 ## Caveats (read before quoting a number)
 
 1. **Small test.** 30 messages, one run per model, one judge pass. Differences under about 0.3 are noise (the judge alone moved round-1 scores by up to 0.09 between passes). The top four to five models are inside that band. Cloud models do not run at temperature 0 here (`omp` does not expose it); Haiku 4.5 gave different wording between my first runs and the saved run (for example E02 "cháu" in one, "con" in another), so a rerun will move scores a little.
-2. **Cloud calls go through `omp`, not the raw API.** `omp -p` wraps every request in its own harness prompt (about 350 extra input tokens, even with a one-word system prompt). Haiku 4.5 and Mistral Small often answered with labels, quotes or JSON, and Mistral Small often translated the context. I could not check whether the direct API behaves the same [INFERENCE: partly harness]. The judge scored the text after a mechanical unwrap (`cleanOmp` in `run.mjs`: strips code fences, `{"en": "…"}`, "Translation:" labels, surrounding quotes). Raw text is kept in `results/*.json` as `raw`. Wrapping that could not be unwrapped, or extra content (translated context), stayed in and was scored down. Local models are unaffected. This is why Mistral gets the fixed "not tested" label (Q33).
-3. **Cloud time includes `omp` start-up and the harness.** A one-word reply through `omp` to Haiku 4.5 takes about 1.1 s end to end, so subtract roughly 0.6-1 s for what the app would see [INFERENCE]. Local times are the backend's HTTP time, warm model, one message at a time. Mistral Large 4 and Astra may be slow partly because of default reasoning; I did not measure that.
+2. **Cloud calls go through `omp`, not the raw API.** `omp -p` wraps every request in its own harness prompt (320-490 extra input tokens depending on the model, even with a one-word system prompt). Haiku 4.5 and Mistral Small often answered with labels, quotes or JSON, and Mistral Small often translated the context. I could not check whether the direct API behaves the same [INFERENCE: partly harness]. The judge scored the text after a mechanical unwrap (`cleanOmp` in `run.mjs`: strips code fences, `{"en": "…"}`, "Translation:" labels, surrounding quotes). Raw text is kept in `results/*.json` as `raw`. Wrapping that could not be unwrapped, or extra content (translated context), stayed in and was scored down. Local models are unaffected. This is why Mistral gets the fixed "not tested" label (Q33).
+3. **Cloud time includes `omp` start-up and the harness.** A one-word reply through `omp` to Haiku 4.5 takes about 1.1 s end to end, so subtract roughly 0.6-1 s for what the app would see [INFERENCE]. Local times are the backend's HTTP time, warm model, one message at a time. Mistral Large 4 and DeepSeek V4.1 Flash* write 143-293 output tokens for a short answer (hidden reasoning, see "Token use and cost"), which is part of why they are slow; Astra at `low` writes about 24.
 4. **Judge is one AI.** Claude Opus 5.5 is from the same family as the Claude models; it did not favour them (GPT-6.3 Astra and Grok scored above Sonnet), but it can still share blind spots. It saw my "must get right" notes (written by an AI, not a native speaker), so the test measures agreement with those notes. The top models score near the ceiling (4.5-4.9), so this test cannot separate them well; it is good at finding the bad ones. The 10 cases above are for a native check.
 5. **Stand-ins.** DeepSeek V4.1 Flash* ran on the Mistral platform and Grok 4.7* through Kiro, not on the vendors' own endpoints. GPT models ran through ChatGPT sign-in at `low` reasoning (cannot be turned off). OpenAI's API default `gpt-4.1-mini` and ZaDark's other current defaults (Claude Haiku 4.5 aside) were not tested. Haiku 4.5 is in because the published benchmark has it.
 6. **One machine.** M1 Pro, 32 GB, Metal. A Windows PC with a GPU or a CPU-only laptop will give different local times (see facts doc, section 5). Quality of the local models does not depend on the machine.
 
 ## How to rerun
 
-Needs: a built backend (`build/pc/local-translate`, from `yarn build`), both TranslateGemma models downloaded on this machine (`~/.zadark/local-translate/models`), and `omp` logged in to the cloud providers in `models.json` (`omp models` lists what the logins reach). Spend is small (not measured; about 30 short calls per cloud model plus 30 Opus judge calls with 12 candidates each).
+Needs: a built backend (`build/pc/local-translate`, from `yarn build`), both TranslateGemma models downloaded on this machine (`~/.zadark/local-translate/models`), and `omp` logged in to the cloud providers in `models.json` (`omp models` lists what the logins reach). Spend is small: 30 short calls per cloud model per pass (about 110 tokens in, 25 out each, see "Token use and cost"; with `omp`'s own 320-490-token prompt, about 13 US cents per pass for Astra and under 6 cents for every other model) plus 30 Opus judge calls with 12 candidates each (not measured).
 
 ```bash
 # 1. freeze a copy of the backend so other work cannot change it mid-run
@@ -411,12 +444,25 @@ node tests/translate-quality/judge.mjs
 node tests/translate-quality/report.mjs
 node tests/translate-quality/report.mjs --spot E01,E03,V05
 
+# 4b. tokens and cost: re-measure (about 10 minutes; run Codex models one at a time, parallel calls time out),
+#     then print this doc's main table and the cost table
+for m in $(jq -r '.[]|select(.kind=="omp")|.id' tests/translate-quality/models.json); do
+  node tests/translate-quality/usage.mjs --model $m          # --only E01,V03 reruns single cases
+done
+node tests/translate-quality/usage.mjs --context             # 5 cases with 10 context lines, Astra and Luna
+node tests/translate-quality/report.mjs --doc-table
+node tests/translate-quality/report.mjs --cost
+
+# 4c. rebuild the in-app comparison file (src/pc/local-translate/model-comparison.json)
+node tests/translate-quality/comparison.mjs        # --check: fail when the saved file is out of date
+
 # 5. stop the local engine
 pgrep -lf llama-server   # then kill the one started from your backend copy (its --chat-template-file path says so)
 ```
 
 - Add a model: one entry in `models.json` (`kind: "local"` with a `variantId` from `model-manifest.json`, or `kind: "omp"` with `model: "<provider>/<id>"`, `thinking`). Smoke-test it first: `omp -p --no-session --no-tools --thinking low --model <provider>/<id> "say hi"`. Run only it (`run.mjs --model <id>`), then rerun the judge for all models, because scores are only comparable inside one judge pass.
 - Add or change a case: edit `cases.json` (keep ids unique, texts unique so the backend cache cannot answer twice), rerun all models and the judge.
-- If `buildCloudTranslationRequest` changes, update `cloudPrompt` in `run.mjs` to match (it is a copy).
+- If `buildCloudTranslationRequest` changes, update `cloudPrompt` in `tests/translate-quality/omp.mjs` to match (it is a copy; `run.mjs` and `usage.mjs` both use it). Then rerun `usage.mjs` too.
+- Add a cloud model: also give it `short` and `price` (`input`, `output` US$ per million tokens, and `source`) in `models.json`, run `usage.mjs --model <id>` and `usage.mjs --model <id> --context`, and add its ZaDark provider/model id to `TESTED` in `comparison.mjs`.
 - After changing the unwrap rules in `cleanOmp`: `node tests/translate-quality/run.mjs --model <id> --reclean` re-unwraps saved raw text with no model calls; then rerun the judge.
 - Between reruns, a change under about 0.3 in a model's mean is noise (caveat 1).

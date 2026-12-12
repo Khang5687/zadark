@@ -7,6 +7,7 @@ const credentials = require('./cloud-credentials')
 
 const PRIVACY_PATH = path.join(__dirname, 'cloud-privacy.json')
 const RATINGS_PATH = path.join(__dirname, 'model-ratings.json')
+const COMPARISON_PATH = path.join(__dirname, 'model-comparison.json')
 
 // How the user reaches an AI. `provider` is fixed for the two sign-ins.
 const METHODS = {
@@ -53,8 +54,8 @@ const API_KEY_PROVIDERS = {
     keyUrl: 'https://platform.openai.com/api-keys',
     keyHint: 'sk-...',
     models: [
-      { id: 'gpt-6-luna', default: true, note: 'Rất tốt, nhanh hơn Astra (khoảng 2 giây). Đôi lúc dịch quá trang trọng (tôi/bạn). Tin nhắn gửi lên OpenAI.' },
-      { id: 'gpt-6.3-astra', note: 'Tốt nhất trong bài thử: hiểu xưng hô và giọng điệu cả hai chiều, khoảng 3 giây. Tin nhắn gửi lên OpenAI.' },
+      { id: 'gpt-6-luna', default: true, note: 'Rất tốt, nhanh hơn Astra (khoảng 2 giây), rất rẻ. Đôi lúc dịch quá trang trọng (tôi/bạn). Tin nhắn gửi lên OpenAI.' },
+      { id: 'gpt-6.3-astra', best: true, note: 'Tốt nhất trong bài thử: hiểu xưng hô và giọng điệu cả hai chiều, khoảng 3 giây. Đắt gấp khoảng 80 lần Luna. Tin nhắn gửi lên OpenAI.' },
       { id: 'gpt-5.6-luna', note: 'Tốt, khoảng 2 giây. Có bản GPT-6 mới hơn.' },
       { id: 'gpt-4.1-mini', note: UNVERIFIED },
       { id: 'gpt-4.1', note: UNVERIFIED }
@@ -77,6 +78,7 @@ const API_KEY_PROVIDERS = {
     keyHint: 'sk-or-...',
     models: [
       { id: 'openai/gpt-6-luna', default: true, note: UNVERIFIED },
+      { id: 'openai/gpt-6.3-astra', best: true, note: `${UNVERIFIED} Đắt gấp khoảng 80 lần GPT-6 Luna.` },
       { id: 'google/gemini-3.8-flash', note: UNVERIFIED },
       { id: 'anthropic/claude-sonnet-5.5', note: UNVERIFIED },
       { id: 'deepseek/deepseek-v4-flash', note: UNVERIFIED },
@@ -124,11 +126,32 @@ const API_KEY_PROVIDERS = {
       { id: 'MiniMax-M3.1-Flash', default: true, note: UNVERIFIED },
       { id: 'MiniMax-M3', note: UNVERIFIED }
     ]
+  },
+  // Any OpenAI-compatible server the user types in (owner Q44). No curated models: the list comes from the
+  // server's /models, or is just the name the user typed. The address is saved in cloud-provider.json (`custom`),
+  // the optional key in the credentials file under `custom`.
+  custom: {
+    custom: true,
+    name: 'Máy chủ tự chọn',
+    company: 'Tùy bạn',
+    keyUrl: '',
+    keyHint: '(nếu máy chủ cần)',
+    baseUrlHint: 'http://localhost:8080/v1',
+    models: []
   }
 }
 
-// ChatGPT's own model list comes from OpenAI per account; these are only tie-break preferences.
-const CHATGPT_PREFERRED_MODELS = ['gpt-6.3-astra', 'gpt-6-luna', 'gpt-5.6-luna', 'gpt-5.4-mini', 'gpt-5-mini', 'gpt-5.4-nano']
+// ChatGPT's own model list comes from OpenAI per account; these are only tie-break preferences. The default is the
+// strong model that is light on the plan's limit (GPT-6 Luna); the best one regardless of cost (GPT-6.3 Astra) is the
+// second recommended choice (owner rule model-defaults-rule).
+const CHATGPT_PREFERRED_MODELS = ['gpt-6-luna', 'gpt-5.6-luna', 'gpt-6.3-astra', 'gpt-5.4-mini', 'gpt-5-mini', 'gpt-5.4-nano']
+const CHATGPT_BEST_MODEL = 'gpt-6.3-astra'
+
+// 'default' = "Khuyên dùng" (selected first), 'best' = "Tốt nhất" (top score whatever it costs), '' = neither.
+function recommendedOf (curated) {
+  if (!curated) return ''
+  return curated.default ? 'default' : curated.best ? 'best' : ''
+}
 
 // Servers on this computer. Loopback only, fixed ports. The env override is for tests.
 const LOCAL_SERVERS = {
@@ -149,6 +172,64 @@ const LOCAL_SERVERS = {
 function localServerUrl (id) {
   const server = LOCAL_SERVERS[id]
   return String(process.env[server.envUrl] || server.baseUrl).replace(/\/+$/, '')
+}
+
+// ---- Custom server address ------------------------------------------------------------------
+
+// Addresses where plain http is acceptable: this computer and private networks (home or office LAN,
+// link-local, Tailscale's 100.64/10). Everything else must use https, or the key and the messages
+// would cross the internet in clear text.
+function isLanHost (hostname) {
+  const host = String(hostname).replace(/^\[|\]$/g, '').toLowerCase()
+  if (host === 'localhost') return true
+  if (host.includes(':')) return host === '::1' || /^f[cd][0-9a-f]{2}:/.test(host) || /^fe[89ab][0-9a-f]:/.test(host)
+  const parts = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host)
+  if (!parts) return false
+  const first = Number(parts[1])
+  const second = Number(parts[2])
+  return first === 127 || first === 10 || (first === 192 && second === 168) || (first === 172 && second >= 16 && second <= 31) ||
+    (first === 169 && second === 254) || (first === 100 && second >= 64 && second <= 127)
+}
+
+// { ok: true, url } with the address cleaned up (no trailing slash), or { ok: false, code }.
+// Codes: bad_url (not an http/https address, or it carries a login, query or fragment) and
+// http_not_allowed (plain http to a server that is not on this computer or a private network).
+function checkCustomUrl (input) {
+  const text = typeof input === 'string' ? input.trim() : ''
+  if (!text || text.length > 300) return { ok: false, code: 'bad_url' }
+  let url
+  try {
+    url = new URL(text)
+  } catch (error) {
+    return { ok: false, code: 'bad_url' }
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { ok: false, code: 'bad_url' }
+  if (!url.hostname || url.username || url.password || url.search || url.hash) return { ok: false, code: 'bad_url' }
+  if (url.protocol === 'http:' && !isLanHost(url.hostname)) return { ok: false, code: 'http_not_allowed' }
+  return { ok: true, url: url.origin + url.pathname.replace(/\/+$/, '') }
+}
+
+function customBaseUrl () {
+  return readConfig().custom.baseUrl
+}
+
+// Saving a different address forgets the model and the choice that belonged to the old one.
+function saveCustomBaseUrl (url) {
+  const config = readConfig()
+  if (config.custom.baseUrl !== url) {
+    delete config.models[choiceKey('apikey', 'custom')]
+    if (config.active && config.active.method === 'apikey' && config.active.provider === 'custom') config.active = null
+  }
+  config.custom = { baseUrl: url }
+  writeConfig(config)
+}
+
+function clearCustomSettings () {
+  const config = readConfig()
+  delete config.models[choiceKey('apikey', 'custom')]
+  if (config.active && config.active.method === 'apikey' && config.active.provider === 'custom') config.active = null
+  config.custom = { baseUrl: '' }
+  writeConfig(config)
 }
 
 function validationError (message) {
@@ -210,10 +291,13 @@ function validActive (active) {
 function readConfig () {
   const stored = readJson(configPath(), {})
   const migrated = migrateLegacyConfig(stored)
+  const address = migrated.custom && typeof migrated.custom.baseUrl === 'string' ? checkCustomUrl(migrated.custom.baseUrl) : { ok: false }
   return {
     active: validActive(migrated.active),
     models: migrated.models && typeof migrated.models === 'object' && !Array.isArray(migrated.models) ? migrated.models : {},
-    openrouterZdr: migrated.openrouterZdr === true
+    openrouterZdr: migrated.openrouterZdr === true,
+    // re-checked on every read, so a hand-edited unsafe address is never used
+    custom: { baseUrl: address.ok ? address.url : '' }
   }
 }
 
@@ -251,7 +335,7 @@ function curatedModels (provider) {
 function defaultModel (method, provider) {
   if (method === 'apikey') {
     const models = curatedModels(provider)
-    return (models.find((model) => model.default) || models[0]).id
+    return models.length ? (models.find((model) => model.default) || models[0]).id : ''
   }
   if (method === 'openrouter-signin') return curatedModels('openrouter').find((model) => model.default).id
   return ''
@@ -317,11 +401,46 @@ function privacyKey (method, provider) {
   return provider
 }
 
+// A comparison row goes through ChatGPT sign-in when it says so, or is an OpenAI row with a plan.
+function comparisonViaChatgpt (row) {
+  return row.provider === 'chatgpt' || (row.provider === 'openai' && !!row.plan)
+}
+
+// The in-app model comparison (model-comparison.json), each row given the privacy level of its
+// provider and `active: true` when it is the model the user has selected. A missing or broken file
+// gives an empty list.
+function comparison (active) {
+  const file = readJson(process.env.ZADARK_MODEL_COMPARISON_PATH || COMPARISON_PATH, null)
+  if (!file || typeof file !== 'object' || !Array.isArray(file.models)) return { models: [] }
+  const privacy = loadPrivacy().providers || {}
+  const models = file.models.filter((row) => row && typeof row === 'object' && typeof row.provider === 'string').map((row) => {
+    const key = comparisonViaChatgpt(row) ? 'chatgpt' : row.provider
+    const level = privacy[key] && privacy[key].level
+    const privacyLevel = level || (row.provider === 'local' ? 'green' : 'grey')
+    let isActive = false
+    if (active && active.model === row.model) {
+      isActive = active.method === 'chatgpt'
+        ? comparisonViaChatgpt(row)
+        : !comparisonViaChatgpt(row) && active.provider === row.provider
+    }
+    return { ...row, privacy: privacyLevel, active: isActive }
+  })
+  return { ...file, models }
+}
+
 module.exports = {
   API_KEY_PROVIDERS,
+  checkCustomUrl,
+  comparison,
+  clearCustomSettings,
+  customBaseUrl,
+  saveCustomBaseUrl,
   CHATGPT_PREFERRED_MODELS,
+  CHATGPT_BEST_MODEL,
+  recommendedOf,
   LOCAL_SERVERS,
   METHODS,
+  COMPARISON_PATH,
   RATINGS_PATH,
   PRIVACY_PATH,
   assertMethod,

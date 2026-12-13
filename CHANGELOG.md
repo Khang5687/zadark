@@ -1,5 +1,15 @@
 # Changelog
 
+## ZaDark 26.6
+
+- Dịch AI: thêm AI đám mây. Đăng nhập ChatGPT hoặc OpenRouter, dán API key (Claude, Gemini, OpenAI, DeepSeek, OpenRouter, Groq, xAI, Mistral, MiniMax), hoặc tự nhập địa chỉ máy chủ kiểu OpenAI.
+- Dịch AI: dùng AI chạy trên máy bạn qua Ollama hoặc LM Studio.
+- Trang cài đặt Dịch AI mới: mỗi model ghi rõ chất lượng, tốc độ và chi phí. Mỗi nhà cung cấp có thẻ riêng tư, chỉ cách tắt việc dùng tin nhắn để dạy AI.
+- Thêm bảng "Xem so sánh" các model, theo bài thử 30 tin nhắn Zalo. Chi tiết: docs/so-sanh-model.md.
+- Khi AI đám mây lỗi, báo lỗi ngay dưới tin nhắn, có nút Thử lại và Dịch bằng AI trên máy. ZaDark không tự đổi sang AI khác.
+- Lưu ý: khi dùng AI đám mây, tin nhắn (và tối đa 10 tin trước đó, để dịch đúng hơn) được gửi tới nhà cung cấp bạn chọn.
+- Đã thử trên macOS và Windows 11.
+
 ## ZaDark 26.5.1
 
 - Sửa lỗi Dịch AI trên máy không hoạt động sau khi cài ZaDark 26.5.

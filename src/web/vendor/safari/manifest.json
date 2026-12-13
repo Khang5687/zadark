@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "ZaDark for Safari",
-  "version": "26.5.1",
+  "version": "26.6",
   "description": "__MSG_appDesc__",
   "default_locale": "vi",
   "author": "Quaric",

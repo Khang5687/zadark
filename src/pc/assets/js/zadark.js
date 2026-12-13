@@ -1930,7 +1930,24 @@
     })
   }
 
-  // Model picker: list + the chosen model's quality, cost and speed lines + room for "Xem so sánh".
+  // "Xem so sánh" (decision Q46): opens the comparison table; null while the backend has no rows.
+  // Shown even before a key is saved, so people can compare before picking a company.
+  const $compareLink = () => {
+    if (!(aiState.comparison && aiState.comparison.models && aiState.comparison.models.length)) return null
+    const $compare = $('<button>').attr('type', 'button').addClass('zadark-ai-link zadark-ai-picker__compare').text('Xem so sánh')
+    $compare.on('click', () => {
+      closeDropdowns()
+      aiState.compareOpen = true
+      aiState.compareUntestedOpen = null
+      renderComparison()
+      $('#js-ai-compare-close').trigger('focus')
+      // refresh so the highlighted "in use" row follows a choice made since settings opened
+      loadAiComparison().then(() => renderComparison())
+    })
+    return $compare
+  }
+
+  // Model picker: list + the chosen model's quality, cost and speed lines + "Xem so sánh".
   const $modelPicker = ({ method, provider, selectedId, disabled, disabledText, emptyText, costNote, allowMore, onPick }) => {
     const $picker = $('<div>').addClass('zadark-ai-picker')
     const moreKey = `${method}:${provider || ''}`
@@ -1945,15 +1962,15 @@
     $field.append($('<span>').addClass('zadark-ai-field__label').text('Model'))
     if (!list || list.loading) {
       $field.append($('<div>').addClass('zadark-ai-select__button zadark-ai-select__button--static').text(disabled ? (disabledText || 'Lưu key trước để chọn model') : 'Đang tải danh sách model...'))
-      return $picker.append($field)
+      return $picker.append($field, $compareLink())
     }
     if (list.error) {
       $field.append($('<div>').addClass('zadark-ai-message zadark-ai-message--error').text(list.error.message))
-      return $picker.append($field)
+      return $picker.append($field, $compareLink())
     }
     if (!list.models.length) {
       $field.append($('<div>').addClass('zadark-ai-message').text(emptyText || 'Chưa có model nào.'))
-      return $picker.append($field)
+      return $picker.append($field, $compareLink())
     }
 
     const items = sortModels(list.models).map((model) => modelItem(model, method, provider, costNote))
@@ -1976,21 +1993,7 @@
     const $lines = $('<div>').addClass('zadark-ai-picker__lines')
     current.lines.forEach((line) => $lines.append($line(line)))
     $picker.append($lines)
-    // "Xem so sánh" (decision Q46): opens the comparison table; hidden while the backend has no rows.
-    if (aiState.comparison && aiState.comparison.models && aiState.comparison.models.length) {
-      const $compare = $('<button>').attr('type', 'button').addClass('zadark-ai-link zadark-ai-picker__compare').text('Xem so sánh')
-      $compare.on('click', () => {
-        closeDropdowns()
-        aiState.compareOpen = true
-        aiState.compareUntestedOpen = null
-        renderComparison()
-        $('#js-ai-compare-close').trigger('focus')
-        // refresh so the highlighted "in use" row follows a choice made since settings opened
-        loadAiComparison().then(() => renderComparison())
-      })
-      $picker.append($compare)
-    }
-    return $picker
+    return $picker.append($compareLink())
   }
 
   const selectCloudChoice = async (body, successText) => {
@@ -2567,6 +2570,8 @@
       items: providerItems,
       selectedId: provider.id,
       onPick: (item) => {
+        // A key typed for one company must never be kept for another (it would be sent to that company).
+        if (item.id !== aiState.apiProvider) $panel.find('.js-ai-key-input, .js-ai-custom-url, .js-ai-custom-model').val('')
         aiState.apiProvider = item.id
         aiState.apiCheck = null
         renderAiSettings()
